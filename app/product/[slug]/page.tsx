@@ -52,7 +52,7 @@ export default async function ProductPage({ params }: Props) {
           ]}
           current={name}
         />
-        <div className="grid gap-10 md:grid-cols-2 lg:gap-16">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:gap-16">
           <ViewTransition name={`piece-${slug}`} share="piece" default="none">
             <div className="relative aspect-square">
               <ArtworkPhoto

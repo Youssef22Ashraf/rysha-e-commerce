@@ -28,10 +28,11 @@ export function NameChoice({ name, onNameChange }: NameChoiceProps) {
       {writeName(name).sounds.length > 0 ? (
         <>
           <div className="mt-5 flex items-start gap-6">
-            <PapyrusSheet strips={[4, 6]} seed={7} className="w-36 shrink-0 p-4 sm:w-44">
+            <PapyrusSheet strips={[4, 6]} seed={7} className="w-36 p-4 sm:w-44">
               <NameCartouche name={name} painting="asTyped" className="w-full" />
             </PapyrusSheet>
-            <SignList name={name} />
+            {/* On a narrow phone the drawing gives way, so the words stay readable. */}
+            <SignList name={name} className="flex-1" />
           </div>
           <p className="mt-5 text-sm text-muted-foreground">
             This drawing shows the signs of the name. On your piece, the artist paints them by hand.

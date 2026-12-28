@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { ViewTransition } from "react"
 
 import { JsonLd } from "@/components/json-ld"
 import { Breadcrumbs } from "@/components/layout/breadcrumbs"
@@ -40,37 +41,40 @@ export default async function ProductPage({ params }: Props) {
   const { slug, name, sizes, papyrus } = product
 
   return (
-    <div className="page-width py-12">
+    <div className="page-width space-y-24 pt-12 md:space-y-32">
       <JsonLd data={productData(product)} />
-      <Breadcrumbs
-        parents={[
-          pageLink("Shop", "/shop"),
-          ...(collection ? [pageLink(collection.name, `/collections/${collection.slug}`)] : []),
-        ]}
-        current={name}
-      />
-
-      <div className="grid gap-10 md:grid-cols-2 lg:gap-16">
-        <div className="relative aspect-square overflow-hidden rounded-lg border">
-          <ArtworkPhoto
-            photo={product.photo}
-            preload
-            sizes="(min-width: 80rem) 36rem, (min-width: 48rem) 45vw, 92vw"
-          />
-        </div>
-        <div className="space-y-6">
-          <div>
-            <h1 className="text-3xl md:text-4xl">{name}</h1>
-            <p className="mt-2 text-muted-foreground">By {product.artist}</p>
+      <div>
+        <Breadcrumbs
+          parents={[
+            pageLink("Shop", "/shop"),
+            ...(collection ? [pageLink(collection.name, `/collections/${collection.slug}`)] : []),
+          ]}
+          current={name}
+        />
+        <div className="grid gap-10 md:grid-cols-2 lg:gap-16">
+          <ViewTransition name={`piece-${slug}`} share="piece" default="none">
+            <div className="relative aspect-square">
+              <ArtworkPhoto
+                product={product}
+                preload
+                sizes="(min-width: 80rem) 36rem, (min-width: 48rem) 45vw, 92vw"
+              />
+            </div>
+          </ViewTransition>
+          <div className="space-y-6">
+            <div>
+              <h1 className="text-4xl lg:text-5xl">{name}</h1>
+              <p className="mt-3 text-muted-foreground">By {product.artist}</p>
+            </div>
+            <p className="max-w-prose text-lg">{product.description}</p>
+            <AddToCart product={{ slug, name, sizes, papyrus }} />
           </div>
-          <p className="max-w-prose">{product.description}</p>
-          <AddToCart product={{ slug, name, sizes, papyrus }} />
         </div>
       </div>
 
       {related.length > 0 ? (
-        <section aria-labelledby="related" className="mt-20">
-          <h2 id="related" className="mb-8 text-2xl md:text-3xl">
+        <section aria-labelledby="related">
+          <h2 id="related" className="mb-10">
             You may also like
           </h2>
           <ProductGrid products={related} />

@@ -93,14 +93,13 @@ export function CatalogBrowser({ choice, groups, count, children }: CatalogBrows
               {pieceCount(count)}
             </p>
             {chosen > 0 ? (
-              <Button
+              <button
                 type="button"
-                variant="ghost"
-                className="px-0 underline underline-offset-4 hover:bg-transparent hover:text-primary"
+                className="cursor-pointer py-2 text-sm font-medium text-link"
                 onClick={() => apply({ ...shown, filter: noFilter })}
               >
                 Clear filters
-              </Button>
+              </button>
             ) : null}
           </div>
         </div>

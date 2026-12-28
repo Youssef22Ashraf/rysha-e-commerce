@@ -18,9 +18,9 @@ const sizeGuide = [
 
 export default function FaqPage() {
   return (
-    <div className="page-width py-12 md:py-20">
-      <h1 className="text-4xl md:text-5xl">Questions and answers</h1>
-      <div className="mt-10 max-w-3xl divide-y">
+    <div className="page-width py-14 md:py-20">
+      <h1>Questions and answers</h1>
+      <div className="mt-14 space-y-16 md:mt-20 md:space-y-24">
         <Topic id="ordering" title="Ordering">
           <Question title="How do I order?">
             <p>
@@ -38,21 +38,21 @@ export default function FaqPage() {
 
         <Topic id="sizes" title="Sizes and papyrus">
           <Question title="Which size should I choose?">
-            <table className="w-full text-left text-sm sm:text-base">
+            <table className="w-full text-start text-sm sm:text-base">
               <thead>
                 <tr className="border-b">
-                  <th className="py-2 pr-4 font-medium">Size</th>
-                  <th className="py-2 pr-4 font-medium">About as big as</th>
-                  <th className="py-2 font-medium">Good for</th>
+                  <th className="py-2 pe-4 text-start font-medium">Size</th>
+                  <th className="py-2 pe-4 text-start font-medium">About as big as</th>
+                  <th className="py-2 text-start font-medium">Good for</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {sizeGuide.map(({ size, like, place }) => (
                   <tr key={size}>
-                    <th scope="row" className="py-3 pr-4 font-normal whitespace-nowrap">
+                    <th scope="row" className="py-3 pe-4 text-start font-normal whitespace-nowrap">
                       {size}
                     </th>
-                    <td className="py-3 pr-4">{like}</td>
+                    <td className="py-3 pe-4">{like}</td>
                     <td className="py-3">{place}</td>
                   </tr>
                 ))}
@@ -73,7 +73,7 @@ export default function FaqPage() {
           <Question title="Can you make something that is not in the shop?">
             <p>
               Yes. We make certificates, menus, invitations, and names in hieroglyphs or Arabic. See{" "}
-              <Link href="/custom" className="underline underline-offset-4 hover:text-primary">
+              <Link href="/custom" className="text-foreground text-link">
                 custom work
               </Link>
               .
@@ -89,7 +89,7 @@ export default function FaqPage() {
 
         <Topic id="care" title="Looking after papyrus">
           <Question title="How do I keep it beautiful?">
-            <ul className="list-disc space-y-2 pl-5">
+            <ul className="list-disc space-y-2 ps-5 marker:text-link-line">
               <li>Hang it away from direct sunlight. Light fades colours, and that cannot be undone.</li>
               <li>Keep it away from damp and heat, such as a bathroom, a stove or a heater.</li>
               <li>Frame it with a border or spacer, so the papyrus does not touch the glass.</li>
@@ -98,19 +98,19 @@ export default function FaqPage() {
           </Question>
         </Topic>
       </div>
-      <p className="mt-10 mb-4 text-lg">Did we miss your question?</p>
-      <InstagramButton />
+      <p className="mt-16 mb-5 font-display text-2xl md:mt-24">Did we miss your question?</p>
+      <InstagramButton size="lg" />
     </div>
   )
 }
 
 function Topic({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="py-10 first:pt-0">
-      <h2 id={id} className="scroll-mt-24 text-2xl md:text-3xl">
+    <section aria-labelledby={id} className="grid gap-6 md:grid-cols-[1fr_2fr] md:gap-16">
+      <h2 id={id} className="scroll-mt-28 text-2xl md:text-3xl">
         {title}
       </h2>
-      <div className="mt-6 space-y-8">{children}</div>
+      <div className="max-w-prose space-y-10 md:pt-1">{children}</div>
     </section>
   )
 }
@@ -118,8 +118,8 @@ function Topic({ id, title, children }: { id: string; title: string; children: R
 function Question({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <h3 className="mb-2 text-lg">{title}</h3>
-      <div className="text-muted-foreground">{children}</div>
+      <h3 className="mb-3 text-xl">{title}</h3>
+      <div className="text-lg text-muted-foreground">{children}</div>
     </div>
   )
 }

@@ -44,30 +44,29 @@ export function AddToCartForm({ product, size, onSizeChange = () => {} }: AddToC
   }
 
   return (
-    <form inert={!isReady} onSubmit={handleSubmit} className="space-y-6">
-      <p className="text-2xl font-medium">{formatMoney(size.price)}</p>
-      <OptionGroup
-        legend="Size"
-        name="size"
-        value={size.id}
-        onChange={onSizeChange}
-        className="sm:grid-cols-2"
-        options={product.sizes.map((option) => ({
-          value: option.id,
-          label: (
-            <>
-              <span>{sizeLabel(option)}</span>
-              <span className="text-muted-foreground">{formatMoney(option.price)}</span>
-            </>
-          ),
-        }))}
-      />
-      <Link
-        href="/faq#sizes"
-        className="inline-block text-sm underline underline-offset-4 hover:text-primary"
-      >
-        Which size should I choose?
-      </Link>
+    <form inert={!isReady} onSubmit={handleSubmit} className="space-y-7">
+      <p className="font-display text-3xl">{formatMoney(size.price)}</p>
+      <div>
+        <OptionGroup
+          legend="Size"
+          name="size"
+          value={size.id}
+          onChange={onSizeChange}
+          className="grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]"
+          options={product.sizes.map((option) => ({
+            value: option.id,
+            label: (
+              <>
+                <span className="whitespace-nowrap">{sizeLabel(option)}</span>
+                <span className="text-muted-foreground">{formatMoney(option.price)}</span>
+              </>
+            ),
+          }))}
+        />
+        <Link href="/faq#sizes" className="mt-3 inline-block py-1 text-sm font-medium text-link">
+          Which size should I choose?
+        </Link>
+      </div>
       <OptionGroup
         legend="Papyrus"
         name="papyrus"

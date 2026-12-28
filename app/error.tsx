@@ -1,21 +1,27 @@
 "use client"
 
-import { InstagramButton } from "@/components/instagram-button"
+import { MessagePage } from "@/components/layout/message-page"
 import { Button } from "@/components/ui/button"
+import { site } from "@/lib/site"
 
 export default function ErrorPage({ retry }: { retry: () => void }) {
   return (
-    <div className="page-width py-24 text-center">
-      <h1 className="text-3xl md:text-4xl">Something went wrong</h1>
-      <p className="mt-4 mb-8 text-muted-foreground">
-        This is our fault, not yours. Your cart is safe. Try again, or write to us.
-      </p>
-      <div className="flex flex-wrap justify-center gap-3">
-        <Button type="button" onClick={() => retry()}>
-          Try again
-        </Button>
-        <InstagramButton variant="outline" />
-      </div>
-    </div>
+    <MessagePage
+      sign="scarab"
+      title="Something went wrong"
+      text="This is our fault, not yours. Your cart is safe. Try again, or write to us."
+    >
+      <Button type="button" size="lg" onClick={() => retry()}>
+        Try again
+      </Button>
+      <a
+        href={site.instagram.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="py-2 font-medium text-link"
+      >
+        Message us on Instagram
+      </a>
+    </MessagePage>
   )
 }

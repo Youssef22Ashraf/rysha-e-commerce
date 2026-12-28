@@ -16,7 +16,7 @@ export function CartLink() {
     <Button asChild variant="ghost" size="icon" className="relative">
       <Link href="/cart" aria-label={`Cart, ${pieceCount(pieces)}`}>
         <ShoppingCart />
-        {pieces > 0 ? <Badge className="absolute top-0 right-0 h-5 min-w-5 px-1.5">{pieces}</Badge> : null}
+        {pieces > 0 ? <Badge className="absolute end-0 top-0 h-5 min-w-5 px-1.5">{pieces}</Badge> : null}
       </Link>
     </Button>
   )

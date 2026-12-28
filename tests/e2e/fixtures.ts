@@ -9,7 +9,7 @@ export const test = base.extend<{ noBrowserErrors: void }>({
       const errors: string[] = []
       page.on("pageerror", (error) => errors.push(error.message))
       page.on("console", (message) => {
-        if (message.type() === "error") errors.push(message.text())
+        if (message.type() === "error") errors.push(`${message.text()} ${message.location().url}`)
       })
       await use()
       expect(errors).toEqual([])

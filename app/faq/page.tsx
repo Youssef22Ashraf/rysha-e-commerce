@@ -38,6 +38,9 @@ export default function FaqPage() {
 
         <Topic id="sizes" title="Sizes and papyrus">
           <Question title="Which size should I choose?">
+            <p className="mb-5">
+              The page of every piece shows its sizes on a wall, above a sofa. This table helps too.
+            </p>
             <table className="w-full text-start text-sm sm:text-base">
               <thead>
                 <tr className="border-b">

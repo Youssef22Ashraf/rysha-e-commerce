@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { toast } from "sonner"
@@ -44,7 +43,7 @@ export function AddToCartForm({ product, size, onSizeChange = () => {} }: AddToC
   }
 
   return (
-    <form inert={!isReady} onSubmit={handleSubmit} className="space-y-7">
+    <form id="order" inert={!isReady} onSubmit={handleSubmit} className="scroll-mt-28 space-y-7">
       <p className="font-display text-3xl">{formatMoney(size.price)}</p>
       <div>
         <OptionGroup
@@ -63,9 +62,9 @@ export function AddToCartForm({ product, size, onSizeChange = () => {} }: AddToC
             ),
           }))}
         />
-        <Link href="/faq#sizes" className="mt-3 inline-block py-1 text-sm font-medium text-link">
-          Which size should I choose?
-        </Link>
+        <a href="#sizes" className="mt-3 inline-block py-1 text-sm font-medium text-link">
+          Compare the sizes on a wall
+        </a>
       </div>
       <OptionGroup
         legend="Papyrus"

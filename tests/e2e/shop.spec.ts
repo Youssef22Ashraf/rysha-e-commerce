@@ -83,6 +83,21 @@ test("the size chosen in the shop follows the piece into the cart", async ({ pag
   await expect(page.getByRole("region", { name: "Order summary" })).toContainText("Subtotal$149.99")
 })
 
+test("the wall shows and changes the chosen size", async ({ page }) => {
+  await page.goto("/product/the-zodiac?size=30x40")
+  const wall = page.getByRole("region", { name: "How big is each size?" })
+  await expect(wall.getByRole("button", { pressed: true })).toHaveAccessibleName("30 × 40 cm, $79.99")
+
+  await wall.getByRole("button", { name: /70 × 100 cm/ }).click()
+  await expect(wall.getByRole("button", { pressed: true })).toHaveAccessibleName("70 × 100 cm, $149.99")
+  await expect(page.getByRole("radio", { name: /70 × 100 cm/ })).toBeChecked()
+  await expect(page).toHaveURL("/product/the-zodiac?size=70x100")
+
+  await wall.getByRole("link", { name: "Order this size" }).click()
+  await expect(page.getByRole("button", { name: "Add to cart" })).toBeInViewport()
+  await expect(page.getByRole("radio", { name: /70 × 100 cm/ })).toBeChecked()
+})
+
 test("a link to a piece keeps the size that was chosen", async ({ page }) => {
   await page.goto("/product/the-zodiac")
   await page.getByText("40 × 60 cm").click()

@@ -7,6 +7,7 @@ import { Breadcrumbs } from "@/components/layout/breadcrumbs"
 import { AddToCart } from "@/features/cart/components/add-to-cart"
 import { ArtworkPhoto } from "@/features/catalog/components/artwork-photo"
 import { ProductGrid } from "@/features/catalog/components/product-grid"
+import { SizeWall } from "@/features/catalog/components/size-wall"
 import { productData } from "@/features/catalog/product-data"
 import { getCollection, getProduct, getProducts, getRelatedProducts } from "@/features/catalog/queries"
 import { pageLink } from "@/lib/links"
@@ -71,6 +72,20 @@ export default async function ProductPage({ params }: Props) {
           </div>
         </div>
       </div>
+
+      <section
+        id="sizes"
+        aria-labelledby="sizes-title"
+        className="grid scroll-mt-28 items-center gap-8 lg:grid-cols-[1fr_1.7fr] lg:gap-16"
+      >
+        <div>
+          <h2 id="sizes-title">How big is each size?</h2>
+          <p className="mt-4 max-w-prose text-lg text-muted-foreground">
+            Every sheet is drawn to scale above a sofa two metres wide. Press one to choose its size.
+          </p>
+        </div>
+        <SizeWall sizes={sizes} />
+      </section>
 
       {related.length > 0 ? (
         <section aria-labelledby="related">

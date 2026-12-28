@@ -16,7 +16,11 @@ test("a product can be chosen with the keyboard only", async ({ page, isMobile }
   test.skip(isMobile, "Phones have no keyboard")
 
   await page.goto("/product/the-zodiac")
-  await page.getByRole("radio", { name: /20 × 30 cm/ }).focus()
+  const firstSize = page.getByRole("radio", { name: /20 × 30 cm/ })
+  await expect(async () => {
+    await firstSize.focus()
+    await expect(firstSize).toBeFocused({ timeout: 100 })
+  }).toPass()
   await page.keyboard.press("ArrowDown")
   await expect(page.getByRole("radio", { name: /30 × 40 cm/ })).toBeChecked()
 

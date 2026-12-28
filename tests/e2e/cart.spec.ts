@@ -55,6 +55,20 @@ test("the shop says so when a piece reaches its largest quantity", async ({ page
   await expect(cartLink(page)).toHaveAccessibleName("Cart, 10 pieces")
 })
 
+test("tapping before the page is ready never orders something else", async ({ page }) => {
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    await route.continue()
+  })
+  await page.goto("/product/the-zodiac", { waitUntil: "commit" })
+  await page.getByText("40 × 60 cm").click({ force: true })
+
+  await page.getByRole("button", { name: "Add to cart" }).click()
+  const size = await page.locator("input[name=size]:checked").inputValue()
+  const saved = await page.evaluate(() => localStorage.getItem("rysha.cart.v1"))
+  expect(JSON.parse(saved ?? "[]")).toMatchObject([{ size }])
+})
+
 test("the order can be sent as a message", async ({ page }) => {
   await addAnkh(page)
   await cartLink(page).click()

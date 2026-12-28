@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { MAX_QUANTITY } from "@/core/cart"
 import { formatMoney } from "@/core/money"
 import { papyrusLabel, sizeLabel, type Papyrus, type Product } from "@/core/product"
+import { useHydrated } from "@/lib/use-hydrated"
 
 import { cart } from "../cart-store"
 import { OptionGroup } from "./option-group"
@@ -21,6 +22,7 @@ interface AddToCartFormProps {
 
 export function AddToCartForm({ product }: AddToCartFormProps) {
   const router = useRouter()
+  const isReady = useHydrated()
   const [sizeId, setSizeId] = useState(product.sizes[0].id)
   const [papyrus, setPapyrus] = useState<Papyrus>(product.papyrus[0])
   const [quantity, setQuantity] = useState(1)
@@ -42,7 +44,7 @@ export function AddToCartForm({ product }: AddToCartFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form inert={!isReady} onSubmit={handleSubmit} className="space-y-6">
       <p className="text-2xl font-medium">{formatMoney(size.price)}</p>
       <OptionGroup
         legend="Size"

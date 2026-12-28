@@ -41,7 +41,7 @@ export function AddToCartForm({ product, size, onSizeChange = () => {} }: AddToC
   }
 
   return (
-    <form id="order" inert={!isReady} onSubmit={handleSubmit} className="scroll-mt-28 space-y-7">
+    <form inert={!isReady} onSubmit={handleSubmit} className="space-y-7">
       <p className="font-display text-3xl">{formatMoney(size.price)}</p>
       <div>
         <OptionGroup
@@ -89,7 +89,8 @@ export function AddToCartForm({ product, size, onSizeChange = () => {} }: AddToC
         </p>
         <QuantityStepper label="Quantity" value={quantity} onChange={setQuantity} />
       </div>
-      <Button type="submit" size="lg" className="w-full">
+      {/* A link to #order ends with this button near the bottom of the screen and the choices above it. */}
+      <Button id="order" type="submit" size="lg" className="w-full scroll-mt-[min(100svh-5rem,43rem)]">
         Add to cart
       </Button>
     </form>

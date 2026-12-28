@@ -2,10 +2,12 @@ import Image from "next/image"
 import Link from "next/link"
 
 import { InstagramButton } from "@/components/instagram-button"
+import { JsonLd } from "@/components/json-ld"
 import { Button } from "@/components/ui/button"
 import { ProductGrid } from "@/features/catalog/components/product-grid"
 import { getCollections, getProducts } from "@/features/catalog/queries"
 import { site } from "@/lib/site"
+import { absoluteUrl } from "@/lib/site-url"
 import cartouche from "@/public/products/pharaonic-cartouche-lotus.jpg"
 
 export default async function HomePage() {
@@ -13,6 +15,17 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@type": "OnlineStore",
+          name: site.name,
+          alternateName: site.arabicName,
+          description: site.description,
+          url: absoluteUrl("/"),
+          logo: absoluteUrl("/images/rysha-emblem.png"),
+          sameAs: [site.instagram.url],
+        }}
+      />
       <section className="bg-beige-100">
         <div className="page-width grid items-center gap-10 py-12 md:grid-cols-2 md:py-20">
           <div>

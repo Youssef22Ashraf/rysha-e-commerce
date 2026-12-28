@@ -21,6 +21,15 @@ Then open http://localhost:3000.
 | `pnpm build && pnpm test:e2e` | Builds the real shop and clicks through it like a visitor |
 | `pnpm format`                 | Formats every file                                        |
 
+## Settings
+
+| Name       | What it does                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| `SITE_URL` | The public address, such as `https://example.com`. Set it only in production, when we open. |
+
+Without `SITE_URL`, every page asks search engines to stay away, so unfinished work never shows up in Google.
+[.env.example](.env.example) lists every setting.
+
 ## How the code is organised
 
 Each layer may only use the layers below it. The linter enforces this.
@@ -40,7 +49,11 @@ Three rules keep money correct:
 - `core/pricing.ts` is the only place that calculates what a customer pays.
 - The cart remembers which piece was chosen, never its price.
 
-The prices in `features/catalog/sample-products.ts` and the delivery fee in `core/pricing.ts` are samples.
+These are samples until the price sheet is ready: the prices in `features/catalog/sample-products.ts`, the
+delivery fee in `core/pricing.ts` and the price ranges in `core/product-filter.ts`.
+
+The choices a visitor makes live in the page address: `/shop?collection=islamic&size=30x40` for filters and
+`/product/the-zodiac?size=70x100` for a size. Such a link can be shared, saved and opened again.
 
 ## How a change reaches customers
 

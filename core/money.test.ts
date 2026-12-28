@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest"
+
+import { add, formatMoney, money, multiply, usd } from "./money"
+
+describe("money", () => {
+  it("adds without losing cents", () => {
+    // With decimals, 0.1 + 0.2 is 0.30000000000000004.
+    expect(add(usd(10), usd(20))).toEqual(usd(30))
+  })
+
+  it("multiplies by a quantity", () => {
+    expect(multiply(usd(49_99), 3)).toEqual(usd(149_97))
+  })
+
+  it("refuses to mix currencies", () => {
+    expect(() => add(usd(100), money(100, "EGP"))).toThrow(TypeError)
+  })
+
+  it.each([49.99, Number.NaN, Number.POSITIVE_INFINITY])("refuses %s as an amount", (amount) => {
+    expect(() => usd(amount)).toThrow(RangeError)
+  })
+
+  it("shows dollars and pounds", () => {
+    expect(formatMoney(usd(1_234_50))).toBe("$1,234.50")
+    expect(formatMoney(money(1_500_00, "EGP"))).toMatch(/^EGP\s1,500\.00$/)
+  })
+})

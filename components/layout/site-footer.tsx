@@ -1,7 +1,7 @@
 import Link from "next/link"
 
 import { InstagramIcon } from "@/components/icons"
-import { mainNavigation, site } from "@/lib/site"
+import { footerNavigation, site } from "@/lib/site"
 
 export function SiteFooter() {
   return (
@@ -27,7 +27,7 @@ export function SiteFooter() {
         </div>
         <nav aria-label="Footer">
           <ul className="grid grid-cols-2 gap-x-12 gap-y-3 text-sm text-muted-foreground">
-            {mainNavigation.map(({ label, href }) => (
+            {footerNavigation.map(({ label, href }) => (
               <li key={href}>
                 <Link href={href} className="hover:text-primary hover:underline">
                   {label}

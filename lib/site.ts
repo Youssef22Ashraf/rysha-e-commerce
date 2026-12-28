@@ -17,3 +17,5 @@ export const mainNavigation = [
   pageLink("About", "/about"),
   pageLink("Contact", "/contact"),
 ]
+
+export const footerNavigation = [...mainNavigation, pageLink("Questions", "/faq")]

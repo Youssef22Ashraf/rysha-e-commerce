@@ -70,6 +70,8 @@ The design comes from the workshop: sheets of papyrus on the maroon of the logo,
   `on-papyrus` changes its colours by itself.
 - `components/papyrus` draws a sheet strip by strip, in any size, from two small pictures of fibres.
 - `components/hieroglyphs` holds the signs. Their outlines come from an open font, and its licence is next to them.
+- `features/papyrus-story` shows how papyrus is made while the visitor scrolls. `tell-story.ts` keeps all scenes on
+  one [GSAP](https://gsap.com) timeline, where one unit of time is one step.
 - A drawing never stands in for a product. A piece without a photo shows an empty sheet and says so.
 - Nothing moves for visitors who asked their device for less motion.
 

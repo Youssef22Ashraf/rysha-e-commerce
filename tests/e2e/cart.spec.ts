@@ -90,6 +90,8 @@ test("two open tabs show the same cart", async ({ page, context }) => {
   await other.goto("/cart")
   await expect(other.getByText("Your cart is empty.")).toBeVisible()
 
+  // Browsers slow down tabs in the background.
+  await page.bringToFront()
   await addAnkh(page)
   await expect(other.getByText("30 × 40 cm, aged papyrus")).toBeVisible()
 })

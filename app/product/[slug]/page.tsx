@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { Breadcrumbs } from "@/components/layout/breadcrumbs"
-import { AddToCartForm } from "@/features/cart/components/add-to-cart-form"
+import { AddToCart } from "@/features/cart/components/add-to-cart"
 import { ArtworkPhoto } from "@/features/catalog/components/artwork-photo"
 import { ProductGrid } from "@/features/catalog/components/product-grid"
 import { getCollection, getProduct, getProducts, getRelatedProducts } from "@/features/catalog/queries"
@@ -53,7 +53,7 @@ export default async function ProductPage({ params }: Props) {
             <p className="mt-2 text-muted-foreground">By {product.artist}</p>
           </div>
           <p className="max-w-prose">{product.description}</p>
-          <AddToCartForm product={{ slug, name, sizes, papyrus }} />
+          <AddToCart product={{ slug, name, sizes, papyrus }} />
         </div>
       </div>
 

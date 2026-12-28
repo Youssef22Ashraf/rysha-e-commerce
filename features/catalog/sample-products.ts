@@ -21,6 +21,7 @@ export const sampleProducts: readonly Product[] = [
     description:
       "A Pharaonic cartouche surrounded by lotus flowers, the ancient Egyptian symbol of rebirth and regeneration.",
     collection: "pharaonic",
+    subject: "names",
     sizes: [size(20, 30, 49_99), size(30, 40, 69_99), size(40, 60, 89_99), size(70, 100, 129_99)],
     photo: {
       src: "/products/pharaonic-cartouche-lotus.jpg",
@@ -35,6 +36,7 @@ export const sampleProducts: readonly Product[] = [
     name: "The Zodiac",
     description: "The ancient Egyptian zodiac, with its sky symbols and hieroglyphs arranged in a circle.",
     collection: "pharaonic",
+    subject: "sky",
     sizes: [size(20, 30, 59_99), size(30, 40, 79_99), size(40, 60, 99_99), size(70, 100, 149_99)],
     isFeatured: true,
   },
@@ -44,6 +46,7 @@ export const sampleProducts: readonly Product[] = [
     name: "Ankh (Key of Life)",
     description: "The Ankh, or Key of Life, is the hieroglyph for life and immortality.",
     collection: "pharaonic",
+    subject: "symbols",
     sizes: [size(20, 30, 44_99), size(30, 40, 64_99), size(40, 60, 84_99)],
     isFeatured: true,
   },
@@ -53,6 +56,7 @@ export const sampleProducts: readonly Product[] = [
     name: "Islamic Calligraphy: Shahada",
     description: "The Shahada, the declaration of faith, in traditional Arabic script.",
     collection: "islamic",
+    subject: "faith",
     sizes: [size(20, 30, 54_99), size(30, 40, 74_99), size(40, 60, 94_99), size(70, 100, 139_99)],
     isNew: true,
     isFeatured: true,
@@ -63,6 +67,7 @@ export const sampleProducts: readonly Product[] = [
     name: "Eye of Horus",
     description: "The Eye of Horus, an ancient Egyptian symbol of protection, royal power and good health.",
     collection: "pharaonic",
+    subject: "symbols",
     sizes: [size(20, 30, 49_99), size(30, 40, 69_99), size(40, 60, 89_99)],
   },
   {
@@ -71,6 +76,7 @@ export const sampleProducts: readonly Product[] = [
     name: "Quranic Verse: Ayatul Kursi",
     description: "Ayatul Kursi, the Throne Verse, in Arabic calligraphy.",
     collection: "islamic",
+    subject: "quran",
     sizes: [size(20, 30, 59_99), size(30, 40, 79_99), size(40, 60, 99_99), size(70, 100, 149_99)],
   },
 ]

@@ -1,4 +1,5 @@
-import { useSearchParams } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
+import { useState } from "react"
 
 import type { AtLeastOne, ProductSize } from "@/core/product"
 
@@ -8,7 +9,12 @@ import type { AtLeastOne, ProductSize } from "@/core/product"
  */
 export function useChosenSize(sizes: AtLeastOne<ProductSize>) {
   const requested = useSearchParams().get("size")
-  const size = sizes.find(({ id }) => id === requested) ?? sizes[0]
+  const [shown, setShown] = useState(requested)
+  // The cart slides over the page and has its own address. The size under it stays as it was.
+  const isUnderCart = usePathname() === "/cart"
+  if (!isUnderCart && requested !== shown) setShown(requested)
+
+  const size = sizes.find(({ id }) => id === shown) ?? sizes[0]
   const choose = (id: string) => window.history.replaceState(null, "", `?size=${id}`)
   return [size, choose] as const
 }

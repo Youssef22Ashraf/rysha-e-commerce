@@ -31,15 +31,13 @@ export function AddToCartForm({ product, size, onSizeChange = () => {} }: AddToC
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     const added = cart.add({ slug: product.slug, size: size.id, papyrus, quantity })
-    const action = { label: "View cart", onClick: () => router.push("/cart") }
-    if (added === quantity) {
-      toast.success("Added to your cart", { description: `${product.name}, ${sizeLabel(size)}`, action })
-    } else {
-      toast.info(`Your cart holds up to ${MAX_QUANTITY} of the same piece`, {
-        description: "Write to us if you need more.",
-        action,
-      })
-    }
+    const openCart = () => router.push("/cart", { scroll: false })
+    if (added === quantity) return openCart()
+
+    toast.info(`Your cart holds up to ${MAX_QUANTITY} of the same piece`, {
+      description: "Write to us if you need more.",
+      action: { label: "View cart", onClick: openCart },
+    })
   }
 
   return (

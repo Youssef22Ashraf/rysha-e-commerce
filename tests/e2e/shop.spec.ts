@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 
-import { expect, test } from "./fixtures"
+import { cartDrawer, expect, test } from "./fixtures"
 
 const pieces = (page: Page) => page.getByRole("article")
 
@@ -78,8 +78,7 @@ test("the size chosen in the shop follows the piece into the cart", async ({ pag
   await expect(page.getByRole("radio", { name: /70 × 100 cm/ })).toBeChecked()
 
   await page.getByRole("button", { name: "Add to cart" }).click()
-  await page.getByRole("button", { name: "View cart" }).click()
-  await expect(page.getByText("70 × 100 cm, natural papyrus")).toBeVisible()
+  await expect(cartDrawer(page)).toContainText("70 × 100 cm, natural papyrus")
   await expect(page.getByRole("region", { name: "Order summary" })).toContainText("Subtotal$149.99")
 })
 

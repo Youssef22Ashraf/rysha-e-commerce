@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 
-import { expect, test } from "./fixtures"
+import { cartDrawer, expect, test } from "./fixtures"
 
 const cartLink = (page: Page) => page.getByRole("banner").getByRole("link", { name: /^Cart/ })
 const summary = (page: Page) => page.getByRole("region", { name: "Order summary" })
@@ -15,15 +15,15 @@ async function addAnkh(page: Page) {
 
 test("a customer can fill the cart, change it and come back later", async ({ page }) => {
   await addAnkh(page)
-  await expect(page.getByText("Added to your cart")).toBeVisible()
-  await expect(cartLink(page)).toHaveAccessibleName("Cart, 2 pieces")
-
-  await page.reload()
-  await expect(cartLink(page)).toHaveAccessibleName("Cart, 2 pieces")
-
-  await cartLink(page).click()
-  await expect(page.getByText("30 × 40 cm, aged papyrus")).toBeVisible()
+  await expect(cartDrawer(page)).toContainText("30 × 40 cm, aged papyrus")
   await expect(summary(page)).toContainText("Subtotal$129.98")
+  await expect(summary(page)).toContainText("Total$144.98")
+
+  // A refresh shows the same cart on a page of its own.
+  await page.reload()
+  await expect(cartDrawer(page)).toBeHidden()
+  await expect(page.getByRole("heading", { level: 1, name: "Your cart" })).toBeVisible()
+  await expect(cartLink(page)).toHaveAccessibleName("Cart, 2 pieces")
   await expect(summary(page)).toContainText("Total$144.98")
 
   await page.getByRole("button", { name: "One less" }).click()
@@ -34,10 +34,39 @@ test("a customer can fill the cart, change it and come back later", async ({ pag
   await expect(cartLink(page)).toHaveAccessibleName("Cart, 0 pieces")
 })
 
-test("the message after adding a piece opens the cart", async ({ page }) => {
-  await addAnkh(page)
-  await page.getByRole("button", { name: "View cart" }).click()
+test("the cart opens over the page, and the page stays as it was", async ({ page }) => {
+  const piece = "/product/the-zodiac?size=40x60"
+  await page.goto(piece)
+  await page.getByRole("button", { name: "Add to cart" }).click()
+  await expect(cartDrawer(page)).toBeVisible()
   await expect(page).toHaveURL("/cart")
+  await expect(page.locator("input[name=size]:checked")).toHaveValue("40x60")
+
+  await page.goBack()
+  await expect(cartDrawer(page)).toBeHidden()
+  await expect(page).toHaveURL(piece)
+
+  await cartLink(page).click()
+  await cartDrawer(page).getByRole("button", { name: "Close" }).click()
+  await expect(cartDrawer(page)).toBeHidden()
+  await expect(page).toHaveURL(piece)
+  await expect(page.getByRole("radio", { name: /40 × 60 cm/ })).toBeChecked()
+})
+
+test("every link in the open cart leads somewhere", async ({ page }) => {
+  await page.goto("/product/the-zodiac?size=40x60")
+  await page.getByRole("button", { name: "Add to cart" }).click()
+  await cartDrawer(page).getByRole("link", { name: "The Zodiac" }).click()
+  await expect(cartDrawer(page)).toBeHidden()
+  await expect(page).toHaveURL("/product/the-zodiac")
+
+  await cartLink(page).click()
+  await cartDrawer(page).getByRole("link", { name: "Continue to order" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Send your order" })).toBeVisible()
+  await expect(cartDrawer(page)).toBeHidden()
+
+  await page.goBack()
+  await expect(cartDrawer(page)).toBeVisible()
 })
 
 test("the shop says so when a piece reaches its largest quantity", async ({ page }) => {
@@ -49,10 +78,13 @@ test("the shop says so when a piece reaches its largest quantity", async ({ page
 
   const addToCart = page.getByRole("button", { name: "Add to cart" })
   await addToCart.click()
-  await expect(page.getByText("Added to your cart")).toBeVisible()
+  await cartDrawer(page).getByRole("button", { name: "Close" }).click()
   await addToCart.click()
   await expect(page.getByText("Your cart holds up to 10 of the same piece")).toBeVisible()
   await expect(cartLink(page)).toHaveAccessibleName("Cart, 10 pieces")
+
+  await page.getByRole("button", { name: "View cart" }).click()
+  await expect(cartDrawer(page)).toBeVisible()
 })
 
 test("tapping before the page is ready never orders something else", async ({ page }) => {
@@ -71,7 +103,6 @@ test("tapping before the page is ready never orders something else", async ({ pa
 
 test("the order can be sent as a message", async ({ page }) => {
   await addAnkh(page)
-  await cartLink(page).click()
   await page.getByRole("link", { name: "Continue to order" }).click()
 
   const order = page.getByRole("textbox", { name: "Your order" })

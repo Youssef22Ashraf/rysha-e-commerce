@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#521b16" }
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children, drawer }: LayoutProps<"/">) {
   return (
     <html lang="en" className={cn(hepta.variable, plex.variable, plexArabic.variable)}>
       <body className="flex min-h-dvh flex-col font-sans antialiased">
@@ -49,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
+        {drawer}
         <Toaster />
       </body>
     </html>

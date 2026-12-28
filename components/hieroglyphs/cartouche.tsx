@@ -7,8 +7,8 @@ import { Sign } from "./sign"
 import { placeSigns } from "./sign-layout"
 import type { SignName } from "./sign-shapes"
 
-/** The space inside the rope. */
-const inner = { x: 58, y: 58, width: 144, height: 292 }
+/** The space inside the rope, with a little distance to it. */
+const inner = { x: 53, y: 43, width: 154, height: 321 }
 
 /** The knot is plaited from upright cords. */
 const knotBox = { x: 80, y: 372, width: 100, height: 88, rx: 4 }
@@ -17,28 +17,30 @@ const TURNS = 6
 
 interface CartoucheProps extends Omit<ComponentProps<"svg">, "children"> {
   signs: readonly SignName[]
-  /** Read out by screen readers. */
-  label: string
-  /** Draws the cartouche and then the signs, one by one. */
-  isPainted?: boolean
+  /** Paints the signs one after the other when the page opens, or each new sign as it is typed. */
+  painting?: "inOrder" | "asTyped"
 }
 
 /** The knotted rope that ancient scribes drew around royal names, with signs inside. */
-export function Cartouche({ signs, label, isPainted = false, className, ...props }: CartoucheProps) {
+export function Cartouche({ signs, painting, className, ...props }: CartoucheProps) {
   return (
     <svg
       viewBox="0 0 260 470"
-      role="img"
-      aria-label={label}
-      className={cn(isPainted && styles.painted, className)}
+      aria-hidden="true"
+      className={cn(painting && [styles.painted, styles[painting]], className)}
       {...props}
     >
       <Rope />
       {placeSigns(signs, inner).map(({ name, x, y, scale }, index) => (
         <g
           key={`${index} ${name}`}
-          transform={`translate(${(inner.x + x).toFixed(1)} ${(inner.y + y).toFixed(1)}) scale(${scale.toFixed(3)})`}
-          style={{ "--step": index + 2 } as CSSProperties}
+          className={styles.sign}
+          style={
+            {
+              "--step": index + 2,
+              transform: `translate(${(inner.x + x).toFixed(1)}px, ${(inner.y + y).toFixed(1)}px) scale(${scale.toFixed(3)})`,
+            } as CSSProperties
+          }
         >
           <Sign name={name} scale={scale} />
         </g>

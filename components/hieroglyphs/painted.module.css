@@ -1,11 +1,25 @@
 /* A drawing appears the way it is made: first the ink, then the colour. The sheet under it sets --wait. */
 @media (prefers-reduced-motion: no-preference) {
+  .inOrder {
+    --pace: 0.14s;
+  }
+
+  .asTyped {
+    --wait: 0s;
+    --pace: 0s;
+  }
+
   .painted .ink {
-    animation: appear 0.3s calc(var(--wait, 0s) + var(--step, 0) * 0.14s) backwards;
+    animation: appear 0.3s calc(var(--wait, 0s) + var(--step, 0) * var(--pace)) backwards;
   }
 
   .painted .paint {
-    animation: appear 0.45s calc(var(--wait, 0s) + var(--step, 0) * 0.14s + 0.25s) backwards;
+    animation: appear 0.45s calc(var(--wait, 0s) + var(--step, 0) * var(--pace) + 0.25s) backwards;
+  }
+
+  /* The signs make room for a new one. */
+  .sign {
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 }
 

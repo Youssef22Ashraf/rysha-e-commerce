@@ -33,8 +33,7 @@ export function Hero() {
         >
           <Cartouche
             signs={["mouth", "twoReeds", "pool", "vulture"]}
-            label="The name Rysha in hieroglyphs"
-            isPainted
+            painting="inOrder"
             className="min-h-0 flex-1"
           />
           <p className="mt-5 text-center">

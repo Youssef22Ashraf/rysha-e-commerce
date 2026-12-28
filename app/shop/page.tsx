@@ -1,25 +1,18 @@
-import { allProducts } from "@/lib/products"
-import ProductCard from "@/components/product-card"
-import ProductFilters from "@/components/product-filters"
+import type { Metadata } from "next"
 
-export default function ShopPage() {
+import { ProductGrid } from "@/features/catalog/components/product-grid"
+import { getProducts } from "@/features/catalog/queries"
+
+export const metadata: Metadata = { title: "All pieces" }
+
+export default async function ShopPage() {
+  const products = await getProducts()
+
   return (
-    <div className="container mx-auto px-4 py-12">
-      <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-8">Shop All Artworks</h1>
-
-      <div className="flex flex-col lg:flex-row gap-8">
-        <div className="lg:w-1/4">
-          <ProductFilters />
-        </div>
-
-        <div className="lg:w-3/4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {allProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </div>
-      </div>
+    <div className="page-width py-12">
+      <h1 className="mb-8 text-3xl md:text-4xl">All pieces</h1>
+      <h2 className="sr-only">Pieces</h2>
+      <ProductGrid products={products} />
     </div>
   )
 }

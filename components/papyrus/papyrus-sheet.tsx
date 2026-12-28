@@ -44,6 +44,7 @@ function Layer({ direction, count, seed }: LayerProps) {
   return (
     <div
       aria-hidden="true"
+      data-layer={direction}
       className={cn(styles.layer, styles[direction])}
       style={{ "--count": count, "--seed": seed } as CSSProperties}
     >

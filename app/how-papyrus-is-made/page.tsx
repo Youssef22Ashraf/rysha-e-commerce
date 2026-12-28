@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { LightTest } from "@/features/papyrus-story/components/light-test"
+import { PapyrusHistory } from "@/features/papyrus-story/components/papyrus-history"
 import { Story } from "@/features/papyrus-story/components/story"
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export default function HowPapyrusIsMadePage() {
       </Story>
       <div className="space-y-24 pt-24 md:space-y-32 md:pt-32">
         <LightTest />
+        <PapyrusHistory />
       </div>
     </>
   )

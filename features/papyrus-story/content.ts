@@ -38,3 +38,46 @@ export const storySteps: readonly StoryStep[] = [
     link: pageLink("See all pieces", "/shop"),
   },
 ]
+
+export const history = [
+  { year: "About 3000 BC", text: "Egyptians already write on papyrus." },
+  {
+    year: "About 2560 BC",
+    text: "Merer, an official, keeps a diary of the boats that bring stone for the Great Pyramid. It is the oldest papyrus with writing found so far.",
+  },
+  { year: "About AD 1100", text: "Paper has taken its place, and the craft is forgotten." },
+  {
+    year: "1960s",
+    text: "Hassan Ragab, an Egyptian engineer, plants papyrus by the Nile again and finds out how to make sheets.",
+  },
+  {
+    year: "1970s",
+    text: "The farmers of al-Qaramous, a village in the Nile Delta, take up the craft. Hundreds of farms there come to live from papyrus.",
+  },
+] as const
+
+/** Every fact in the story comes from one of these. */
+export const sources = [
+  {
+    title: "Papyrus Making 101, University of Michigan Library",
+    url: "https://apps.lib.umich.edu/files/collections/papyrus/exhibits/papyrus_making/pm_intro.html",
+  },
+  {
+    title: "Papyrus, Cornell University Library",
+    url: "https://chinapreservationtutorial.library.cornell.edu/content/papyrus",
+  },
+  {
+    title: "The Return of Papyrus, Aramco World, 1973",
+    url: "https://archive.aramcoworld.com/issue/197304/the.return.of.papyrus.htm",
+  },
+  {
+    title: "Egypt’s papyrus art struggles, Africanews, 2021",
+    url: "https://www.africanews.com/2021/08/09/egypt-s-papyrus-art-struggles-amid-tourism-slump/",
+  },
+  {
+    title: "The sacred art of papyrus, Gulf News",
+    url: "https://gulfnews.com/general/the-sacred-art-of-papyrus-1.756756",
+  },
+  { title: "Cyperus papyrus, Wikipedia", url: "https://en.wikipedia.org/wiki/Cyperus_papyrus" },
+  { title: "Diary of Merer, Wikipedia", url: "https://en.wikipedia.org/wiki/Diary_of_Merer" },
+] as const

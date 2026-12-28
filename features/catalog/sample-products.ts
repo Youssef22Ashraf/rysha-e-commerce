@@ -23,6 +23,7 @@ export const sampleProducts: readonly Product[] = [
     collection: "pharaonic",
     subject: "names",
     sizes: [size(20, 30, 49_99), size(30, 40, 69_99), size(40, 60, 89_99), size(70, 100, 129_99)],
+    hasCartouche: true,
     photo: {
       src: "/products/pharaonic-cartouche-lotus.jpg",
       alt: "Framed papyrus with an empty cartouche ringed by hieroglyph letters, under a winged sun and between two lotus flowers",

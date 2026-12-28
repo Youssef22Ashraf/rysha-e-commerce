@@ -14,7 +14,7 @@ export interface PricedLine {
 
 export interface CartPrice {
   readonly lines: readonly PricedLine[]
-  /** Pieces or sizes that are no longer sold. They are never charged. */
+  /** Pieces that are no longer sold in the way the customer chose. They are never charged. */
   readonly unavailable: readonly CartLine[]
   readonly subtotal: Money
   readonly delivery: Money
@@ -30,7 +30,8 @@ export function priceCart(cart: readonly CartLine[], products: readonly Product[
   for (const line of cart) {
     const product = bySlug.get(line.slug)
     const size = product?.sizes.find(({ id }) => id === line.size)
-    if (product && size && product.papyrus.includes(line.papyrus)) {
+    const canHaveName = !line.cartoucheName || product?.hasCartouche
+    if (product && size && product.papyrus.includes(line.papyrus) && canHaveName) {
       lines.push({ line, product, size, total: multiply(size.price, line.quantity) })
     } else {
       unavailable.push(line)

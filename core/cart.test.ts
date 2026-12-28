@@ -10,6 +10,7 @@ import {
   setQuantity,
   type CartLine,
 } from "./cart"
+import { MAX_NAME_LENGTH } from "./hieroglyphs"
 
 const ankh: CartLine = { slug: "ankh-key-of-life", size: "20x30", papyrus: "natural", quantity: 1 }
 
@@ -25,6 +26,17 @@ describe("adding pieces", () => {
       { ...ankh, papyrus: "aged" as const },
     ].reduce(addLine, [ankh])
     expect(lines).toHaveLength(3)
+  })
+
+  it("keeps every name on its own line", () => {
+    const lines = ["Sara", "سارة", "Sara"]
+      .map((cartoucheName) => ({ ...ankh, cartoucheName }))
+      .reduce(addLine, [ankh])
+    expect(lines.map(({ cartoucheName, quantity }) => [cartoucheName, quantity])).toEqual([
+      [undefined, 1],
+      ["Sara", 2],
+      ["سارة", 1],
+    ])
   })
 
   it("does not change the cart it was given", () => {
@@ -67,7 +79,8 @@ describe("changing pieces", () => {
 
 describe("reading a saved cart", () => {
   it("reads back what was saved", () => {
-    expect(parseCart(JSON.stringify([ankh]))).toEqual([ankh])
+    const lines = [ankh, { ...ankh, cartoucheName: "Sara" }]
+    expect(parseCart(JSON.stringify(lines))).toEqual(lines)
   })
 
   it.each([null, "", "not json", "{}", "null", '"text"'])("treats %s as an empty cart", (saved) => {
@@ -75,7 +88,16 @@ describe("reading a saved cart", () => {
   })
 
   it("leaves out broken lines and keeps the good ones", () => {
-    const broken = [null, 5, {}, { ...ankh, papyrus: "gold" }, { ...ankh, quantity: "2" }]
+    const broken = [
+      null,
+      5,
+      {},
+      { ...ankh, papyrus: "gold" },
+      { ...ankh, quantity: "2" },
+      { ...ankh, cartoucheName: 7 },
+      { ...ankh, cartoucheName: " " },
+      { ...ankh, cartoucheName: "a".repeat(MAX_NAME_LENGTH + 1) },
+    ]
     expect(parseCart(JSON.stringify([...broken, ankh]))).toEqual([ankh])
   })
 

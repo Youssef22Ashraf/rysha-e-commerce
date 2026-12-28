@@ -8,6 +8,7 @@ export function orderMessage({ lines, subtotal, delivery, total }: CartPrice): s
     ({ line, product, size, total }, index) =>
       `${index + 1}. ${product.name}\n` +
       `   ${sizeLabel(size)}, ${papyrusLabel[line.papyrus].toLowerCase()} papyrus\n` +
+      (line.cartoucheName ? `   Name in the cartouche: ${line.cartoucheName}\n` : "") +
       `   Quantity ${line.quantity}: ${formatMoney(total)}`,
   )
 

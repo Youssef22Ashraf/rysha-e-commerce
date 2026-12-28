@@ -1,0 +1,50 @@
+/* From the front, both sheets show only a hint of their fibres. */
+.sheet {
+  transition: filter 0.7s;
+}
+
+.sheet::after {
+  position: absolute;
+  inset: 0;
+  background: var(--color-papyrus);
+  opacity: 0.72;
+  transition: opacity 0.7s;
+  content: "";
+}
+
+.lit .sheet {
+  filter: contrast(1.45) saturate(1.1);
+}
+
+.lit .sheet::after {
+  opacity: 0;
+}
+
+/* The sun rises behind them. */
+.sun {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-ochre);
+  opacity: 0;
+  transform: translate(-50%, 0);
+  transition:
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.4s;
+}
+
+.lit .sun {
+  opacity: 1;
+  transform: translate(-50%, -24%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet::after,
+  .sun {
+    transition: none;
+  }
+}

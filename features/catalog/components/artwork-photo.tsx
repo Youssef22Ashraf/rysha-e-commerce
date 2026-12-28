@@ -11,7 +11,7 @@ interface ArtworkPhotoProps extends Pick<ImageProps, "className" | "sizes" | "pr
 export function ArtworkPhoto({ photo, className, ...props }: ArtworkPhotoProps) {
   if (!photo) {
     return (
-      <div className="absolute inset-0 grid place-items-center bg-beige-200 p-4 text-center text-sm text-muted-foreground">
+      <div className="bg-beige-200 absolute inset-0 grid place-items-center p-4 text-center text-sm text-muted-foreground">
         Photo coming soon
       </div>
     )

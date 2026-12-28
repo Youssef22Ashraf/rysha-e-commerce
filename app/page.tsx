@@ -78,7 +78,7 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      <section aria-labelledby="featured" className="border-y bg-beige-50">
+      <section aria-labelledby="featured" className="bg-beige-50 border-y">
         <div className="page-width py-16 md:py-20">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <h2 id="featured" className="text-3xl md:text-4xl">

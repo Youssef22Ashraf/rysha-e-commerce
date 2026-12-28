@@ -56,7 +56,7 @@ export default function CustomPage() {
         ))}
       </div>
 
-      <section aria-labelledby="steps" className="border-y bg-beige-50">
+      <section aria-labelledby="steps" className="bg-beige-50 border-y">
         <div className="page-width py-16">
           <h2 id="steps" className="text-3xl">
             How it works

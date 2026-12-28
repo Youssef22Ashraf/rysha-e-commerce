@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Almarai, Inter, Playfair_Display } from "next/font/google"
+import { Hepta_Slab, IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google"
 
 import { SiteFooter } from "@/components/layout/site-footer"
 import { SiteHeader } from "@/components/layout/site-header"
@@ -12,9 +12,15 @@ import { cn } from "@/lib/utils"
 
 import "./globals.css"
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
-const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair" })
-const almarai = Almarai({ subsets: ["arabic"], weight: ["400", "700"], variable: "--font-almarai" })
+const hepta = Hepta_Slab({ subsets: ["latin"], weight: "500", variable: "--font-hepta" })
+const plex = IBM_Plex_Sans({ subsets: ["latin"], variable: "--font-plex" })
+// Only a few words are in Arabic, so a page downloads this font when it needs it.
+const plexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: "500",
+  preload: false,
+  variable: "--font-plex-arabic",
+})
 
 export const metadata: Metadata = {
   title: { default: site.title, template: `%s | ${site.name}` },
@@ -30,11 +36,11 @@ export const viewport: Viewport = { themeColor: "#521b16" }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={cn(inter.variable, playfair.variable, almarai.variable)}>
+    <html lang="en" className={cn(hepta.variable, plex.variable, plexArabic.variable)}>
       <body className="flex min-h-dvh flex-col font-sans antialiased">
         <a
           href="#content"
-          className="sr-only z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
+          className="sr-only z-50 rounded-md bg-ochre px-4 py-3 font-medium text-ink focus:not-sr-only focus:absolute focus:start-3 focus:top-3"
         >
           Skip to content
         </a>

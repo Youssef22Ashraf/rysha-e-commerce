@@ -19,6 +19,9 @@ const nextConfig: NextConfig = {
   // A link to a page that does not exist fails the type check.
   typedRoutes: true,
   poweredByHeader: false,
+  // Without these two, the development server writes an AGENTS.md file into the project.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   headers: async () => [
     {
       source: "/(.*)",

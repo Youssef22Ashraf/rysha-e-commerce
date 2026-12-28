@@ -39,7 +39,7 @@ export default async function ProductPage({ params }: Props) {
     getCollection(product.collection),
     getRelatedProducts(product),
   ])
-  const { slug, name, sizes, papyrus } = product
+  const { slug, name, sizes, papyrus, hasCartouche } = product
 
   return (
     <div className="page-width space-y-24 pt-12 md:space-y-32">
@@ -68,7 +68,7 @@ export default async function ProductPage({ params }: Props) {
               <p className="mt-3 text-muted-foreground">By {product.artist}</p>
             </div>
             <p className="max-w-prose text-lg">{product.description}</p>
-            <AddToCart product={{ slug, name, sizes, papyrus }} />
+            <AddToCart product={{ slug, name, sizes, papyrus, hasCartouche }} />
           </div>
         </div>
       </div>

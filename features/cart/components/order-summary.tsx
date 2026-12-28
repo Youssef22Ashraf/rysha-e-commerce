@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 
 import { formatMoney } from "@/core/money"
 import type { CartPrice } from "@/core/pricing"
+import { NAME_PRICE_NOTE } from "@/features/names/price-note"
 
 interface OrderSummaryProps {
   price: CartPrice
@@ -22,6 +23,9 @@ export function OrderSummary({ price, children }: OrderSummaryProps) {
           <SummaryRow label="Total" value={formatMoney(price.total)} />
         </div>
       </dl>
+      {price.lines.some(({ line }) => line.cartoucheName) ? (
+        <p className="text-sm text-muted-foreground">{NAME_PRICE_NOTE}</p>
+      ) : null}
       {children}
     </section>
   )

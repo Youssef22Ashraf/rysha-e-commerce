@@ -29,6 +29,11 @@ export function CartLineItem({ line, product, size, total }: PricedLine) {
             <p className="mt-1 text-sm text-muted-foreground">
               {sizeLabel(size)}, {papyrusLabel[line.papyrus].toLowerCase()} papyrus
             </p>
+            {line.cartoucheName ? (
+              <p className="text-sm text-muted-foreground">
+                Name: <bdi className="font-medium text-foreground">{line.cartoucheName}</bdi>
+              </p>
+            ) : null}
             <p className="text-sm text-muted-foreground">{formatMoney(size.price)} each</p>
           </div>
           <p className="font-medium tabular-nums">{formatMoney(total)}</p>
@@ -43,7 +48,7 @@ export function CartLineItem({ line, product, size, total }: PricedLine) {
             type="button"
             variant="ghost"
             className="-ms-2 px-2"
-            aria-label={`Remove ${product.name}, ${sizeLabel(size)}`}
+            aria-label={`Remove ${[product.name, sizeLabel(size), line.cartoucheName].filter(Boolean).join(", ")}`}
             onClick={() => cart.remove(key)}
           >
             <Trash2 />

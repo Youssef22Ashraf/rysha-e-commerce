@@ -25,6 +25,11 @@ export async function getProduct(slug: string): Promise<Product | undefined> {
   return sampleProducts.find((product) => product.slug === slug)
 }
 
+/** The piece that a customer can order with a name in it. */
+export async function getCartouchePiece(): Promise<Product | undefined> {
+  return sampleProducts.find(({ hasCartouche }) => hasCartouche)
+}
+
 export async function getRelatedProducts(product: Product, limit = 4): Promise<readonly Product[]> {
   const sameCollection = await getProducts({ collection: product.collection })
   return sameCollection.filter(({ slug }) => slug !== product.slug).slice(0, limit)

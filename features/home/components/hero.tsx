@@ -1,10 +1,15 @@
 import Link from "next/link"
 
-import { Cartouche } from "@/components/hieroglyphs/cartouche"
-import { PapyrusSheet } from "@/components/papyrus/papyrus-sheet"
 import { Button } from "@/components/ui/button"
 
-export function Hero() {
+import { HeroSheet } from "./hero-sheet"
+
+interface HeroProps {
+  /** The piece on which a name can be ordered. */
+  pieceSlug?: string
+}
+
+export function Hero({ pieceSlug }: HeroProps) {
   return (
     // The sheet lies half on the maroon and half on the page below it.
     <section className="relative z-10 mb-36 on-maroon">
@@ -25,23 +30,7 @@ export function Hero() {
             </Link>
           </div>
         </div>
-        <PapyrusSheet
-          isLaid
-          strips={[9, 12]}
-          seed={4}
-          className="-mb-20 flex h-128 flex-col items-center p-9 lg:h-148"
-        >
-          <Cartouche
-            signs={["mouth", "twoReeds", "pool", "vulture"]}
-            painting="inOrder"
-            className="min-h-0 flex-1"
-          />
-          <p className="mt-5 text-center">
-            <span className="font-display text-2xl">Rysha</span>
-            <br />
-            the Arabic word for feather
-          </p>
-        </PapyrusSheet>
+        <HeroSheet pieceSlug={pieceSlug} />
       </div>
     </section>
   )

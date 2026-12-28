@@ -2,6 +2,7 @@ import { usePathname, useSearchParams } from "next/navigation"
 import { useState } from "react"
 
 import type { AtLeastOne, ProductSize } from "@/core/product"
+import { changeAddress } from "@/lib/address"
 
 /**
  * The chosen size is part of the page address, so a link can open a piece in the right size.
@@ -15,6 +16,6 @@ export function useChosenSize(sizes: AtLeastOne<ProductSize>) {
   if (!isUnderCart && requested !== shown) setShown(requested)
 
   const size = sizes.find(({ id }) => id === shown) ?? sizes[0]
-  const choose = (id: string) => window.history.replaceState(null, "", `?size=${id}`)
+  const choose = (id: string) => changeAddress("size", id)
   return [size, choose] as const
 }

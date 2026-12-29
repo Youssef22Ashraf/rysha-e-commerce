@@ -102,6 +102,11 @@
     color-scheme: only light;
   }
 
+  /* The page behind a photo that fills the screen stays where it is. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
   body {
     @apply bg-background text-foreground;
   }

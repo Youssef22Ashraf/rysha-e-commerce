@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { getImageProps } from "next/image"
 
 import type { Photo } from "@/core/product"
 import shareArabic from "@/public/images/share-ar.jpg"
@@ -19,6 +20,9 @@ interface PageDetails extends Pick<Metadata, "title" | "description"> {
   photo?: Photo
 }
 
+/** Chat apps show no picture when the file is larger than a few hundred kilobytes. This copy is 1,200 pixels wide. */
+const smallCopyOf = (src: string) => getImageProps({ src, alt: "", width: 600, height: 600 }).props.src
+
 /** Everything that search engines and shared links show for a page. */
 export async function pageMetadata(page: Page, { photo, ...texts }: PageDetails): Promise<Metadata> {
   const locale = await getLocale()
@@ -34,7 +38,7 @@ export async function pageMetadata(page: Page, { photo, ...texts }: PageDetails)
       locale: language,
       url: addressIn(locale, page),
       images: photo
-        ? { url: photo.src, alt: photo.alt }
+        ? { url: smallCopyOf(photo.src), alt: photo.alt }
         : { url: picture.src, width: picture.width, height: picture.height, alt: sharePicture },
     },
   }

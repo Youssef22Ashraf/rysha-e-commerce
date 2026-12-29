@@ -15,8 +15,9 @@ export const nameText = translated({
     whyFeather: "Rysha is the Arabic word for feather.",
     inCartouche: "Name in the cartouche (optional)",
     whichLetters: "In English or Arabic. Without a name, the cartouche stays empty, as in the photo.",
-    priceNote: "Painting a name can change the price. We confirm it with you before you pay.",
-    onlyADrawing: "This drawing shows the signs of the name. On your piece, the artist paints them by hand.",
+    priceNote: "Adding a name can change the price. We confirm it with you before you pay.",
+    onlyADrawing:
+      "This drawing shows the signs of the name. On your piece, they can look a little different.",
   },
   ar: {
     writeYourName: "اكتب اسمك بالعربية أو بالإنجليزية",
@@ -30,7 +31,7 @@ export const nameText = translated({
     inCartouche: "الاسم داخل الخرطوش (اختياري)",
     whichLetters: "بالعربية أو بالإنجليزية. ومن دون اسم يبقى الخرطوش فارغًا كما في الصورة.",
     priceNote: "قد يتغير السعر عند كتابة اسم. ونؤكده معك قبل الدفع.",
-    onlyADrawing: "يوضح هذا الرسم علامات الاسم. أما على قطعتك فيرسمها الفنان بيده.",
+    onlyADrawing: "يوضح هذا الرسم علامات الاسم. وقد يختلف شكلها قليلًا على قطعتك.",
   },
 })
 

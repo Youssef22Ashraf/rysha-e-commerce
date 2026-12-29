@@ -1,4 +1,7 @@
-/** Every fact in the story comes from one of these. They are all in English. */
+/**
+ * The facts in the story come from these. They are all in English.
+ * Only the last step comes from our own workshop.
+ */
 export const sources = [
   {
     title: "Papyrus Making 101, University of Michigan Library",

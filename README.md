@@ -83,7 +83,8 @@ in `app/[locale]`.
 
 ## How the shop looks
 
-The design comes from the workshop: sheets of papyrus on the maroon of the logo, with ink lines and flat paint.
+The design comes from the workshop: sheets of papyrus on the maroon of the logo, with dark lines and flat
+colours.
 
 - Colours, type sizes and the shared styles are at the top of `app/globals.css`. Everything inside `on-maroon` or
   `on-papyrus` changes its colours by itself.

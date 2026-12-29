@@ -18,7 +18,7 @@ export const pieceText = translated({
     papyrus: { natural: "natural papyrus", aged: "aged papyrus" } satisfies Record<Papyrus, string>,
   },
   ar: {
-    by: (artist) => `بريشة ${artist}`,
+    by: (artist) => `للفنان ${artist}`,
     isNew: "جديد",
     photoSoon: "الصورة قريبًا",
     from: "من",

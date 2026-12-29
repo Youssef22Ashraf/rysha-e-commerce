@@ -31,6 +31,7 @@ export default async function AboutPage() {
         </div>
         <div className="mt-10 max-w-prose space-y-5 text-lg">
           <p>{text.founder}</p>
+          <p>{text.making}</p>
           <p>{text.today}</p>
         </div>
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
@@ -54,7 +55,7 @@ export default async function AboutPage() {
             <Link href={`/product/${piece.slug}`} className="text-link">
               {piece.name}
             </Link>
-            {text.drawnBy}
+            {text.byArtist}
           </figcaption>
         </figure>
       ) : null}

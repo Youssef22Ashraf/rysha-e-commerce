@@ -26,8 +26,8 @@ export function tellStory(stage: Element): gsap.core.Timeline {
   gsap.set(part("basin"), { svgOrigin: "240 300", scale: 0.94 })
   gsap.set(part("press"), { svgOrigin: "240 300", scale: 1.2 })
   gsap.set(part("drop"), { y: 34 })
-  gsap.set(part("ink"), { strokeDasharray: 1, strokeDashoffset: 1, autoAlpha: 0 })
-  gsap.set(part("paint"), { autoAlpha: 0 })
+  gsap.set(part("stencil"), { x: 90, autoAlpha: 0 })
+  gsap.set(part("colour"), { autoAlpha: 0 })
 
   const story = gsap.timeline({ paused: true, defaults: { duration: 0.3, ease: "power1.inOut" } })
 
@@ -85,13 +85,14 @@ export function tellStory(stage: Element): gsap.core.Timeline {
     .set(part("sheet"), { "--fresh": 0 }, 5.4)
     .set(stripsAcross, { backgroundColor: "rgba(224, 211, 166, 0)" }, 5.4)
 
-  // 6. The artist draws the lines and fills them with colour.
+  // 6. A stencil is laid on the sheet, its colour goes on, and the next stencil follows.
   story
     .to(part("press"), { scale: 1.2, duration: 0.2, ease: "power1.in" }, 5.8)
     .to(part("press"), { autoAlpha: 0, duration: 0.12 }, 5.88)
-    .to(part("ink"), { autoAlpha: 1, duration: 0.01, stagger: 0.012 }, 5.98)
-    .to(part("ink"), { strokeDashoffset: 0, duration: 0.2, stagger: 0.012, ease: "none" }, 5.98)
-    .to(part("paint"), { autoAlpha: 1, duration: 0.18 }, 6.26)
+    // The picture is finished before 6.44, because then the stage of a wide screen starts to scroll away.
+    .to(part("stencil"), { x: 0, autoAlpha: 1, duration: 0.06, stagger: 0.16, ease: "power2.out" }, 5.93)
+    .to(part("colour"), { autoAlpha: 1, duration: 0.05, stagger: 0.16, ease: "none" }, 5.99)
+    .to(part("stencil"), { x: -90, autoAlpha: 0, duration: 0.06, stagger: 0.16, ease: "power2.in" }, 6.04)
 
   // The last scene stays until the end of its step.
   return story.set({}, {}, 7)

@@ -7,7 +7,7 @@ const scenes = [
   ["Long, thin strips", "sheet"],
   ["A few days in water", "basin"],
   ["Pressed until it is dry", "press"],
-  ["Then comes the paint", "paint"],
+  ["Then come the colours", "colour"],
 ] as const
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
@@ -28,6 +28,9 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       }
 
       for (const [title, part] of scenes) await expectScene(title, part)
+      // At the end, every colour is on the sheet and no stencil covers it.
+      await expect(page.locator('[data-part="colour"]:visible')).toHaveCount(3)
+      await expect(page.locator('[data-part="stencil"]:visible')).toHaveCount(0)
       // The story also runs backwards.
       await expectScene(...scenes[0])
     })

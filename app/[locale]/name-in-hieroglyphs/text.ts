@@ -4,9 +4,8 @@ export const namePageText = translated({
   en: {
     title: "Your name in hieroglyphs",
     description:
-      "Write a name in English or Arabic letters, see it in hieroglyphs, and order it on papyrus, painted by hand in Egypt.",
-    intro:
-      "Write a name on the sheet and watch it appear in signs. We can paint it on papyrus for you, by hand.",
+      "Write a name in English or Arabic letters, see it in hieroglyphs, and order it on papyrus, made by hand in Egypt.",
+    intro: "Write a name on the sheet and watch it appear in signs. We can put it on papyrus for you.",
     letterKey: "The letter key of our workshop",
     sounds:
       "Every sign stands for a sound. That is why SH is one sign, and why a doubled letter is written once.",
@@ -19,8 +18,8 @@ export const namePageText = translated({
   ar: {
     title: "اسمك بالهيروغليفية",
     description:
-      "اكتب اسمًا بحروف عربية أو إنجليزية، وشاهده بالهيروغليفية، واطلبه على بردية مرسومة يدويًا في مصر.",
-    intro: "اكتب اسمًا على الورقة وشاهده يتحول إلى علامات هيروغليفية. ويمكننا أن نرسمه لك يدويًا على البردي.",
+      "اكتب اسمًا بحروف عربية أو إنجليزية، وشاهده بالهيروغليفية، واطلبه على بردية مصنوعة يدويًا في مصر.",
+    intro: "اكتب اسمًا على الورقة وشاهده يتحول إلى علامات هيروغليفية. ويمكنك أن تطلبه منا على بردية.",
     letterKey: "مفتاح الحروف في ورشتنا",
     sounds: "كل علامة تمثل صوتًا. لذلك نكتب الحرف المشدد مرة واحدة، مثل الميم الثانية في «محمّد».",
     vowels:

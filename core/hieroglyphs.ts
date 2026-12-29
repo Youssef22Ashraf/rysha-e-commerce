@@ -33,7 +33,7 @@ export const letterKey = [
 
 export type LetterSign = (typeof letterKey)[number]["sign"]
 
-/** Longer names would become too small to paint. */
+/** The signs of a longer name would become too small. */
 export const MAX_NAME_LENGTH = 20
 
 interface Rule {

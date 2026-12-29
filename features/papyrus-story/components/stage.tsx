@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils"
 
 import { Basin, Waves } from "../drawings/basin"
 import { Marsh } from "../drawings/marsh"
-import { Painting } from "../drawings/painting"
+import { Picture, Stencils } from "../drawings/picture"
 import { Drops, Press } from "../drawings/press"
 import { Stem } from "../drawings/stem"
 import styles from "./stage.module.css"
@@ -25,7 +25,8 @@ export function Stage() {
         className={cn("absolute inset-x-[14.6%] inset-y-[13.3%]", styles.sheet)}
       />
       <svg {...layer}>
-        <Painting />
+        <Picture />
+        <Stencils />
         <Waves />
         <Stem />
         <Drops />

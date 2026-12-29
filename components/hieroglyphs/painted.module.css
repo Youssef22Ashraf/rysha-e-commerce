@@ -1,4 +1,4 @@
-/* A drawing appears the way it is made: first the ink, then the colour. The sheet under it sets --wait. */
+/* First the lines of a drawing appear, then its colours. The sheet under it sets --wait. */
 @media (prefers-reduced-motion: no-preference) {
   .inOrder {
     --pace: 0.14s;

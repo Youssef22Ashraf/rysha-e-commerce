@@ -52,6 +52,11 @@ export const faqText = translated({
             ),
           },
           {
+            question: "Are the pieces painted by hand?",
+            answer:
+              "Not entirely. We make them by hand, in steps. For the colours, we lay stencils on the papyrus and spray each colour by hand.",
+          },
+          {
             question: "What is the difference between natural and aged papyrus?",
             answer: "Natural papyrus is lighter. Aged papyrus is darker, with a golden tone.",
           },
@@ -145,6 +150,11 @@ export const faqText = translated({
                 <Link href="/how-papyrus-is-made">كيف يُصنع البردي</Link>، وكيف يكشف الضوء الورقة الحقيقية.
               </p>
             ),
+          },
+          {
+            question: "هل القطع مرسومة يدويًا؟",
+            answer:
+              "ليس بالكامل. نصنعها بأيدينا على مراحل. وعند التلوين نضع على البردي شبلونات، أي قوالب مفرّغة، ثم نرش كل لون بأيدينا.",
           },
           {
             question: "ما الفرق بين البردي الطبيعي والبردي المعتّق؟",

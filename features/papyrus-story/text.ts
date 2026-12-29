@@ -4,7 +4,7 @@ export const storyText = translated({
   en: {
     title: "How papyrus is made",
     description:
-      "From a plant in the water to a painted picture: how papyrus is made, step by step, and how to tell a real sheet from a copy.",
+      "From a plant in the water to a finished picture: how papyrus is made, step by step, and how to tell a real sheet from a copy.",
     intro:
       "Egyptians wrote on papyrus five thousand years ago. Follow one stem from the water to the finished picture.",
     invitation: "From a plant to a picture",
@@ -38,8 +38,8 @@ export const storyText = translated({
         text: "The sheet lies between cloths in a press, for a few days. The cloths are changed every day. When the sheet comes out, the two layers have become one.",
       },
       {
-        title: "Then comes the paint",
-        text: "Our artist draws the lines in ink and fills them with colour, by hand. And the plant is back, as a picture.",
+        title: "Then come the colours",
+        text: "In our workshop, we lay a stencil on the sheet and spray one colour by hand. We do the same with the next colour, and the next, until the plant is back, as a picture.",
       },
     ],
     historyTitle: "Forgotten, and found again",
@@ -64,7 +64,7 @@ export const storyText = translated({
   ar: {
     title: "كيف يُصنع البردي",
     description:
-      "من نبات في الماء إلى لوحة مرسومة: كيف يُصنع البردي خطوة بخطوة، وكيف تفرّق بين الورقة الأصلية والتقليد.",
+      "من نبات في الماء إلى لوحة مكتملة: كيف يُصنع البردي خطوة بخطوة، وكيف تفرّق بين الورقة الأصلية والتقليد.",
     intro: "كتب المصريون على البردي قبل خمسة آلاف عام. تابع ساقًا واحدة من الماء حتى تصبح لوحة.",
     invitation: "من نبات إلى لوحة",
     invitationText: "كل ورقة بردي تبدأ في الماء. تابع ساقًا واحدة حتى تصبح جاهزة للتعليق على جدارك.",
@@ -96,7 +96,7 @@ export const storyText = translated({
       },
       {
         title: "ثم يأتي دور الألوان",
-        text: "يرسم فناننا الخطوط بالحبر ويملؤها بالألوان بيده. وهكذا يعود النبات من جديد، لوحةً.",
+        text: "في ورشتنا نضع شبلونة على الورقة ونرش لونًا واحدًا بأيدينا، ثم نضع الشبلونة التالية ونرش اللون التالي. وهكذا يعود النبات من جديد، لوحةً.",
       },
     ],
     historyTitle: "نُسي ثم عاد",

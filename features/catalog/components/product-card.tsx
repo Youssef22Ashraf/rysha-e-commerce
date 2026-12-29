@@ -13,7 +13,12 @@ import { ArtworkPhoto } from "./artwork-photo"
 /** After filtering, a piece also knows which of its sizes fit. */
 export type CardProduct = Product & Partial<Pick<FoundProduct, "matchingSizes">>
 
-export async function ProductCard({ product }: { product: CardProduct }) {
+interface ProductCardProps {
+  product: CardProduct
+  loading: "eager" | "lazy"
+}
+
+export async function ProductCard({ product, loading }: ProductCardProps) {
   const locale = await getLocale()
   const text = pieceText[locale]
   const { slug, name, photo, isNew, sizes, matchingSizes = sizes } = product
@@ -26,6 +31,7 @@ export async function ProductCard({ product }: { product: CardProduct }) {
         <div className="relative aspect-square transition-transform duration-300 group-hover:-translate-y-1.5 motion-reduce:transform-none">
           <ArtworkPhoto
             product={{ slug, photo }}
+            loading={loading}
             sizes="(min-width: 80rem) 19rem, (min-width: 40rem) 45vw, 92vw"
           />
         </div>

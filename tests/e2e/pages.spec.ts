@@ -108,3 +108,11 @@ test.describe("addresses that do not exist", () => {
     })
   }
 })
+
+test("only photos that visitors see first load at once", async ({ page }) => {
+  const photo = page.getByRole("main").getByRole("img", { name: /^Framed papyrus/ })
+  await page.goto("/shop")
+  await expect(photo).toHaveAttribute("loading", "eager")
+  await page.goto("/")
+  await expect(photo).toHaveAttribute("loading", "lazy")
+})

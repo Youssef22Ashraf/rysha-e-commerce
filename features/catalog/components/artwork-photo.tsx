@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 
 import { pieceText } from "../text"
 
-interface ArtworkPhotoProps extends Pick<ImageProps, "className" | "sizes" | "preload"> {
+interface ArtworkPhotoProps extends Pick<ImageProps, "className" | "sizes" | "preload" | "loading"> {
   product: Pick<Product, "slug" | "photo">
 }
 

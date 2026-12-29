@@ -51,7 +51,7 @@ export default async function CollectionPage({ params }: Props) {
         </Link>
       </div>
       <h2 className="sr-only">{text.pieces}</h2>
-      <ProductGrid products={products} />
+      <ProductGrid products={products} isAtTop />
     </div>
   )
 }

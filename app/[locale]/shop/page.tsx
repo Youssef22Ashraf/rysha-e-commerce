@@ -27,7 +27,7 @@ export default async function ShopPage({ searchParams }: PageProps<"/[locale]/sh
       <CatalogBrowser choice={choice} groups={groups} count={products.length}>
         <h2 className="sr-only">{text.pieces}</h2>
         {products.length > 0 ? (
-          <ProductGrid products={products} />
+          <ProductGrid products={products} isAtTop />
         ) : (
           <PapyrusSheet strips={[9, 5]} seed={6} className="max-w-2xl px-8 py-14 md:px-14">
             <p className="mb-6 font-display text-2xl">{text.nothingFits}</p>

@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation"
 import { useRef, useState, type ReactNode } from "react"
 
-import { Sheet, SheetContent } from "@/components/ui/sheet"
+import { PapyrusDrawer } from "@/components/papyrus/papyrus-drawer"
+import { Sheet } from "@/components/ui/sheet"
 import { pageOf } from "@/lib/pages"
 import { useText } from "@/lib/use-locale"
 
@@ -20,7 +21,7 @@ export function CartDrawer({ children }: { children: ReactNode }) {
     openerRef.current = document.activeElement
   }
 
-  /** Runs after the drawer has slid away, and also when the visitor leaves in another way. */
+  /** Runs after the drawer has rolled up, and also when the visitor leaves in another way. */
   function handleClosed(event: Event) {
     event.preventDefault()
     if (openerRef.current instanceof HTMLElement) openerRef.current.focus({ preventScroll: true })
@@ -29,9 +30,9 @@ export function CartDrawer({ children }: { children: ReactNode }) {
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
-      <SheetContent title={title} side="end" onOpenAutoFocus={rememberOpener} onCloseAutoFocus={handleClosed}>
+      <PapyrusDrawer title={title} onOpenAutoFocus={rememberOpener} onCloseAutoFocus={handleClosed}>
         {children}
-      </SheetContent>
+      </PapyrusDrawer>
     </Sheet>
   )
 }

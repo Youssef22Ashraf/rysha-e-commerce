@@ -40,8 +40,8 @@ test("a customer can order in Arabic", async ({ page }) => {
   await page.getByRole("banner").getByRole("link", { name: "السلة، قطعة واحدة" }).click()
   await drawer.getByRole("link", { name: "أكمل الطلب" }).click()
   await expect(page).toHaveURL("/ar/checkout")
-  await expect(page.getByRole("textbox", { name: "طلبك" })).toHaveValue(
-    /^مرحبًا ريشة[^]+خرطوش فرعوني وزهور اللوتس\n {3}30 × 40 سم، بردي معتّق\n {3}الاسم داخل الخرطوش: سارة\n[^]+84\.99\sدولار$/,
+  await expect(page.getByRole("region", { name: "طلبك" })).toContainText(
+    /خرطوش فرعوني وزهور اللوتس30 × 40 سم، بردي معتّقالاسم: سارةالكمية 1[^]+الإجمالي84\.99\sدولار/,
   )
 })
 

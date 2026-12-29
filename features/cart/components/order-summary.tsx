@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import { formatMoney } from "@/core/money"
 import type { CartPrice } from "@/core/pricing"
 import { nameText } from "@/features/names/text"
-import { useLocale } from "@/lib/use-locale"
+import { useLocale, useText } from "@/lib/use-locale"
 
 import { cartText } from "../text"
 
@@ -14,13 +14,26 @@ interface OrderSummaryProps {
 }
 
 export function OrderSummary({ price, children }: OrderSummaryProps) {
-  const locale = useLocale()
-  const text = cartText[locale]
+  const text = useText(cartText)
   return (
-    <section aria-labelledby="order-summary" className="h-fit space-y-6 rounded-lg bg-card p-6">
+    <section
+      aria-labelledby="order-summary"
+      className="h-fit space-y-6 @3xl:rounded-lg @3xl:bg-card @3xl:p-6"
+    >
       <h2 id="order-summary" className="text-xl">
         {text.summary}
       </h2>
+      <OrderTotals price={price} />
+      {children}
+    </section>
+  )
+}
+
+export function OrderTotals({ price }: { price: CartPrice }) {
+  const locale = useLocale()
+  const text = cartText[locale]
+  return (
+    <>
       <dl className="space-y-3">
         <SummaryRow label={text.subtotal} value={formatMoney(price.subtotal, locale)} />
         <SummaryRow label={text.delivery} value={formatMoney(price.delivery, locale)} />
@@ -31,8 +44,7 @@ export function OrderSummary({ price, children }: OrderSummaryProps) {
       {price.lines.some(({ line }) => line.cartoucheName) ? (
         <p className="text-sm text-muted-foreground">{nameText[locale].priceNote}</p>
       ) : null}
-      {children}
-    </section>
+    </>
   )
 }
 

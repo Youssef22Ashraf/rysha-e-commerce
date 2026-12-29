@@ -38,14 +38,17 @@ test("every page has its own title, description, address and share image", async
     const html = await read(request, path)
     titles.add(tag(html, /<title>([^<]+)</))
     descriptions.add(tag(html, /<meta name="description" content="([^"]+)"/))
-    images.add(new URL(tag(html, /<meta property="og:image" content="([^"]+)"/)).pathname)
+    const image = new URL(tag(html, /<meta property="og:image" content="([^"]+)"/).replaceAll("&amp;", "&"))
+    images.add(image.pathname + image.search)
     expect(new URL(tag(html, /<link rel="canonical" href="([^"]+)"/)).pathname).toBe(path)
   }
   expect(titles.size).toBe(paths.length)
   expect(descriptions.size).toBe(paths.length)
 
   for (const image of images) {
-    expect((await request.get(image)).headers()["content-type"], image).toMatch(/^image\//)
+    const response = await request.get(image)
+    expect(response.headers()["content-type"], image).toMatch(/^image\//)
+    expect((await response.body()).length, image).toBeLessThan(300_000)
   }
 })
 

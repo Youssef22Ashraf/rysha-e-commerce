@@ -43,6 +43,24 @@ export const pieceText = translated({
   },
 })
 
+/** The photo of a piece, large enough to fill the screen. */
+export const photoText = translated({
+  en: {
+    lookCloser: "Look closer",
+    photoOf: (name: string) => `Photo: ${name}`,
+    enlarge: "Enlarge",
+    showWhole: "Show the whole photo",
+    keys: "Plus and minus change the size of the photo, and the arrow keys move it.",
+  },
+  ar: {
+    lookCloser: "شاهد عن قرب",
+    photoOf: (name) => `صورة: ${name}`,
+    enlarge: "كبّر الصورة",
+    showWhole: "اعرض الصورة كاملة",
+    keys: "مفتاحا الزائد والناقص يغيّران حجم الصورة، والأسهم تحرّكها.",
+  },
+})
+
 /** The shop, the collections and the page of a piece. */
 export const catalogText = translated({
   en: {

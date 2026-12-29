@@ -109,7 +109,8 @@ test("every link leads to a page, and the sitemap lists every page", async ({ re
     }
   }
 
-  const pages = new Set([...found].map((path) => path.replace(/\?.*/, "")))
+  const isPhoto = (path: string) => path.endsWith(".jpg")
+  const pages = new Set([...found].filter((path) => !isPhoto(path)).map((path) => path.replace(/\?.*/, "")))
   const sitemap = await (await request.get("/sitemap.xml")).text()
   const listed = [...sitemap.matchAll(/<loc>([^<]+)</g)].map(([, url]) => new URL(url ?? "").pathname)
   const onlyForOrders = ["/cart", "/checkout", "/ar/cart", "/ar/checkout"]

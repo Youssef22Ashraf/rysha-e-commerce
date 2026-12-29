@@ -17,6 +17,8 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // No Next.js button in the corner while developing.
+  devIndicators: false,
   // Without these two, the development server writes an AGENTS.md file into the project.
   agentRules: false,
   experimental: { agentUpgrade: false },

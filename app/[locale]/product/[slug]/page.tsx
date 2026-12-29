@@ -5,9 +5,11 @@ import { ViewTransition } from "react"
 import { JsonLd } from "@/components/json-ld"
 import { Breadcrumbs } from "@/components/layout/breadcrumbs"
 import { AddToCart } from "@/features/cart/components/add-to-cart"
-import { ArtworkPhoto } from "@/features/catalog/components/artwork-photo"
+import { careText } from "@/features/catalog/care-text"
+import { CareTips } from "@/features/catalog/components/care-tips"
 import { ProductGrid } from "@/features/catalog/components/product-grid"
 import { SizeWall } from "@/features/catalog/components/size-wall"
+import { ZoomablePhoto } from "@/features/catalog/components/zoomable-photo"
 import { productData } from "@/features/catalog/product-data"
 import { getCollection, getProduct, getProductSlugs, getRelatedProducts } from "@/features/catalog/queries"
 import { catalogText, pieceText } from "@/features/catalog/text"
@@ -57,8 +59,8 @@ export default async function ProductPage({ params }: Props) {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:gap-16">
           <ViewTransition name={`piece-${slug}`} share="piece" default="none">
             <div className="relative aspect-square">
-              <ArtworkPhoto
-                product={{ slug, photo }}
+              <ZoomablePhoto
+                product={{ slug, name, photo }}
                 preload
                 sizes="(min-width: 80rem) 36rem, (min-width: 48rem) 45vw, 92vw"
               />
@@ -85,6 +87,11 @@ export default async function ProductPage({ params }: Props) {
           <p className="mt-4 max-w-prose text-lg text-muted-foreground">{text.howBigHint}</p>
         </div>
         <SizeWall sizes={sizes} />
+      </section>
+
+      <section aria-labelledby="care" className="grid gap-10 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
+        <h2 id="care">{careText[locale].title}</h2>
+        <CareTips />
       </section>
 
       {related.length > 0 ? (

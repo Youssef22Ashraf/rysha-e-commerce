@@ -26,7 +26,7 @@ export default async function FaqPage() {
               {questions.map(({ question, answer }) => (
                 <div key={question}>
                   <h3 className="mb-3 text-xl">{question}</h3>
-                  <div className="text-lg text-muted-foreground [&_a]:text-foreground [&_a]:text-link [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:ps-5 [&_ul]:marker:text-link-line">
+                  <div className="text-lg text-muted-foreground [&_a]:text-foreground [&_a]:text-link [&_ul]:pt-3">
                     {typeof answer === "string" ? <p>{answer}</p> : answer}
                   </div>
                 </div>

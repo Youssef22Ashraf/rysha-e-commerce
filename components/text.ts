@@ -14,6 +14,8 @@ export const sharedText = translated({
     messageUs: "Message us on Instagram",
     seeAllPieces: "See all pieces",
     messages: "Messages",
+    search: "Search",
+    searchHint: "Search in English or Arabic",
   },
   ar: {
     skipToContent: "انتقل إلى المحتوى",
@@ -27,5 +29,7 @@ export const sharedText = translated({
     messageUs: "راسلنا على إنستجرام",
     seeAllPieces: "شاهد كل القطع",
     messages: "الرسائل",
+    search: "بحث",
+    searchHint: "ابحث بالعربية أو بالإنجليزية",
   },
 })

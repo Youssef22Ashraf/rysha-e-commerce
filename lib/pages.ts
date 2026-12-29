@@ -17,12 +17,18 @@ export type Page = "/" | StaticPage | `/collections/${string}` | `/product/${str
 /** Next.js knows which pages exist. This line fails the type check when one of the pages above does not. */
 export type PageFile = PageProps<`/[locale]${StaticPage}`>
 
-/** A page, and maybe the choices of the visitor, such as ?size=30x40. */
-export type PageAddress = Page | `${Page}?${string}`
+/** A page, and maybe the choices of the visitor, such as ?size=30x40, or a place on the page, such as #search. */
+export type PageAddress = Page | `${Page}${"?" | "#"}${string}`
+
+/** The words of a search are in the address of the shop: /shop?q=lotus. */
+export const SEARCH_PARAM = "q"
+
+/** The search field of the shop is at /shop#search. */
+export const SEARCH_FIELD = "search"
 
 /** English pages have the short address: /shop in English is /ar/shop in Arabic. */
 export const addressIn = (locale: Locale, page: PageAddress): string =>
-  locale === "en" ? page : `/${locale}${page.replace(/^\/(?=$|\?)/, "")}`
+  locale === "en" ? page : `/${locale}${page.replace(/^\/(?=$|[?#])/, "")}`
 
 const languagePart = new RegExp(`^/(?:${locales.join("|")})(?=/|$)`)
 

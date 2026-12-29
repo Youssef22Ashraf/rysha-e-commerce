@@ -22,9 +22,13 @@ const pages = [
 
 const pagesInBothLanguages = [
   ...pages,
+  "/shop?q=golden+lotus",
+  "/shop?q=scarab",
   "/product/pharaonic-cartouche-lotus?name=Abdelrahman",
   "/name-in-hieroglyphs?name=Elizabeth",
   ...pages.map((path) => `/ar${path}`.replace(/\/$/, "")),
+  "/ar/shop?q=لوتس+ذهبي",
+  "/ar/shop?q=هرم",
   "/ar/product/pharaonic-cartouche-lotus?name=عبدالرحمن",
   "/ar/name-in-hieroglyphs?name=إليزابيث",
 ]

@@ -17,7 +17,7 @@ import { catalogText, pieceText } from "./text"
 export interface FilterOption {
   readonly value: string
   readonly label: string
-  /** How many pieces this option shows, together with the choices in the other groups. */
+  /** How many pieces this option shows, together with the search and the choices in the other groups. */
   readonly count: number
 }
 
@@ -34,30 +34,45 @@ export interface ShopView {
   readonly products: readonly FoundProduct[]
 }
 
-export function getShopView(products: readonly Product[], params: SearchParams, locale: Locale): ShopView {
-  const everything = getGroups(products, noFilter, locale)
-  const choice = readShopAddress(params, valuesOf(everything))
+interface ShopData {
+  readonly all: readonly Product[]
+  /** What the search found, the best match first. When no piece has all of the words, these come closest. */
+  readonly found: readonly Product[]
+  readonly params: SearchParams
+  readonly locale: Locale
+}
+
+export function getShopView({ all, found, params, locale }: ShopData): ShopView {
+  const groups = getGroups(all, all, noFilter, locale)
+  const choice = readShopAddress(params, valuesOf(groups))
   return {
     choice,
-    groups: getGroups(products, choice.filter, locale),
-    products: sortProducts(filterProducts(products, choice.filter), choice.sort),
+    groups: getGroups(all, found, choice.filter, locale),
+    products: sortProducts(filterProducts(found, choice.filter), choice.sort),
   }
 }
 
-function getGroups(products: readonly Product[], filter: ProductFilter, locale: Locale): FilterGroup[] {
+function getGroups(
+  all: readonly Product[],
+  found: readonly Product[],
+  filter: ProductFilter,
+  locale: Locale,
+): FilterGroup[] {
   const text = catalogText[locale]
-  const count = (chosen: ProductFilter) => filterProducts(products, chosen).length
 
   /** Leaves out options that no piece has. */
   const group = (name: FilterName, options: readonly Omit<FilterOption, "count">[]) => ({
     name,
     label: text.filter[name],
     options: options
-      .filter(({ value }) => count({ ...noFilter, [name]: [value] }) > 0)
-      .map((option) => ({ ...option, count: count({ ...filter, [name]: [option.value] }) })),
+      .filter(({ value }) => filterProducts(all, { ...noFilter, [name]: [value] }).length > 0)
+      .map((option) => ({
+        ...option,
+        count: filterProducts(found, { ...filter, [name]: [option.value] }).length,
+      })),
   })
 
-  const sizes = new Map(products.flatMap((product) => product.sizes.map((size) => [size.id, size])))
+  const sizes = new Map(all.flatMap((product) => product.sizes.map((size) => [size.id, size])))
   const smallestFirst = [...sizes.values()].sort((a, b) => a.widthCm * a.heightCm - b.widthCm * b.heightCm)
 
   return [

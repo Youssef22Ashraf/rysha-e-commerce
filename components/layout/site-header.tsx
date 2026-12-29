@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { LanguageLink } from "@/components/layout/language-link"
 import { MobileMenu } from "@/components/layout/mobile-menu"
 import { NavLink } from "@/components/layout/nav-link"
+import { SearchLink } from "@/components/layout/search-link"
 import { Link } from "@/components/link"
 import { sharedText } from "@/components/text"
 import { getLocale } from "@/lib/get-locale"
@@ -38,6 +39,7 @@ export async function SiteHeader({ actions }: SiteHeaderProps) {
           </ul>
         </nav>
         <div className="-me-2 flex items-center gap-1 max-lg:ms-auto">
+          <SearchLink />
           <LanguageLink />
           {actions}
         </div>

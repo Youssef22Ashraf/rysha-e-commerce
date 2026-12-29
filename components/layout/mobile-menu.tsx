@@ -1,8 +1,10 @@
 "use client"
 
 import { Menu } from "lucide-react"
+import { useState } from "react"
 
 import { NavLink } from "@/components/layout/nav-link"
+import { SearchForm } from "@/components/search-form"
 import { sharedText } from "@/components/text"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet"
@@ -12,14 +14,16 @@ import { useLocale } from "@/lib/use-locale"
 export function MobileMenu() {
   const locale = useLocale()
   const text = sharedText[locale]
+  const [isOpen, setIsOpen] = useState(false)
   return (
-    <Sheet>
+    <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" className="-ms-2 lg:hidden" aria-label={text.openMenu}>
           <Menu />
         </Button>
       </SheetTrigger>
       <SheetContent title={text.menu} className="on-maroon">
+        <SearchForm onSubmit={() => setIsOpen(false)} className="-mx-2 scheme-dark" />
         <nav aria-label={text.mainMenu}>
           <ul className="space-y-1">
             {mainNavigation.map((page) => (

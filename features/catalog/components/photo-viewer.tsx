@@ -53,7 +53,7 @@ export function PhotoViewer({ name, photo, thumbnail, onClose }: PhotoViewerProp
       onClose={onClose}
       aria-label={text.photoOf(name)}
       aria-describedby="photo-keys"
-      className="fixed inset-0 m-0 size-full max-h-none max-w-none animate-in touch-none overflow-clip on-maroon outline-none select-none fade-in backdrop:bg-primary motion-reduce:animate-none!"
+      className="fixed inset-0 m-0 size-full max-h-none max-w-none animate-in touch-none overflow-clip on-maroon outline-none select-none fade-in backdrop:bg-background motion-reduce:animate-none!"
     >
       <p id="photo-keys" className="sr-only">
         {text.keys}

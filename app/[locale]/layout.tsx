@@ -11,6 +11,7 @@ import { CartLink } from "@/features/cart/components/cart-link"
 import { getLocale, getText } from "@/lib/get-locale"
 import { siteText } from "@/lib/site"
 import { isPublic, siteUrl } from "@/lib/site-url"
+import { themeScript } from "@/lib/theme"
 import { cn } from "@/lib/utils"
 
 import "../globals.css"
@@ -60,11 +61,16 @@ export default async function RootLayout({ children, drawer }: LayoutProps<"/[lo
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
       className={cn(hepta.variable, plex.variable, arabicHeading.variable, arabicText.variable)}
+      // The script below adds the theme before React starts.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="flex min-h-dvh flex-col font-sans antialiased">
         <a
           href="#content"
-          className="sr-only z-50 rounded-md bg-ochre px-4 py-3 font-medium text-ink focus:not-sr-only focus:absolute focus:start-3 focus:top-3"
+          className="sr-only z-50 rounded-md bg-ochre px-4 py-3 font-medium text-black focus:not-sr-only focus:absolute focus:start-3 focus:top-3"
         >
           {sharedText[locale].skipToContent}
         </a>

@@ -62,6 +62,17 @@ const wordsInAnotherLanguage = (page: Page) =>
     return found
   })
 
+async function problems(axe: AxeBuilder) {
+  const { violations } = await axe.analyze()
+  return violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])
+}
+
+/** Buttons fade from one colour to the next, and half of the way is not a colour of the page. */
+const coloursAreStill = (page: Page) =>
+  page.waitForFunction(() =>
+    document.getAnimations().every((animation) => !(animation instanceof CSSTransition)),
+  )
+
 for (const path of pagesInBothLanguages) {
   test(`${path} opens, is accessible and fits a small phone`, async ({ page }) => {
     const response = await page.goto(path)
@@ -69,10 +80,20 @@ for (const path of pagesInBothLanguages) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1)
     expect(await wordsInAnotherLanguage(page)).toEqual([])
 
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
-      .analyze()
-    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([])
+    const everything = new AxeBuilder({ page }).withTags([
+      "wcag2a",
+      "wcag2aa",
+      "wcag21a",
+      "wcag21aa",
+      "wcag22aa",
+      "best-practice",
+    ])
+    expect(await problems(everything)).toEqual([])
+
+    await page.emulateMedia({ colorScheme: "dark" })
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark")
+    await coloursAreStill(page)
+    expect(await problems(new AxeBuilder({ page }).withRules("color-contrast"))).toEqual([])
 
     await page.setViewportSize({ width: 320, height: 640 })
     const sideways = await page.evaluate(

@@ -5,6 +5,7 @@ import { LanguageLink } from "@/components/layout/language-link"
 import { MobileMenu } from "@/components/layout/mobile-menu"
 import { NavLink } from "@/components/layout/nav-link"
 import { SearchLink } from "@/components/layout/search-link"
+import { ThemeButton } from "@/components/layout/theme-button"
 import { Link } from "@/components/link"
 import { sharedText } from "@/components/text"
 import { getLocale } from "@/lib/get-locale"
@@ -40,6 +41,7 @@ export async function SiteHeader({ actions }: SiteHeaderProps) {
         </nav>
         <div className="-me-2 flex items-center gap-1 max-lg:ms-auto">
           <SearchLink />
+          <ThemeButton isIcon className="max-sm:hidden" />
           <LanguageLink />
           {actions}
         </div>

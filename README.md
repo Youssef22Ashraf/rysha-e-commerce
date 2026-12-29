@@ -87,6 +87,9 @@ The design comes from the workshop: sheets of papyrus on the maroon of the logo,
 
 - Colours, type sizes and the shared styles are at the top of `app/globals.css`. Everything inside `on-maroon` or
   `on-papyrus` changes its colours by itself.
+- There is a light and a dark theme. The shop follows the device until the visitor chooses (`lib/theme.ts`). Use the
+  names of the colours, such as `bg-card` or `text-foreground`, and a new part works in both. Sheets of papyrus have
+  the same colours by day and by night.
 - `components/papyrus` draws a sheet strip by strip, in any size, from two small pictures of fibres. `UnrollingSheet`
   opens a sheet like a real roll. The cart and the order use it. What people open many times, such as the phone menu
   and the filters, stays quick.

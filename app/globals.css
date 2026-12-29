@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* The colours come from the logo and from papyrus itself. */
 @theme {
   /* The pale green-white inside of the papyrus stalk. */
@@ -25,6 +27,9 @@
   --color-pith: #eef2e4;
   --color-water: #b7d6c8;
   --color-link-line: #c17a1f;
+
+  /* Lies over the page behind an open sheet. */
+  --color-shade: rgb(42 15 12 / 0.6);
 
   --radius-md: 0.1875rem;
   --radius-lg: 0.25rem;
@@ -60,21 +65,29 @@
   --color-border: #854840;
   --color-ring: #e5a048;
   --color-link-line: #e5a048;
+  --color-ink: #2a0f0c;
 
+  color-scheme: dark;
   background-color: var(--color-background);
   color: var(--color-foreground);
 }
 
-/* A drawn sheet. Lines in ochre would get lost on it. */
+/* A drawn sheet. It has the same colours by day and by night. Lines in ochre would get lost on it. */
 @utility on-papyrus {
+  --color-background: #eef2e4;
   --color-foreground: #2a0f0c;
   --color-card: #f9fbf4;
+  --color-primary: #521b16;
+  --color-primary-hover: #6d2a23;
+  --color-primary-foreground: #ffffff;
   --color-muted-foreground: #4a3417;
   --color-accent: #efe0b4;
   --color-border: #a48a52;
   --color-ring: #521b16;
   --color-link-line: #8f3a22;
+  --color-ink: #2a0f0c;
 
+  color-scheme: only light;
   color: var(--color-foreground);
 }
 
@@ -101,6 +114,25 @@
 
   html {
     color-scheme: only light;
+  }
+
+  /* At night the page is as dark as ink, and its lines are light. */
+  html[data-theme="dark"] {
+    --color-background: #1c110e;
+    --color-foreground: #f4ebdc;
+    --color-card: #2a1c17;
+    --color-primary: #e5a048;
+    --color-primary-hover: #f0b465;
+    --color-primary-foreground: #2a0f0c;
+    --color-muted-foreground: #cdbca7;
+    --color-accent: #3b2721;
+    --color-border: #5b443b;
+    --color-ring: #e5a048;
+    --color-link-line: #e5a048;
+    --color-ink: #f1e6d2;
+    --color-shade: rgb(0 0 0 / 0.6);
+
+    color-scheme: dark;
   }
 
   /* The page behind a photo that fills the screen stays where it is. */

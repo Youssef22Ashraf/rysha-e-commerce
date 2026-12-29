@@ -16,6 +16,8 @@ export const sharedText = translated({
     messages: "Messages",
     search: "Search",
     searchHint: "Search in English or Arabic",
+    darkTheme: "Dark colours",
+    lightTheme: "Light colours",
   },
   ar: {
     skipToContent: "انتقل إلى المحتوى",
@@ -31,5 +33,7 @@ export const sharedText = translated({
     messages: "الرسائل",
     search: "بحث",
     searchHint: "ابحث بالعربية أو بالإنجليزية",
+    darkTheme: "ألوان داكنة",
+    lightTheme: "ألوان فاتحة",
   },
 })

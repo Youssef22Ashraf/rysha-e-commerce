@@ -36,7 +36,7 @@ export async function ProductCard({ product, loading }: ProductCardProps) {
           />
         </div>
       </ViewTransition>
-      {isNew ? <Badge className="absolute start-3 top-3 bg-leaf">{text.isNew}</Badge> : null}
+      {isNew ? <Badge className="absolute start-3 top-3 bg-leaf text-white">{text.isNew}</Badge> : null}
       <h3 className="mt-5 text-lg">
         <Link
           href={size.id === sizes[0].id ? page : `${page}?size=${size.id}`}

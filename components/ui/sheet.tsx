@@ -44,7 +44,7 @@ export function SheetOverlay(props: ComponentProps<typeof Dialog.Overlay>) {
   return (
     <Dialog.Overlay
       {...props}
-      className="fixed inset-0 z-50 bg-ink/60 duration-300 data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:fade-in motion-reduce:animate-none!"
+      className="fixed inset-0 z-50 bg-shade duration-300 data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:fade-in motion-reduce:animate-none!"
     />
   )
 }

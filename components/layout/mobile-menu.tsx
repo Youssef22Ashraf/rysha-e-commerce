@@ -4,6 +4,7 @@ import { Menu } from "lucide-react"
 import { useState } from "react"
 
 import { NavLink } from "@/components/layout/nav-link"
+import { ThemeButton } from "@/components/layout/theme-button"
 import { SearchForm } from "@/components/search-form"
 import { sharedText } from "@/components/text"
 import { Button } from "@/components/ui/button"
@@ -23,7 +24,7 @@ export function MobileMenu() {
         </Button>
       </SheetTrigger>
       <SheetContent title={text.menu} className="on-maroon">
-        <SearchForm onSubmit={() => setIsOpen(false)} className="-mx-2 scheme-dark" />
+        <SearchForm onSubmit={() => setIsOpen(false)} className="-mx-2" />
         <nav aria-label={text.mainMenu}>
           <ul className="space-y-1">
             {mainNavigation.map((page) => (
@@ -37,6 +38,7 @@ export function MobileMenu() {
             ))}
           </ul>
         </nav>
+        <ThemeButton className="-mx-3 self-start px-3" />
       </SheetContent>
     </Sheet>
   )

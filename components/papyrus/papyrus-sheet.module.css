@@ -15,10 +15,21 @@
 .layer {
   position: absolute;
   z-index: -1;
-  inset: 0;
 }
 
+/* The strips across let light through, so their uneven ends must always lie on the strips that run down. */
+.down {
+  inset: 0 -3px;
+}
+
+.across {
+  inset: 3px 0;
+}
+
+/* A strip covers the edge of the one before it. The first and the last one end at the edge of their layer. */
 .strip {
+  --overlap: min(1.2%, 6px);
+  --step: calc((100% - var(--overlap)) / var(--count));
   --start: calc(sin((var(--i) + 1.7) * (var(--seed) + 2.3) * 1rad) * 3px);
   --end: calc(cos((var(--i) + 0.6) * (var(--seed) + 3.1) * 1rad) * 3px);
 
@@ -28,18 +39,18 @@
 .down .strip {
   top: var(--start);
   bottom: var(--end);
-  left: calc(var(--i) * 100% / var(--count) - 0.6%);
-  width: calc(100% / var(--count) + 1.4%);
+  left: calc(var(--i) * var(--step));
+  width: calc(var(--step) + var(--overlap));
   background: var(--color-papyrus) url("./strips-down.avif") calc(var(--i) * -137px + var(--seed) * -59px)
     calc(var(--i) * 211px);
   box-shadow: 1.5px 0 2px rgb(107 74 26 / 0.33);
 }
 
 .across .strip {
-  top: calc(var(--i) * 100% / var(--count) - 0.4%);
+  top: calc(var(--i) * var(--step));
   right: var(--end);
   left: var(--start);
-  height: calc(100% / var(--count) + 0.9%);
+  height: calc(var(--step) + var(--overlap));
   background: url("./strips-across.avif") calc(var(--i) * 173px) calc(var(--i) * -113px + var(--seed) * -71px);
   box-shadow: 0 1px 1.5px rgb(91 60 18 / 0.22);
 }

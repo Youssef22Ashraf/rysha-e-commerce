@@ -1,4 +1,5 @@
 import type { SignName } from "@/components/hieroglyphs/sign-shapes"
+import { pageLink, type PageLink } from "@/lib/links"
 
 export interface CustomService {
   readonly id: string
@@ -6,6 +7,7 @@ export interface CustomService {
   readonly title: string
   readonly summary: string
   readonly examples: readonly string[]
+  readonly link?: PageLink
 }
 
 export const customServices: readonly CustomService[] = [
@@ -51,6 +53,7 @@ export const customServices: readonly CustomService[] = [
       "Family trees with Egyptian or Islamic designs",
       "Zodiac and birth charts in Egyptian style",
     ],
+    link: pageLink("See your name in hieroglyphs", "/name-in-hieroglyphs"),
   },
 ]
 

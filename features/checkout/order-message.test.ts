@@ -9,7 +9,13 @@ it("lists every piece with its choices, quantity and the total", () => {
   const price = priceCart(
     [
       { slug: "ankh-key-of-life", size: "20x30", papyrus: "natural", quantity: 2 },
-      { slug: "the-zodiac", size: "40x60", papyrus: "aged", quantity: 1 },
+      {
+        slug: "pharaonic-cartouche-lotus",
+        size: "40x60",
+        papyrus: "aged",
+        cartoucheName: "Sara",
+        quantity: 1,
+      },
     ],
     sampleProducts,
   )
@@ -20,11 +26,12 @@ it("lists every piece with its choices, quantity and the total", () => {
    20 × 30 cm, natural papyrus
    Quantity 2: $89.98
 
-2. The Zodiac
+2. Pharaonic Cartouche & Lotus
    40 × 60 cm, aged papyrus
-   Quantity 1: $99.99
+   Name in the cartouche: Sara
+   Quantity 1: $89.99
 
-Subtotal: $189.97
+Subtotal: $179.97
 Delivery: $15.00
-Total: $204.97`)
+Total: $194.97`)
 })

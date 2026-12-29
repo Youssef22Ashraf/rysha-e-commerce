@@ -27,6 +27,8 @@ export interface Product {
   readonly artist: string
   readonly sizes: AtLeastOne<ProductSize>
   readonly papyrus: AtLeastOne<Papyrus>
+  /** The piece has an empty cartouche, and a name can be painted in it. */
+  readonly hasCartouche?: boolean
   /** Missing until the real piece has been photographed. */
   readonly photo?: Photo
   readonly isNew?: boolean

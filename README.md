@@ -34,14 +34,14 @@ Without `SITE_URL`, every page asks search engines to stay away, so unfinished w
 
 Each layer may only use the layers below it. The linter enforces this.
 
-| Folder        | What belongs there                                                              |
-| ------------- | ------------------------------------------------------------------------------- |
-| `app/`        | One file per page address. Loads data and puts features together, nothing else  |
-| `features/`   | Parts of the shop, such as `catalog`, `cart`, `checkout` and `home`             |
-| `components/` | Shared layout and interface parts that know nothing about the shop              |
-| `core/`       | Shop rules: money, cart and prices. Plain TypeScript with a test for every rule |
-| `lib/`        | Site details, checked links and small helpers                                   |
-| `tests/e2e/`  | Browser tests for real customer journeys                                        |
+| Folder        | What belongs there                                                             |
+| ------------- | ------------------------------------------------------------------------------ |
+| `app/`        | One file per page address. Loads data and puts features together, nothing else |
+| `features/`   | Parts of the shop, such as `catalog`, `cart`, `checkout` and `home`            |
+| `components/` | Shared layout and interface parts that know nothing about the shop             |
+| `core/`       | Shop rules: money, cart, prices and hieroglyphs. Plain TypeScript with tests   |
+| `lib/`        | Site details, checked links and small helpers                                  |
+| `tests/e2e/`  | Browser tests for real customer journeys                                       |
 
 Three rules keep money correct:
 
@@ -52,8 +52,12 @@ Three rules keep money correct:
 These are samples until the price sheet is ready: the prices in `features/catalog/sample-products.ts`, the
 delivery fee in `core/pricing.ts` and the price ranges in `core/product-filter.ts`.
 
-The choices a visitor makes live in the page address: `/shop?collection=islamic&size=30x40` for filters and
-`/product/the-zodiac?size=70x100` for a size. Such a link can be shared, saved and opened again.
+`core/hieroglyphs.ts` turns a name into hieroglyphs with the letter key of the workshop. The page
+`/name-in-hieroglyphs` shows the whole key, so anyone can check it without reading code.
+
+The choices a visitor makes live in the page address: `/shop?collection=islamic&size=30x40` for filters,
+`/product/the-zodiac?size=70x100` for a size and `?name=Sara` for a name. Such a link can be shared, saved and opened
+again.
 
 The cart has an address too. Opened from a page of the shop, it slides over that page (`app/@drawer`), and Back closes
 it. A refresh or a direct link shows it as a page of its own (`app/cart`).

@@ -10,6 +10,8 @@ const pages = [
   "/collections/islamic",
   "/product/pharaonic-cartouche-lotus",
   "/product/ankh-key-of-life",
+  "/product/pharaonic-cartouche-lotus?name=Abdelrahman",
+  "/name-in-hieroglyphs?name=Elizabeth",
   "/custom",
   "/about",
   "/contact",

@@ -44,11 +44,17 @@ describe("priceCart", () => {
     ["piece", { slug: "sold-out" }],
     ["size", { size: "100x200" }],
     ["papyrus", { papyrus: "aged" as const }],
+    ["painted name", { cartoucheName: "Sara" }],
   ])("sets aside a %s that is no longer sold, without charging for it", (_, change) => {
     const gone = line(change)
     const price = priceCart([gone, line()], [ankh])
     expect(price.unavailable).toEqual([gone])
     expect(price.subtotal).toEqual(usd(44_99))
+  })
+
+  it("sells a piece with a cartouche with a name in it", () => {
+    const named = line({ cartoucheName: "Sara" })
+    expect(priceCart([named], [{ ...ankh, hasCartouche: true }]).lines).toMatchObject([{ line: named }])
   })
 
   it("does not charge delivery when nothing can be bought", () => {

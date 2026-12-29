@@ -2,7 +2,7 @@ import Link from "next/link"
 
 import { JsonLd } from "@/components/json-ld"
 import { ProductGrid } from "@/features/catalog/components/product-grid"
-import { getProducts } from "@/features/catalog/queries"
+import { getCartouchePiece, getProducts } from "@/features/catalog/queries"
 import { CollectionDoors } from "@/features/home/components/collection-doors"
 import { CustomWork } from "@/features/home/components/custom-work"
 import { Hero } from "@/features/home/components/hero"
@@ -23,7 +23,7 @@ export default async function HomePage() {
           sameAs: [site.instagram.url],
         }}
       />
-      <Hero />
+      <Hero pieceSlug={(await getCartouchePiece())?.slug} />
       <div className="space-y-24 md:space-y-32">
         <section aria-labelledby="featured" className="page-width">
           <div className="mb-10 flex flex-wrap items-baseline justify-between gap-4">

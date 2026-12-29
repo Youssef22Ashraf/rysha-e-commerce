@@ -82,6 +82,15 @@ export default function FaqPage() {
               .
             </p>
           </Question>
+          <Question title="Can you write a name in hieroglyphs?">
+            <p>
+              Yes, from English or Arabic letters.{" "}
+              <Link href="/name-in-hieroglyphs" className="text-foreground text-link">
+                Write the name here
+              </Link>{" "}
+              to see its signs and to order it on papyrus.
+            </p>
+          </Question>
           <Question title="What should I send you?">
             <p>
               Tell us what it is for, the size, how many you need and when you need them. A logo or a picture

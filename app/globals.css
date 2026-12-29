@@ -66,6 +66,7 @@
 /* A drawn sheet. Lines in ochre would get lost on it. */
 @utility on-papyrus {
   --color-foreground: #2a0f0c;
+  --color-card: #f9fbf4;
   --color-muted-foreground: #4a3417;
   --color-border: #a48a52;
   --color-ring: #521b16;

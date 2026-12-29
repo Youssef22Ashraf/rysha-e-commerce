@@ -18,4 +18,8 @@ export const mainNavigation = [
   pageLink("Contact", "/contact"),
 ]
 
-export const footerNavigation = [...mainNavigation, pageLink("Questions", "/faq")]
+export const footerNavigation = [
+  ...mainNavigation,
+  pageLink("Questions", "/faq"),
+  pageLink("Your name in hieroglyphs", "/name-in-hieroglyphs"),
+]

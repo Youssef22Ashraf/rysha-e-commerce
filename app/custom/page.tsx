@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Image from "next/image"
+import Link from "next/link"
 
 import { EgyptianNumber } from "@/components/hieroglyphs/egyptian-number"
 import { SignPicture } from "@/components/hieroglyphs/sign"
@@ -43,7 +44,7 @@ export default function CustomPage() {
       </section>
 
       <div className="page-width grid gap-x-16 gap-y-16 py-20 md:grid-cols-2 md:gap-y-20 md:py-28 lg:gap-x-24">
-        {customServices.map(({ id, sign, title, summary, examples }) => (
+        {customServices.map(({ id, sign, title, summary, examples, link }) => (
           <section key={id} id={id} className="scroll-mt-28">
             <div className="flex h-20 items-end">
               <SignPicture name={sign} className="max-h-full max-w-28" />
@@ -55,6 +56,11 @@ export default function CustomPage() {
                 <li key={example}>{example}</li>
               ))}
             </ul>
+            {link ? (
+              <Link href={link.href} className="mt-5 inline-block py-1 font-medium text-link">
+                {link.label}
+              </Link>
+            ) : null}
           </section>
         ))}
         <p className="text-muted-foreground md:col-span-full">

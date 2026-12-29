@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { MAX_QUANTITY } from "@/core/cart"
 import { formatMoney } from "@/core/money"
 import { papyrusLabel, sizeLabel, type Papyrus, type Product, type ProductSize } from "@/core/product"
+import { NameChoice } from "@/features/names/components/name-choice"
 import { useHydrated } from "@/lib/use-hydrated"
 
 import { cart } from "../cart-store"
@@ -17,20 +18,34 @@ import { QuantityStepper } from "./quantity-stepper"
 const papyrusColor: Record<Papyrus, string> = { natural: "#e5d6ad", aged: "#d4ba76" }
 
 export interface AddToCartFormProps {
-  product: Pick<Product, "slug" | "name" | "sizes" | "papyrus">
+  product: Pick<Product, "slug" | "name" | "sizes" | "papyrus" | "hasCartouche">
   size: ProductSize
   onSizeChange?: (sizeId: string) => void
+  /** A name that came with the link to this page. */
+  requestedName?: string
 }
 
-export function AddToCartForm({ product, size, onSizeChange = () => {} }: AddToCartFormProps) {
+export function AddToCartForm({
+  product,
+  size,
+  onSizeChange = () => {},
+  requestedName = "",
+}: AddToCartFormProps) {
   const router = useRouter()
   const isReady = useHydrated()
   const [papyrus, setPapyrus] = useState<Papyrus>(product.papyrus[0])
+  const [cartoucheName, setCartoucheName] = useState(requestedName)
   const [quantity, setQuantity] = useState(1)
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    const added = cart.add({ slug: product.slug, size: size.id, papyrus, quantity })
+    const added = cart.add({
+      slug: product.slug,
+      size: size.id,
+      papyrus,
+      cartoucheName: (product.hasCartouche && cartoucheName.trim()) || undefined,
+      quantity,
+    })
     const openCart = () => router.push("/cart", { scroll: false })
     if (added === quantity) return openCart()
 
@@ -83,6 +98,7 @@ export function AddToCartForm({ product, size, onSizeChange = () => {} }: AddToC
           ),
         }))}
       />
+      {product.hasCartouche ? <NameChoice name={cartoucheName} onNameChange={setCartoucheName} /> : null}
       <div>
         <p className="mb-2 text-sm font-medium" aria-hidden="true">
           Quantity

@@ -1,47 +1,42 @@
-import type React from "react"
-import type { Metadata } from "next"
-import { Playfair_Display, Inter } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+import { Almarai, Inter, Playfair_Display } from "next/font/google"
+
+import { SiteFooter } from "@/components/layout/site-footer"
+import { SiteHeader } from "@/components/layout/site-header"
+import { Toaster } from "@/components/ui/toaster"
+import { CartLink } from "@/features/cart/components/cart-link"
+import { site } from "@/lib/site"
+import { cn } from "@/lib/utils"
+
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import Header from "@/components/header"
-import Footer from "@/components/footer"
-import { Providers } from "./providers"
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-})
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-})
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
+const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair" })
+const almarai = Almarai({ subsets: ["arabic"], weight: ["400", "700"], variable: "--font-almarai" })
 
 export const metadata: Metadata = {
-  title: "Rysha | Handcrafted Pharaonic & Islamic Art",
-  description:
-    "Handcrafted Pharaonic & Islamic Art – Made in Egypt. Customizable sizes and colors, shipped worldwide from Cairo.",
-  icons: {
-    icon: "/images/rysha-logo.png",
-  },
-    generator: 'v0.app'
+  title: { default: site.title, template: `%s | ${site.name}` },
+  description: site.description,
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export const viewport: Viewport = { themeColor: "#521b16" }
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${playfair.variable} ${inter.variable} min-h-screen flex flex-col`}>
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-          <Providers>
-            <Header />
-            <main className="flex-grow">{children}</main>
-            <Footer />
-          </Providers>
-        </ThemeProvider>
+    <html lang="en" className={cn(inter.variable, playfair.variable, almarai.variable)}>
+      <body className="flex min-h-dvh flex-col font-sans antialiased">
+        <a
+          href="#content"
+          className="sr-only z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
+        >
+          Skip to content
+        </a>
+        <SiteHeader actions={<CartLink />} />
+        <main id="content" className="grow">
+          {children}
+        </main>
+        <SiteFooter />
+        <Toaster />
       </body>
     </html>
   )

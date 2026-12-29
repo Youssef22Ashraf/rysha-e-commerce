@@ -5,17 +5,19 @@ import type { ComponentProps } from "react"
 import { cn } from "@/lib/utils"
 
 const button = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0",
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground hover:bg-primary/90",
-        outline: "border border-primary/40 bg-card text-primary hover:bg-accent",
-        ghost: "hover:bg-accent",
+        // Shaped like a cartouche: a rounded loop that ends in a straight line.
+        primary:
+          "rounded-full bg-primary text-primary-foreground after:absolute after:inset-y-0 after:end-0 after:w-1.25 after:bg-inherit hover:bg-primary-hover",
+        outline: "rounded-md border border-foreground/40 hover:border-foreground hover:bg-accent",
+        ghost: "rounded-md hover:bg-accent",
       },
       size: {
-        md: "h-11 px-5 text-sm",
-        lg: "h-12 px-8",
+        md: "h-11 px-6 text-sm",
+        lg: "h-13 px-6 sm:px-8",
         icon: "size-11",
       },
     },

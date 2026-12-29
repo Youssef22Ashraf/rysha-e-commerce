@@ -40,7 +40,7 @@ export function OrderByMessage({ products }: { products: readonly Product[] }) {
     <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
       <ol className="space-y-8">
         <li className="space-y-4">
-          <h2 className="text-xl">1. Copy your order</h2>
+          <h2 className="text-2xl">1. Copy your order</h2>
           <textarea
             ref={messageRef}
             readOnly
@@ -55,7 +55,7 @@ export function OrderByMessage({ products }: { products: readonly Product[] }) {
           </Button>
         </li>
         <li className="space-y-4">
-          <h2 className="text-xl">2. Send it to us</h2>
+          <h2 className="text-2xl">2. Send it to us</h2>
           <p className="text-muted-foreground">
             Open our Instagram page, choose Message, and paste your order. We will reply with the delivery
             time and how to pay.

@@ -14,7 +14,7 @@ export function NavLink({ className, href, ...props }: ComponentProps<typeof Lin
       href={href}
       aria-current={isCurrent ? "page" : undefined}
       className={cn(
-        "underline-offset-8 transition-colors hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline",
+        "py-2 decoration-ochre decoration-2 underline-offset-8 hover:underline aria-[current=page]:underline",
         className,
       )}
       {...props}

@@ -1,19 +1,26 @@
 import Image, { type ImageProps } from "next/image"
 
-import type { Photo } from "@/core/product"
+import { PapyrusSheet } from "@/components/papyrus/papyrus-sheet"
+import type { Product } from "@/core/product"
 import { cn } from "@/lib/utils"
 
 interface ArtworkPhotoProps extends Pick<ImageProps, "className" | "sizes" | "preload"> {
-  photo?: Photo
+  product: Pick<Product, "slug" | "photo">
 }
 
-/** Fills its parent, which needs a size and `relative`. */
-export function ArtworkPhoto({ photo, className, ...props }: ArtworkPhotoProps) {
+/** Any number will do, as long as a piece always gets the same one. */
+const seedOf = (slug: string): number => [...slug].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 50
+
+/** Fills its parent, which needs a size and `relative`. A piece without a photo shows an empty sheet. */
+export function ArtworkPhoto({ product: { slug, photo }, className, ...props }: ArtworkPhotoProps) {
   if (!photo) {
     return (
-      <div className="absolute inset-0 grid place-items-center bg-beige-200 p-4 text-center text-sm text-muted-foreground">
-        Photo coming soon
-      </div>
+      <PapyrusSheet
+        seed={seedOf(slug)}
+        className="@container absolute inset-0 grid place-items-center text-center text-sm"
+      >
+        <span className="@max-[8rem]:sr-only">Photo coming soon</span>
+      </PapyrusSheet>
     )
   }
   return <Image src={photo.src} alt={photo.alt} fill className={cn("object-cover", className)} {...props} />

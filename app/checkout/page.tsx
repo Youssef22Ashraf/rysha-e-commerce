@@ -11,8 +11,8 @@ export default async function CheckoutPage() {
   return (
     <div className="page-width py-12">
       <Breadcrumbs parents={[pageLink("Your cart", "/cart")]} current="Send your order" />
-      <h1 className="text-3xl md:text-4xl">Send your order</h1>
-      <p className="mt-3 mb-10 max-w-prose text-muted-foreground">
+      <h1>Send your order</h1>
+      <p className="mt-5 mb-12 max-w-prose text-lg text-muted-foreground">
         You cannot pay on this site yet. Send us your order on Instagram instead. It takes a minute.
       </p>
       <OrderByMessage products={await getProducts()} />

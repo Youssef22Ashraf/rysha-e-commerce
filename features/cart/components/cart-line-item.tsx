@@ -16,7 +16,7 @@ export function CartLineItem({ line, product, size, total }: PricedLine) {
   return (
     <li className="flex gap-4 py-6 sm:gap-6">
       <div className="relative size-24 shrink-0 overflow-hidden rounded-md border sm:size-28">
-        <ArtworkPhoto photo={product.photo} sizes="7rem" />
+        <ArtworkPhoto product={product} sizes="7rem" />
       </div>
       <div className="flex grow flex-col gap-4">
         <div className="flex justify-between gap-4">
@@ -42,7 +42,7 @@ export function CartLineItem({ line, product, size, total }: PricedLine) {
           <Button
             type="button"
             variant="ghost"
-            className="-ml-2 px-2"
+            className="-ms-2 px-2"
             aria-label={`Remove ${product.name}, ${sizeLabel(size)}`}
             onClick={() => cart.remove(key)}
           >

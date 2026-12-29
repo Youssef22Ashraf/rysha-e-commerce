@@ -37,7 +37,7 @@ Each layer may only use the layers below it. The linter enforces this.
 | Folder        | What belongs there                                                              |
 | ------------- | ------------------------------------------------------------------------------- |
 | `app/`        | One file per page address. Loads data and puts features together, nothing else  |
-| `features/`   | Parts of the shop, such as `catalog`, `cart`, `checkout` and `custom-orders`    |
+| `features/`   | Parts of the shop, such as `catalog`, `cart`, `checkout` and `home`             |
 | `components/` | Shared layout and interface parts that know nothing about the shop              |
 | `core/`       | Shop rules: money, cart and prices. Plain TypeScript with a test for every rule |
 | `lib/`        | Site details, checked links and small helpers                                   |
@@ -54,6 +54,20 @@ delivery fee in `core/pricing.ts` and the price ranges in `core/product-filter.t
 
 The choices a visitor makes live in the page address: `/shop?collection=islamic&size=30x40` for filters and
 `/product/the-zodiac?size=70x100` for a size. Such a link can be shared, saved and opened again.
+
+The cart has an address too. Opened from a page of the shop, it slides over that page (`app/@drawer`), and Back closes
+it. A refresh or a direct link shows it as a page of its own (`app/cart`).
+
+## How the shop looks
+
+The design comes from the workshop: sheets of papyrus on the maroon of the logo, with ink lines and flat paint.
+
+- Colours, type sizes and the shared styles are at the top of `app/globals.css`. Everything inside `on-maroon` or
+  `on-papyrus` changes its colours by itself.
+- `components/papyrus` draws a sheet strip by strip, in any size, from two small pictures of fibres.
+- `components/hieroglyphs` holds the signs. Their outlines come from an open font, and its licence is next to them.
+- A drawing never stands in for a product. A piece without a photo shows an empty sheet and says so.
+- Nothing moves for visitors who asked their device for less motion.
 
 ## How a change reaches customers
 

@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { toast } from "sonner"
@@ -32,42 +31,39 @@ export function AddToCartForm({ product, size, onSizeChange = () => {} }: AddToC
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     const added = cart.add({ slug: product.slug, size: size.id, papyrus, quantity })
-    const action = { label: "View cart", onClick: () => router.push("/cart") }
-    if (added === quantity) {
-      toast.success("Added to your cart", { description: `${product.name}, ${sizeLabel(size)}`, action })
-    } else {
-      toast.info(`Your cart holds up to ${MAX_QUANTITY} of the same piece`, {
-        description: "Write to us if you need more.",
-        action,
-      })
-    }
+    const openCart = () => router.push("/cart", { scroll: false })
+    if (added === quantity) return openCart()
+
+    toast.info(`Your cart holds up to ${MAX_QUANTITY} of the same piece`, {
+      description: "Write to us if you need more.",
+      action: { label: "View cart", onClick: openCart },
+    })
   }
 
   return (
-    <form inert={!isReady} onSubmit={handleSubmit} className="space-y-6">
-      <p className="text-2xl font-medium">{formatMoney(size.price)}</p>
-      <OptionGroup
-        legend="Size"
-        name="size"
-        value={size.id}
-        onChange={onSizeChange}
-        className="sm:grid-cols-2"
-        options={product.sizes.map((option) => ({
-          value: option.id,
-          label: (
-            <>
-              <span>{sizeLabel(option)}</span>
-              <span className="text-muted-foreground">{formatMoney(option.price)}</span>
-            </>
-          ),
-        }))}
-      />
-      <Link
-        href="/faq#sizes"
-        className="inline-block text-sm underline underline-offset-4 hover:text-primary"
-      >
-        Which size should I choose?
-      </Link>
+    <form inert={!isReady} onSubmit={handleSubmit} className="space-y-7">
+      <p className="font-display text-3xl">{formatMoney(size.price)}</p>
+      <div>
+        <OptionGroup
+          legend="Size"
+          name="size"
+          value={size.id}
+          onChange={onSizeChange}
+          className="grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]"
+          options={product.sizes.map((option) => ({
+            value: option.id,
+            label: (
+              <>
+                <span className="whitespace-nowrap">{sizeLabel(option)}</span>
+                <span className="text-muted-foreground">{formatMoney(option.price)}</span>
+              </>
+            ),
+          }))}
+        />
+        <a href="#sizes" className="mt-3 inline-block py-1 text-sm font-medium text-link">
+          Compare the sizes on a wall
+        </a>
+      </div>
       <OptionGroup
         legend="Papyrus"
         name="papyrus"
@@ -93,7 +89,8 @@ export function AddToCartForm({ product, size, onSizeChange = () => {} }: AddToC
         </p>
         <QuantityStepper label="Quantity" value={quantity} onChange={setQuantity} />
       </div>
-      <Button type="submit" size="lg" className="w-full">
+      {/* A link to #order ends with this button near the bottom of the screen and the choices above it. */}
+      <Button id="order" type="submit" size="lg" className="w-full scroll-mt-[min(100svh-5rem,43rem)]">
         Add to cart
       </Button>
     </form>

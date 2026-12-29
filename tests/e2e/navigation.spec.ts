@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures"
+import { cartDrawer, expect, test } from "./fixtures"
 
 test("the phone menu opens a page and closes itself", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Large screens show the menu in the header")
@@ -24,7 +24,13 @@ test("a product can be chosen with the keyboard only", async ({ page, isMobile }
   await page.keyboard.press("ArrowDown")
   await expect(page.getByRole("radio", { name: /30 × 40 cm/ })).toBeChecked()
 
-  await page.getByRole("button", { name: "Add to cart" }).focus()
+  const addToCart = page.getByRole("button", { name: "Add to cart" })
+  await addToCart.focus()
   await page.keyboard.press("Enter")
-  await expect(page.getByText("Added to your cart")).toBeVisible()
+  await expect(cartDrawer(page)).toBeVisible()
+  await expect(cartDrawer(page).getByRole("button", { name: "Close" })).toBeFocused()
+
+  await page.keyboard.press("Escape")
+  await expect(cartDrawer(page)).toBeHidden()
+  await expect(addToCart).toBeFocused()
 })

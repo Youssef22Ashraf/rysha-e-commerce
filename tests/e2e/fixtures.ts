@@ -1,4 +1,6 @@
-import { test as base, expect } from "@playwright/test"
+import { test as base, expect, type Page } from "@playwright/test"
+
+export const cartDrawer = (page: Page) => page.getByRole("dialog", { name: "Your cart" })
 
 /** Every test also fails when the browser reports an error, such as a crash or a blocked file. */
 export const test = base.extend<{ noBrowserErrors: void }>({

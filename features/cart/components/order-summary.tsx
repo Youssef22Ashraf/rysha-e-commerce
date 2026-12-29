@@ -11,7 +11,7 @@ interface OrderSummaryProps {
 
 export function OrderSummary({ price, children }: OrderSummaryProps) {
   return (
-    <section aria-labelledby="order-summary" className="h-fit space-y-6 rounded-lg border bg-card p-6">
+    <section aria-labelledby="order-summary" className="h-fit space-y-6 rounded-lg bg-card p-6">
       <h2 id="order-summary" className="text-xl">
         Order summary
       </h2>

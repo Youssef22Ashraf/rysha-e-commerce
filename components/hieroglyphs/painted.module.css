@@ -1,0 +1,16 @@
+/* A drawing appears the way it is made: first the ink, then the colour. The sheet under it sets --wait. */
+@media (prefers-reduced-motion: no-preference) {
+  .painted .ink {
+    animation: appear 0.3s calc(var(--wait, 0s) + var(--step, 0) * 0.14s) backwards;
+  }
+
+  .painted .paint {
+    animation: appear 0.45s calc(var(--wait, 0s) + var(--step, 0) * 0.14s + 0.25s) backwards;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

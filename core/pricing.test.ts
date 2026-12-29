@@ -10,6 +10,7 @@ const ankh: Product = {
   name: "Ankh",
   description: "",
   collection: "pharaonic",
+  subject: "symbols",
   artist: "",
   sizes: [
     { id: "20x30", widthCm: 20, heightCm: 30, price: usd(44_99) },

@@ -5,7 +5,7 @@ import { getProducts } from "@/features/catalog/queries"
 import { OrderByMessage } from "@/features/checkout/components/order-by-message"
 import { pageLink } from "@/lib/links"
 
-export const metadata: Metadata = { title: "Send your order" }
+export const metadata: Metadata = { title: "Send your order", robots: { index: false } }
 
 export default async function CheckoutPage() {
   return (

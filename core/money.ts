@@ -22,7 +22,18 @@ export function add(a: Money, b: Money): Money {
   return money(a.amount + b.amount, a.currency)
 }
 
+/** Below zero when `a` is the smaller amount, like the result a sort expects. */
+export function compare(a: Money, b: Money): number {
+  if (a.currency !== b.currency) {
+    throw new TypeError(`Cannot compare ${b.currency} with ${a.currency}`)
+  }
+  return a.amount - b.amount
+}
+
 export const multiply = (value: Money, times: number): Money => money(value.amount * times, value.currency)
+
+/** The amount as search engines and payment providers expect it, such as "49.99". */
+export const toDecimal = ({ amount }: Money): string => (amount / 100).toFixed(2)
 
 const formatters = new Map<string, Intl.NumberFormat>()
 

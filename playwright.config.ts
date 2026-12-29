@@ -3,6 +3,9 @@ import { defineConfig, devices } from "@playwright/test"
 const isCI = Boolean(process.env.CI)
 const baseURL = "http://localhost:3100"
 
+// What search engines read does not depend on the screen, so one device is enough.
+const testIgnore = "search-engines.spec.ts"
+
 // On a computer the tests use the Chrome that is already installed. CI downloads its own browsers.
 const channel = isCI ? undefined : "chrome"
 
@@ -15,8 +18,8 @@ export default defineConfig({
   use: { baseURL, trace: "on-first-retry" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], channel } },
-    { name: "phone", use: { ...devices["Pixel 7"], channel } },
-    ...(isCI ? [{ name: "iphone", use: devices["iPhone 15"] }] : []),
+    { name: "phone", testIgnore, use: { ...devices["Pixel 7"], channel } },
+    ...(isCI ? [{ name: "iphone", testIgnore, use: devices["iPhone 15"] }] : []),
   ],
   webServer: { command: "pnpm start --port 3100", url: baseURL, reuseExistingServer: !isCI },
 })

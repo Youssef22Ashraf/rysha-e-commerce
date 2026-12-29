@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { add, formatMoney, money, multiply, usd } from "./money"
+import { add, compare, formatMoney, money, multiply, toDecimal, usd } from "./money"
 
 describe("money", () => {
   it("adds without losing cents", () => {
@@ -16,8 +16,17 @@ describe("money", () => {
     expect(() => add(usd(100), money(100, "EGP"))).toThrow(TypeError)
   })
 
+  it("compares amounts, but never across currencies", () => {
+    expect([usd(300), usd(100), usd(200)].sort(compare)).toEqual([usd(100), usd(200), usd(300)])
+    expect(() => compare(usd(100), money(100, "EGP"))).toThrow(TypeError)
+  })
+
   it.each([49.99, Number.NaN, Number.POSITIVE_INFINITY])("refuses %s as an amount", (amount) => {
     expect(() => usd(amount)).toThrow(RangeError)
+  })
+
+  it("writes plain decimals for other systems", () => {
+    expect([usd(49_99), usd(50_00), usd(5)].map(toDecimal)).toEqual(["49.99", "50.00", "0.05"])
   })
 
   it("shows dollars and pounds", () => {

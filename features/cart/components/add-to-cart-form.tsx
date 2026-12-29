@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { toast } from "sonner"
@@ -7,7 +8,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { MAX_QUANTITY } from "@/core/cart"
 import { formatMoney } from "@/core/money"
-import { papyrusLabel, sizeLabel, type Papyrus, type Product } from "@/core/product"
+import { papyrusLabel, sizeLabel, type Papyrus, type Product, type ProductSize } from "@/core/product"
 import { useHydrated } from "@/lib/use-hydrated"
 
 import { cart } from "../cart-store"
@@ -16,18 +17,17 @@ import { QuantityStepper } from "./quantity-stepper"
 
 const papyrusColor: Record<Papyrus, string> = { natural: "#e5d6ad", aged: "#d4ba76" }
 
-interface AddToCartFormProps {
+export interface AddToCartFormProps {
   product: Pick<Product, "slug" | "name" | "sizes" | "papyrus">
+  size: ProductSize
+  onSizeChange?: (sizeId: string) => void
 }
 
-export function AddToCartForm({ product }: AddToCartFormProps) {
+export function AddToCartForm({ product, size, onSizeChange = () => {} }: AddToCartFormProps) {
   const router = useRouter()
   const isReady = useHydrated()
-  const [sizeId, setSizeId] = useState(product.sizes[0].id)
   const [papyrus, setPapyrus] = useState<Papyrus>(product.papyrus[0])
   const [quantity, setQuantity] = useState(1)
-
-  const size = product.sizes.find(({ id }) => id === sizeId) ?? product.sizes[0]
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -50,7 +50,7 @@ export function AddToCartForm({ product }: AddToCartFormProps) {
         legend="Size"
         name="size"
         value={size.id}
-        onChange={setSizeId}
+        onChange={onSizeChange}
         className="sm:grid-cols-2"
         options={product.sizes.map((option) => ({
           value: option.id,
@@ -62,6 +62,12 @@ export function AddToCartForm({ product }: AddToCartFormProps) {
           ),
         }))}
       />
+      <Link
+        href="/faq#sizes"
+        className="inline-block text-sm underline underline-offset-4 hover:text-primary"
+      >
+        Which size should I choose?
+      </Link>
       <OptionGroup
         legend="Papyrus"
         name="papyrus"

@@ -5,6 +5,7 @@ import { expect, test } from "./fixtures"
 const pages = [
   "/",
   "/shop",
+  "/shop?collection=islamic&size=70x100",
   "/collections/pharaonic",
   "/collections/islamic",
   "/product/pharaonic-cartouche-lotus",
@@ -12,6 +13,7 @@ const pages = [
   "/custom",
   "/about",
   "/contact",
+  "/faq",
   "/cart",
   "/checkout",
 ]
@@ -35,7 +37,7 @@ for (const path of pages) {
   })
 }
 
-test("every link inside the site leads to a page", async ({ request }) => {
+test("every link leads to a page, and the sitemap lists every page", async ({ request }) => {
   const found = new Set(["/"])
   for (const path of found) {
     const response = await request.get(path)
@@ -44,7 +46,11 @@ test("every link inside the site leads to a page", async ({ request }) => {
       if (href) found.add(href)
     }
   }
-  expect(found.size).toBeGreaterThan(10)
+
+  const pages = new Set([...found].map((path) => path.replace(/\?.*/, "")))
+  const sitemap = await (await request.get("/sitemap.xml")).text()
+  const listed = [...sitemap.matchAll(/<loc>([^<]+)</g)].map(([, url]) => new URL(url ?? "").pathname)
+  expect(new Set([...listed, "/cart", "/checkout"])).toEqual(new Set([...pages, "/checkout"]))
 })
 
 test.describe("addresses that do not exist", () => {

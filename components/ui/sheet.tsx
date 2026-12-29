@@ -27,7 +27,7 @@ export function SheetContent({ title, children }: SheetContentProps) {
         <div className="flex items-center justify-between">
           <Dialog.Title className="text-xl">{title}</Dialog.Title>
           <Dialog.Close asChild>
-            <Button variant="ghost" size="icon" aria-label="Close menu">
+            <Button variant="ghost" size="icon" aria-label="Close">
               <X />
             </Button>
           </Dialog.Close>

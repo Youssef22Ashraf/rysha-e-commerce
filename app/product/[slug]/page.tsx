@@ -1,12 +1,15 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
+import { JsonLd } from "@/components/json-ld"
 import { Breadcrumbs } from "@/components/layout/breadcrumbs"
-import { AddToCartForm } from "@/features/cart/components/add-to-cart-form"
+import { AddToCart } from "@/features/cart/components/add-to-cart"
 import { ArtworkPhoto } from "@/features/catalog/components/artwork-photo"
 import { ProductGrid } from "@/features/catalog/components/product-grid"
+import { productData } from "@/features/catalog/product-data"
 import { getCollection, getProduct, getProducts, getRelatedProducts } from "@/features/catalog/queries"
 import { pageLink } from "@/lib/links"
+import { shareCard } from "@/lib/metadata"
 
 type Props = PageProps<"/product/[slug]">
 
@@ -16,7 +19,14 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getProduct((await params).slug)
-  return { title: product?.name, description: product?.description }
+  if (!product) notFound()
+
+  const { name, description, photo } = product
+  return {
+    title: name,
+    description,
+    ...(photo && { openGraph: { ...shareCard, images: { url: photo.src, alt: photo.alt } } }),
+  }
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -31,6 +41,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="page-width py-12">
+      <JsonLd data={productData(product)} />
       <Breadcrumbs
         parents={[
           pageLink("Shop", "/shop"),
@@ -53,7 +64,7 @@ export default async function ProductPage({ params }: Props) {
             <p className="mt-2 text-muted-foreground">By {product.artist}</p>
           </div>
           <p className="max-w-prose">{product.description}</p>
-          <AddToCartForm product={{ slug, name, sizes, papyrus }} />
+          <AddToCart product={{ slug, name, sizes, papyrus }} />
         </div>
       </div>
 

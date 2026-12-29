@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import { CartView } from "@/features/cart/components/cart-view"
 import { getProducts } from "@/features/catalog/queries"
 
-export const metadata: Metadata = { title: "Your cart" }
+export const metadata: Metadata = { title: "Your cart", robots: { index: false } }
 
 export default async function CartPage() {
   return (

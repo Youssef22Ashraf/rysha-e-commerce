@@ -184,9 +184,9 @@ export function followGestures(
     (event) => {
       event.preventDefault()
       // A trackpad reports two fingers that move apart as a wheel with Ctrl, in many small steps.
-      const isNotch = Math.abs(event.deltaY) >= 50
-      const change = 2 ** (-event.deltaY / (event.ctrlKey && !isNotch ? 60 : 300))
-      show(enlarge(view, view.scale * change, pointOf(event)), isNotch ? 150 : 0)
+      const isPinch = event.ctrlKey && Math.abs(event.deltaY) < 50
+      const change = 2 ** (-event.deltaY / (isPinch ? 60 : 300))
+      show(enlarge(view, view.scale * change, pointOf(event)), 100)
     },
     { signal, passive: false },
   )

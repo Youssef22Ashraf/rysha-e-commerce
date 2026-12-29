@@ -17,7 +17,7 @@ export async function CareTips() {
   const { tips } = await getText(careText)
   return (
     <ul className="grid gap-x-12 gap-y-8 xl:grid-cols-2">
-      {(Object.keys(signs) as (keyof typeof signs)[]).map((id) => (
+      {(Object.keys(tips) as (keyof typeof signs)[]).map((id) => (
         <li key={id} className="grid grid-cols-[4rem_1fr] items-center gap-5">
           <SignPicture name={signs[id]} className="max-h-14 w-full" />
           <p className="text-lg text-pretty">{tips[id]}</p>

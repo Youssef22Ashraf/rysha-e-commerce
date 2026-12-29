@@ -16,7 +16,7 @@ import { photoText } from "../text"
 interface PhotoViewerProps {
   name: string
   photo: Photo
-  /** The same photo on the page. The viewer grows out of it, and shows it until the large one has arrived. */
+  /** The same photo on the page, already loaded. The viewer grows out of it, and shows it until the large one is there. */
   thumbnail: HTMLImageElement
   onClose: () => void
 }
@@ -38,11 +38,9 @@ export function PhotoViewer({ name, photo, thumbnail, onClose }: PhotoViewerProp
     const [dialog, stage, image] = [dialogRef.current, stageRef.current, imageRef.current]
     if (!dialog || !stage || !image) return
     if (!dialog.open) dialog.showModal()
-    const { naturalWidth: width, naturalHeight: height } = thumbnail
-    const from = thumbnail.getBoundingClientRect()
     gestures.current = followGestures(stage, image, {
-      photo: width > 0 ? { width, height } : from,
-      from,
+      photo: { width: thumbnail.naturalWidth, height: thumbnail.naturalHeight },
+      from: thumbnail.getBoundingClientRect(),
       onChange: setIsEnlarged,
       onClose: () => dialog.close(),
     })
@@ -74,8 +72,8 @@ export function PhotoViewer({ name, photo, thumbnail, onClose }: PhotoViewerProp
           fill
           loading="eager"
           draggable={false}
-          // A phone gets a file of 1,920 pixels when the photo is enlarged. iPhones struggle with much larger ones.
-          sizes={isEnlarged ? "150vw" : "100vw"}
+          // Phones get a file of about 2,000 pixels, also when they are held sideways. Larger ones only cost data there.
+          sizes={`(max-height: 30rem) 640px, ${isEnlarged ? 150 : 100}vw`}
           className="bg-contain bg-center bg-no-repeat object-contain"
           style={{ backgroundImage: `url("${thumbnail.currentSrc}")` }}
         />

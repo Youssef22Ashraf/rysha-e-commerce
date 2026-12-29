@@ -93,7 +93,8 @@ The design comes from the workshop: sheets of papyrus on the maroon of the logo,
   one [GSAP](https://gsap.com) timeline, where one unit of time is one step.
 - A drawing never stands in for a product. A piece without a photo shows an empty sheet and says so.
 - Photos of the pieces are in `public/products`. Add the original file, at least 2,000 pixels wide, because visitors can
-  enlarge it to four times the size of their screen. Next.js makes the smaller copies.
+  enlarge it to four times the size of their screen. Next.js makes the smaller copies. Remove the place where the photo
+  was taken first (in Windows: Properties, Details, Remove Properties), because everyone can open the file.
 - `photo-viewer.tsx` in `features/catalog` shows a photo on the whole screen. It is a `dialog` of the browser, so
   Escape and the Back button of Android close it. `photo-gestures.ts` follows fingers, mouse and keys, and
   `core/photo-view.ts` calculates where the photo goes.

@@ -15,8 +15,8 @@ interface ZoomablePhotoProps extends Omit<ComponentProps<typeof ArtworkPhoto>, "
 }
 
 /**
- * The photo of a piece, which opens on the whole screen. Before the page is ready, the link opens the file itself,
- * and there the browser can enlarge it too.
+ * The photo of a piece, which opens on the whole screen. Before the page and its photo are ready, the link opens the
+ * file itself, and there the browser can enlarge it too.
  */
 export function ZoomablePhoto({ product, ...props }: ZoomablePhotoProps) {
   const { lookCloser } = useText(photoText)
@@ -30,10 +30,12 @@ export function ZoomablePhoto({ product, ...props }: ZoomablePhotoProps) {
     if (event.ctrlKey || event.metaKey || event.shiftKey) return
     // On a page that two fingers have already enlarged, the viewer would be cut off. The file is not.
     if (visualViewport && visualViewport.scale > 1.1) return
+    const image = event.currentTarget.querySelector("img")
+    if (!image?.naturalWidth) return
     event.preventDefault()
     // The browser returns here when the photo closes. Safari does not focus a link that is clicked.
     event.currentTarget.focus({ preventScroll: true })
-    setThumbnail(event.currentTarget.querySelector("img"))
+    setThumbnail(image)
   }
 
   return (

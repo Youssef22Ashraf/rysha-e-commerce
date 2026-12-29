@@ -33,6 +33,8 @@ export function CartDrawer({ children }: { children: ReactNode }) {
       <PapyrusDrawer title={title} onOpenAutoFocus={rememberOpener} onCloseAutoFocus={handleClosed}>
         {children}
       </PapyrusDrawer>
+      {/* The address is still the one of the cart while it rolls up. A tap on the page could not open it again. */}
+      {isOpen ? null : <div className="fixed inset-0 z-50" />}
     </Sheet>
   )
 }

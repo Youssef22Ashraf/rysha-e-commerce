@@ -1,0 +1,23 @@
+.stage {
+  width: min(100cqw, 80cqh);
+  aspect-ratio: 4 / 5;
+}
+
+/* Before the story starts, there is only the marsh. */
+.stage :is([data-part="stem"], [data-part="sheet"], [data-part="basin"], [data-part="waves"]),
+.stage :is([data-part="press"], [data-part="drop"], [data-part="paint"], [data-part="ink"]) {
+  visibility: hidden;
+}
+
+.sheet::before {
+  opacity: var(--shadow);
+}
+
+/* Fresh strips are pale. They darken in the water and while they dry. */
+.sheet [data-layer="down"] > *::after {
+  position: absolute;
+  inset: 0;
+  background: var(--color-pith);
+  opacity: calc(var(--fresh) * 0.8);
+  content: "";
+}

@@ -6,6 +6,7 @@ import { getCartouchePiece, getProducts } from "@/features/catalog/queries"
 import { CollectionDoors } from "@/features/home/components/collection-doors"
 import { CustomWork } from "@/features/home/components/custom-work"
 import { Hero } from "@/features/home/components/hero"
+import { StoryTeaser } from "@/features/papyrus-story/components/story-teaser"
 import { site } from "@/lib/site"
 import { absoluteUrl } from "@/lib/site-url"
 
@@ -35,6 +36,7 @@ export default async function HomePage() {
           <ProductGrid products={await getProducts({ featured: true })} />
         </section>
         <CollectionDoors />
+        <StoryTeaser />
         <CustomWork />
       </div>
     </>

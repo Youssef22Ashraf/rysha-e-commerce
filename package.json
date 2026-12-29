@@ -21,8 +21,10 @@
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test:coverage"
   },
   "dependencies": {
+    "@gsap/react": "2.1.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "gsap": "3.15.1",
     "lucide-react": "^1.96.0",
     "next": "16.5.3",
     "radix-ui": "^1.10.1",

@@ -12,6 +12,7 @@ const pages = [
   "/product/ankh-key-of-life",
   "/product/pharaonic-cartouche-lotus?name=Abdelrahman",
   "/name-in-hieroglyphs?name=Elizabeth",
+  "/how-papyrus-is-made",
   "/custom",
   "/about",
   "/contact",

@@ -62,6 +62,15 @@ export default function FaqPage() {
               </tbody>
             </table>
           </Question>
+          <Question title="What is papyrus?">
+            <p>
+              Not paper, but a plant. Its stem is cut into strips, laid in two layers and pressed. See{" "}
+              <Link href="/how-papyrus-is-made" className="text-foreground text-link">
+                how papyrus is made
+              </Link>
+              , and how the light shows if a sheet is real.
+            </p>
+          </Question>
           <Question title="What is the difference between natural and aged papyrus?">
             <p>Natural papyrus is lighter. Aged papyrus is darker, with a golden tone.</p>
           </Question>

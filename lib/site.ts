@@ -22,4 +22,5 @@ export const footerNavigation = [
   ...mainNavigation,
   pageLink("Questions", "/faq"),
   pageLink("Your name in hieroglyphs", "/name-in-hieroglyphs"),
+  pageLink("How papyrus is made", "/how-papyrus-is-made"),
 ]

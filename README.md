@@ -39,9 +39,9 @@ Each layer may only use the layers below it. The linter enforces this.
 | `app/`        | One file per page address. Loads data and puts features together, nothing else |
 | `features/`   | Parts of the shop, such as `catalog`, `cart`, `checkout` and `home`            |
 | `components/` | Shared layout and interface parts that know nothing about the shop             |
+| `lib/`        | Site details, page addresses, languages and small helpers                      |
 | `core/`       | Shop rules: money, cart, prices and hieroglyphs. Plain TypeScript with tests   |
-| `lib/`        | Site details, checked links and small helpers                                  |
-| `tests/e2e/`  | Browser tests for real customer journeys                                       |
+| `tests/`      | Browser tests for real customer journeys, and a check of all texts             |
 
 Three rules keep money correct:
 
@@ -59,8 +59,22 @@ The choices a visitor makes live in the page address: `/shop?collection=islamic&
 `/product/the-zodiac?size=70x100` for a size and `?name=Sara` for a name. Such a link can be shared, saved and opened
 again.
 
-The cart has an address too. Opened from a page of the shop, it slides over that page (`app/@drawer`), and Back closes
-it. A refresh or a direct link shows it as a page of its own (`app/cart`).
+The cart has an address too. Opened from a page of the shop, it slides over that page (`app/[locale]/@drawer`), and
+Back closes it. A refresh or a direct link shows it as a page of its own (`app/[locale]/cart`).
+
+## Two languages
+
+Every page exists in English and in Arabic: `/shop` is English and `/ar/shop` is Arabic. Both come from the same file
+in `app/[locale]`.
+
+- Texts are in files that end in `text.ts` or `text.tsx`, next to the feature or page that shows them, with English and
+  Arabic side by side. The names of the pages are in `lib/site.ts`, and the texts of the collections and pieces are in
+  `collections.ts` and `sample-products.ts` in `features/catalog`.
+- The type check fails when a text exists in only one language, and `tests/texts.test.ts` compares the lists.
+- Server Components read them with `await getText(aboutText)`, and Client Components with `useText(cartText)`.
+- Link to pages with `components/link.tsx`, which keeps the visitor's language. The linter refuses `next/link`.
+- Write styles for both directions: `ms-4` and `text-start`, not `ml-4` and `text-left`.
+- [app/fonts](app/fonts/README.md) explains the Arabic fonts.
 
 ## How the shop looks
 

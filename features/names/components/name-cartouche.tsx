@@ -1,5 +1,9 @@
 import { Cartouche } from "@/components/hieroglyphs/cartouche"
-import { pictureOf, writeName } from "@/core/hieroglyphs"
+import { writeName } from "@/core/hieroglyphs"
+import { comma } from "@/core/locale"
+import { useLocale } from "@/lib/use-locale"
+
+import { nameText, signNames } from "../text"
 
 interface NameCartoucheProps {
   name: string
@@ -9,11 +13,13 @@ interface NameCartoucheProps {
 
 /** A name in a cartouche. Screen readers hear which signs it has. */
 export function NameCartouche({ name, painting, className }: NameCartoucheProps) {
+  const locale = useLocale()
   const signs = writeName(name).sounds.flatMap((sound) => sound.signs)
+  const pictures = signs.map((sign) => signNames[locale][sign]).join(comma[locale])
   return (
     <>
       <p role="status" className="sr-only">
-        {name} in hieroglyphs: {signs.map((sign) => pictureOf[sign]).join(", ")}
+        {nameText[locale].inHieroglyphs(name, pictures)}
       </p>
       <Cartouche signs={signs} painting={painting} className={className} />
     </>

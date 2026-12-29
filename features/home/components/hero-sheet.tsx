@@ -1,20 +1,25 @@
 "use client"
 
 import Form from "next/form"
-import Link from "next/link"
 import { useState } from "react"
 
+import { Link } from "@/components/link"
 import { writeName } from "@/core/hieroglyphs"
 import { NameSheet } from "@/features/names/components/name-sheet"
 import { namedPiecePage, signsPage } from "@/features/names/name-links"
+import { nameText } from "@/features/names/text"
+import { addressIn } from "@/lib/pages"
 import { useHydrated } from "@/lib/use-hydrated"
+import { useLocale } from "@/lib/use-locale"
 
 export function HeroSheet({ pieceSlug }: { pieceSlug?: string }) {
+  const locale = useLocale()
+  const text = nameText[locale]
   const isReady = useHydrated()
   const [name, setName] = useState("")
   return (
     // The Enter key leads to the page that explains the signs.
-    <Form action="/name-in-hieroglyphs" className="contents">
+    <Form action={addressIn(locale, "/name-in-hieroglyphs")} className="contents">
       <NameSheet
         name={name}
         onNameChange={setName}
@@ -28,16 +33,16 @@ export function HeroSheet({ pieceSlug }: { pieceSlug?: string }) {
           {writeName(name).sounds.length > 0 ? (
             <>
               <Link href={signsPage(name)} className="py-1 font-medium text-link">
-                Explain the signs
+                {text.explainSigns}
               </Link>
               {pieceSlug ? (
                 <Link href={namedPiecePage(pieceSlug, name)} className="py-1 font-medium text-link">
-                  Order on papyrus
+                  {text.order}
                 </Link>
               ) : null}
             </>
           ) : (
-            "Rysha is the Arabic word for feather."
+            text.whyFeather
           )}
         </p>
       </NameSheet>

@@ -1,0 +1,73 @@
+import { MAX_QUANTITY } from "@/core/cart"
+import { translated } from "@/core/locale"
+
+export const cartText = translated({
+  en: {
+    title: "Your cart",
+    link: (pieces: string) => `Cart, ${pieces}`,
+    keepShopping: "Keep shopping",
+    opening: "Opening your cart…",
+    empty: "Your cart is empty.",
+    unavailable: "Something in your cart is no longer available. It is not part of the total.",
+    removeUnavailable: "Remove it",
+    name: "Name:",
+    each: (price: string) => `${price} each`,
+    remove: "Remove",
+    quantity: "Quantity",
+    quantityOf: (piece: string) => `Quantity of ${piece}`,
+    oneLess: "One less",
+    oneMore: "One more",
+    summary: "Order summary",
+    subtotal: "Subtotal",
+    delivery: "Delivery",
+    total: "Total",
+    continue: "Continue to order",
+  },
+  ar: {
+    title: "سلتك",
+    link: (pieces) => `السلة، ${pieces}`,
+    keepShopping: "تابع التسوق",
+    opening: "نفتح سلتك…",
+    empty: "سلتك فارغة.",
+    unavailable: "هناك قطعة في سلتك لم تعد متاحة، ولم نحسبها في الإجمالي.",
+    removeUnavailable: "احذفها",
+    name: "الاسم:",
+    each: (price) => `${price} للقطعة`,
+    remove: "احذف",
+    quantity: "الكمية",
+    quantityOf: (piece) => `الكمية من ${piece}`,
+    oneLess: "قلّل الكمية",
+    oneMore: "زد الكمية",
+    summary: "ملخص الطلب",
+    subtotal: "المجموع الفرعي",
+    delivery: "التوصيل",
+    total: "الإجمالي",
+    continue: "أكمل الطلب",
+  },
+})
+
+/** The choices on the page of a piece. */
+export const orderFormText = translated({
+  en: {
+    size: "Size",
+    compareSizes: "Compare the sizes on a wall",
+    papyrus: "Papyrus",
+    natural: "Natural",
+    aged: "Aged",
+    addToCart: "Add to cart",
+    cartIsFull: `Your cart holds up to ${MAX_QUANTITY} of the same piece`,
+    askForMore: "Write to us if you need more.",
+    viewCart: "View cart",
+  },
+  ar: {
+    size: "المقاس",
+    compareSizes: "قارن المقاسات على الجدار",
+    papyrus: "نوع البردي",
+    natural: "طبيعي",
+    aged: "معتّق",
+    addToCart: "أضف إلى السلة",
+    cartIsFull: `الحد الأقصى في السلة ${MAX_QUANTITY} من القطعة نفسها`,
+    askForMore: "راسلنا إذا احتجت إلى عدد أكبر.",
+    viewCart: "افتح السلة",
+  },
+})

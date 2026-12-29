@@ -1,8 +1,10 @@
 import { Toaster as Sonner } from "sonner"
 
-export function Toaster() {
+/** Short messages at the bottom of the page. `label` is what screen readers call the place where they appear. */
+export function Toaster({ label }: { label: string }) {
   return (
     <Sonner
+      customAriaLabel={label}
       position="bottom-center"
       toastOptions={{
         classNames: {

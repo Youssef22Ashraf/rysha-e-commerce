@@ -1,18 +1,21 @@
-import Link from "next/link"
-
-import { subjectLabel } from "@/core/product"
+import { Link } from "@/components/link"
 import { noFilter } from "@/core/product-filter"
 import type { Collection } from "@/features/catalog/collections"
 import { CollectionGround } from "@/features/catalog/components/collection-ground"
 import { getCollections, getProducts } from "@/features/catalog/queries"
 import { shopAddress } from "@/features/catalog/shop-address"
+import { catalogText } from "@/features/catalog/text"
+import { getText } from "@/lib/get-locale"
+
+import { homeText } from "../text"
 
 /** The two arts of the workshop. */
 export async function CollectionDoors() {
   const collections = await getCollections()
+  const text = await getText(homeText)
   return (
     <section aria-labelledby="collections" className="page-width">
-      <h2 id="collections">Two arts, one workshop</h2>
+      <h2 id="collections">{text.collections}</h2>
       <ul className="mt-10 grid gap-8 md:grid-cols-2">
         {collections.map((collection) => (
           <li key={collection.slug}>
@@ -28,6 +31,7 @@ export async function CollectionDoors() {
 
 async function DoorText({ collection: { slug, name, description } }: { collection: Collection }) {
   const subjects = new Set((await getProducts({ collection: slug })).map(({ subject }) => subject))
+  const { subject: subjectNames } = await getText(catalogText)
   return (
     <div>
       <h3 className="text-3xl md:text-4xl">
@@ -49,7 +53,7 @@ async function DoorText({ collection: { slug, name, description } }: { collectio
               })}
               className="font-medium text-link"
             >
-              {subjectLabel[subject]}
+              {subjectNames[subject]}
             </Link>
           </li>
         ))}

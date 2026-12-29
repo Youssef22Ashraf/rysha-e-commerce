@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright"
+import type { Page } from "@playwright/test"
 
 import { expect, test } from "./fixtures"
 
@@ -10,8 +11,6 @@ const pages = [
   "/collections/islamic",
   "/product/pharaonic-cartouche-lotus",
   "/product/ankh-key-of-life",
-  "/product/pharaonic-cartouche-lotus?name=Abdelrahman",
-  "/name-in-hieroglyphs?name=Elizabeth",
   "/how-papyrus-is-made",
   "/custom",
   "/about",
@@ -21,11 +20,50 @@ const pages = [
   "/checkout",
 ]
 
-for (const path of pages) {
+const pagesInBothLanguages = [
+  ...pages,
+  "/product/pharaonic-cartouche-lotus?name=Abdelrahman",
+  "/name-in-hieroglyphs?name=Elizabeth",
+  ...pages.map((path) => `/ar${path}`.replace(/\/$/, "")),
+  "/ar/product/pharaonic-cartouche-lotus?name=عبدالرحمن",
+  "/ar/name-in-hieroglyphs?name=إليزابيث",
+]
+
+/**
+ * Words in the letters of the other language, without a `lang` that says so. Screen readers would read them with the
+ * wrong voice, and most of the time it is a text that nobody translated. Names in `bdi` keep their own letters.
+ */
+const wordsInAnotherLanguage = (page: Page) =>
+  page.evaluate(() => {
+    const letters: Record<string, RegExp> = { en: /[\u0600-\u06ff]/, ar: /[a-z]/i }
+    const isForeign = (element: Element | null, text: string | null) =>
+      letters[element?.closest<HTMLElement>("[lang]")?.lang ?? ""]?.test(text ?? "") ?? true
+
+    const found = [
+      document.title,
+      document.querySelector("meta[name=description]")?.getAttribute("content"),
+    ].filter((text) => isForeign(document.documentElement, text ?? ""))
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    while (texts.nextNode()) {
+      const { parentElement, textContent } = texts.currentNode
+      if (!parentElement?.closest("script, style, bdi") && isForeign(parentElement, textContent)) {
+        found.push(textContent)
+      }
+    }
+    for (const name of ["alt", "aria-label", "title", "placeholder"]) {
+      for (const element of document.body.querySelectorAll(`[${name}]`)) {
+        if (isForeign(element, element.getAttribute(name))) found.push(element.getAttribute(name))
+      }
+    }
+    return found
+  })
+
+for (const path of pagesInBothLanguages) {
   test(`${path} opens, is accessible and fits a small phone`, async ({ page }) => {
     const response = await page.goto(path)
     expect(response?.status()).toBe(200)
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1)
+    expect(await wordsInAnotherLanguage(page)).toEqual([])
 
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
@@ -46,22 +84,27 @@ test("every link leads to a page, and the sitemap lists every page", async ({ re
     const response = await request.get(path)
     expect(response.status(), path).toBe(200)
     for (const [, href] of (await response.text()).matchAll(/<a [^>]*href="(\/[^"#]*)/g)) {
-      if (href) found.add(href)
+      if (href) found.add(href.replaceAll("&amp;", "&"))
     }
   }
 
   const pages = new Set([...found].map((path) => path.replace(/\?.*/, "")))
   const sitemap = await (await request.get("/sitemap.xml")).text()
   const listed = [...sitemap.matchAll(/<loc>([^<]+)</g)].map(([, url]) => new URL(url ?? "").pathname)
-  expect(new Set([...listed, "/cart", "/checkout"])).toEqual(new Set([...pages, "/checkout"]))
+  const onlyForOrders = ["/cart", "/checkout", "/ar/cart", "/ar/checkout"]
+  expect(new Set([...listed, ...onlyForOrders])).toEqual(new Set([...pages, ...onlyForOrders]))
 })
 
 test.describe("addresses that do not exist", () => {
-  for (const path of ["/nope", "/product/nope", "/collections/nope"]) {
+  for (const path of ["/nope", "/product/nope", "/product/no.pe", "/collections/nope"]) {
     test(`${path} says so with a 404`, async ({ request }) => {
       const response = await request.get(path)
       expect(response.status()).toBe(404)
       expect(await response.text()).toContain("We could not find this page")
+
+      const arabic = await request.get(`/ar${path}`)
+      expect(arabic.status()).toBe(404)
+      expect(await arabic.text()).toContain("لم نجد هذه الصفحة")
     })
   }
 })

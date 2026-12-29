@@ -11,28 +11,32 @@ import type { Product } from "@/core/product"
 import { useCartLines } from "@/features/cart/cart-store"
 import { EmptyCart } from "@/features/cart/components/empty-cart"
 import { OrderSummary } from "@/features/cart/components/order-summary"
+import { useLocale } from "@/lib/use-locale"
 
 import { orderMessage } from "../order-message"
+import { checkoutText } from "../text"
 
 /** Until online payment opens, the customer sends the order as an Instagram message. */
 export function OrderByMessage({ products }: { products: readonly Product[] }) {
+  const locale = useLocale()
+  const text = checkoutText[locale]
   const lines = useCartLines()
   const messageRef = useRef<HTMLTextAreaElement>(null)
 
-  if (lines === null) return <p className="text-muted-foreground">Opening your order…</p>
+  if (lines === null) return <p className="text-muted-foreground">{text.opening}</p>
 
   const price = priceCart(lines, products)
   if (price.lines.length === 0) return <EmptyCart />
 
-  const message = orderMessage(price)
+  const message = orderMessage(price, locale)
 
   async function copyMessage() {
     try {
       await navigator.clipboard.writeText(message)
-      toast.success("Your order is copied")
+      toast.success(text.copied)
     } catch {
       messageRef.current?.select()
-      toast("Your browser did not allow copying. The text is selected, so you can copy it yourself.")
+      toast(text.copyByHand)
     }
   }
 
@@ -40,27 +44,24 @@ export function OrderByMessage({ products }: { products: readonly Product[] }) {
     <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
       <ol className="space-y-8">
         <li className="space-y-4">
-          <h2 className="text-2xl">1. Copy your order</h2>
+          <h2 className="text-2xl">{text.copyStep}</h2>
           <textarea
             ref={messageRef}
             readOnly
-            aria-label="Your order"
+            aria-label={text.yourOrder}
             value={message}
             rows={message.split("\n").length}
             className="w-full resize-none rounded-md border bg-card p-4 text-sm leading-6"
           />
           <Button type="button" variant="outline" onClick={copyMessage}>
             <Copy />
-            Copy order
+            {text.copy}
           </Button>
         </li>
         <li className="space-y-4">
-          <h2 className="text-2xl">2. Send it to us</h2>
-          <p className="text-muted-foreground">
-            Open our Instagram page, choose Message, and paste your order. We will reply with the delivery
-            time and how to pay.
-          </p>
-          <InstagramButton>Open Instagram</InstagramButton>
+          <h2 className="text-2xl">{text.sendStep}</h2>
+          <p className="text-muted-foreground">{text.howToSend}</p>
+          <InstagramButton>{text.openInstagram}</InstagramButton>
         </li>
       </ol>
       <OrderSummary price={price} />

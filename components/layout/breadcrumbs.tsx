@@ -1,24 +1,27 @@
 import { ChevronRight } from "lucide-react"
-import Link from "next/link"
 
 import { JsonLd } from "@/components/json-ld"
-import type { PageLink } from "@/lib/links"
+import { Link } from "@/components/link"
+import { sharedText } from "@/components/text"
+import { getLocale } from "@/lib/get-locale"
+import { addressIn, type Page } from "@/lib/pages"
 import { absoluteUrl } from "@/lib/site-url"
 
 interface BreadcrumbsProps {
   /** Parent pages, starting from the top. */
-  parents: readonly PageLink[]
+  parents: readonly { name: string; page: Page }[]
   current: string
 }
 
-export function Breadcrumbs({ parents, current }: BreadcrumbsProps) {
+export async function Breadcrumbs({ parents, current }: BreadcrumbsProps) {
+  const locale = await getLocale()
   const steps = [
-    ...parents.map(({ label, href }) => ({ name: label, item: absoluteUrl(href) })),
+    ...parents.map(({ name, page }) => ({ name, item: absoluteUrl(addressIn(locale, page)) })),
     { name: current },
   ]
 
   return (
-    <nav aria-label="Breadcrumb" className="mb-8 text-sm text-muted-foreground">
+    <nav aria-label={sharedText[locale].breadcrumb} className="mb-8 text-sm text-muted-foreground">
       <JsonLd
         data={{
           "@type": "BreadcrumbList",
@@ -30,12 +33,12 @@ export function Breadcrumbs({ parents, current }: BreadcrumbsProps) {
         }}
       />
       <ol className="flex flex-wrap items-center gap-2">
-        {parents.map(({ label, href }) => (
-          <li key={href} className="flex items-center gap-2">
-            <Link href={href} className="hover:text-primary hover:underline">
-              {label}
+        {parents.map(({ name, page }) => (
+          <li key={page} className="flex items-center gap-2">
+            <Link href={page} className="hover:text-primary hover:underline">
+              {name}
             </Link>
-            <ChevronRight className="size-4" aria-hidden="true" />
+            <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
           </li>
         ))}
         <li aria-current="page" className="text-foreground">

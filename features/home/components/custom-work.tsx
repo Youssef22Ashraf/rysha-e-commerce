@@ -1,10 +1,14 @@
 import Image from "next/image"
-import Link from "next/link"
 
+import { Link } from "@/components/link"
 import { Button } from "@/components/ui/button"
+import { getText } from "@/lib/get-locale"
 import certificate from "@/public/images/certificate-sample.png"
 
-export function CustomWork() {
+import { homeText } from "../text"
+
+export async function CustomWork() {
+  const text = await getText(homeText)
   return (
     <section
       aria-labelledby="custom"
@@ -12,18 +16,15 @@ export function CustomWork() {
     >
       <Image
         src={certificate}
-        alt="Papyrus participation certificate in Arabic, with a winged sun at the top and a green lotus border"
+        alt={text.certificate}
         sizes="(min-width: 80rem) 35rem, (min-width: 48rem) 45vw, 92vw"
         className="w-full"
       />
       <div>
-        <h2 id="custom">Made for your occasion</h2>
-        <p className="mt-6 max-w-prose text-lg text-muted-foreground">
-          We have made certificates for Japanese schools in Egypt and for sports federations, and invitations
-          for weddings and events. Tell us what you need, and we draw it for you.
-        </p>
+        <h2 id="custom">{text.custom}</h2>
+        <p className="mt-6 max-w-prose text-lg text-muted-foreground">{text.customIntro}</p>
         <Button asChild size="lg" className="mt-8">
-          <Link href="/custom">Order something custom</Link>
+          <Link href="/custom">{text.orderCustom}</Link>
         </Button>
       </div>
     </section>

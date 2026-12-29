@@ -3,26 +3,30 @@
 import { Menu } from "lucide-react"
 
 import { NavLink } from "@/components/layout/nav-link"
+import { sharedText } from "@/components/text"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet"
-import { mainNavigation } from "@/lib/site"
+import { mainNavigation, pageNames } from "@/lib/site"
+import { useLocale } from "@/lib/use-locale"
 
 export function MobileMenu() {
+  const locale = useLocale()
+  const text = sharedText[locale]
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="-ms-2 lg:hidden" aria-label="Open menu">
+        <Button variant="ghost" size="icon" className="-ms-2 lg:hidden" aria-label={text.openMenu}>
           <Menu />
         </Button>
       </SheetTrigger>
-      <SheetContent title="Menu" className="on-maroon">
-        <nav aria-label="Main">
+      <SheetContent title={text.menu} className="on-maroon">
+        <nav aria-label={text.mainMenu}>
           <ul className="space-y-1">
-            {mainNavigation.map(({ label, href }) => (
-              <li key={href}>
+            {mainNavigation.map((page) => (
+              <li key={page}>
                 <SheetClose asChild>
-                  <NavLink href={href} className="block py-3 font-display text-2xl">
-                    {label}
+                  <NavLink href={page} className="block py-3 font-display text-2xl">
+                    {pageNames[locale][page]}
                   </NavLink>
                 </SheetClose>
               </li>

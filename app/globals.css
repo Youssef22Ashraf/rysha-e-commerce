@@ -30,10 +30,10 @@
   --radius-lg: 0.25rem;
 }
 
+/* The Arabic fonts have only Arabic letters, so numbers and English letters come from the font behind them. */
 @theme inline {
-  --font-sans: var(--font-plex), system-ui, sans-serif;
-  --font-display: var(--font-hepta), Rockwell, Georgia, serif;
-  --font-arabic: var(--font-plex-arabic), system-ui, sans-serif;
+  --font-sans: var(--font-arabic-text), var(--font-plex), system-ui, sans-serif;
+  --font-display: var(--font-arabic-heading), var(--font-hepta), Rockwell, Georgia, serif;
 }
 
 @utility page-width {
@@ -122,6 +122,28 @@
 
   p {
     @apply text-pretty;
+  }
+
+  /* Arabic letters are smaller for their size, reach higher and lower, and join each other. */
+  html:lang(ar) {
+    --text-xs: 0.8125rem;
+    --text-sm: 0.9375rem;
+    --text-xs--line-height: 1.6;
+    --text-sm--line-height: 1.7;
+    --text-base--line-height: 1.75;
+    --text-lg--line-height: 1.75;
+    --text-xl--line-height: 1.65;
+    --text-2xl--line-height: 1.5;
+    --text-3xl--line-height: 1.45;
+
+    /* There is no bolder Arabic font, and a fake one would smear the letters. */
+    font-synthesis: none;
+    line-height: 1.75;
+  }
+
+  html:lang(ar) :is(h1, h2, h3) {
+    @apply leading-[1.4] tracking-normal;
+    word-spacing: -0.08em;
   }
 }
 

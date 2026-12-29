@@ -1,11 +1,13 @@
-import Link from "next/link"
-
+import { Link } from "@/components/link"
 import { Button } from "@/components/ui/button"
+import { getText } from "@/lib/get-locale"
 
 import { Marsh } from "../drawings/marsh"
+import { storyText } from "../text"
 
 /** Invites visitors of the home page to the story. */
-export function StoryTeaser() {
+export async function StoryTeaser() {
+  const text = await getText(storyText)
   return (
     <section aria-labelledby="papyrus" className="on-maroon">
       <div className="page-width grid items-center gap-10 py-16 md:grid-cols-2 md:gap-16 md:py-20 lg:gap-24">
@@ -13,13 +15,10 @@ export function StoryTeaser() {
           <Marsh />
         </svg>
         <div>
-          <h2 id="papyrus">From a plant to a picture</h2>
-          <p className="mt-6 max-w-prose text-lg text-muted-foreground">
-            Every sheet begins in the water. Follow one stem of papyrus until it is ready to hang on your
-            wall.
-          </p>
+          <h2 id="papyrus">{text.invitation}</h2>
+          <p className="mt-6 max-w-prose text-lg text-muted-foreground">{text.invitationText}</p>
           <Button asChild size="lg" className="mt-8">
-            <Link href="/how-papyrus-is-made">See how papyrus is made</Link>
+            <Link href="/how-papyrus-is-made">{text.seeStory}</Link>
           </Button>
         </div>
       </div>

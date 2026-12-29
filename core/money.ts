@@ -1,3 +1,5 @@
+import { translated, type Locale } from "./locale"
+
 export type Currency = "USD" | "EGP"
 
 /** An amount in the smallest unit of its currency: cents for USD, piastres for EGP. */
@@ -35,14 +37,13 @@ export const multiply = (value: Money, times: number): Money => money(value.amou
 /** The amount as search engines and payment providers expect it, such as "49.99". */
 export const toDecimal = ({ amount }: Money): string => (amount / 100).toFixed(2)
 
-const formatters = new Map<string, Intl.NumberFormat>()
+const digits = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
-export function formatMoney({ amount, currency }: Money, locale = "en-US"): string {
-  const key = `${locale} ${currency}`
-  let formatter = formatters.get(key)
-  if (!formatter) {
-    formatter = new Intl.NumberFormat(locale, { style: "currency", currency })
-    formatters.set(key, formatter)
-  }
-  return formatter.format(amount / 100)
-}
+/** Browsers do not agree on how to write an amount in Arabic, so the shop decides. The spaces never break a line. */
+const written = translated<Record<Currency, (number: string) => string>>({
+  en: { USD: (number) => `$${number}`, EGP: (number) => `EGP\u00a0${number}` },
+  ar: { USD: (number) => `${number}\u00a0دولار`, EGP: (number) => `${number}\u00a0جنيه` },
+})
+
+export const formatMoney = ({ amount, currency }: Money, locale: Locale): string =>
+  written[locale][currency](digits.format(amount / 100))

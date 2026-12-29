@@ -16,12 +16,24 @@ const contentSecurityPolicy = [
 ].join("; ")
 
 const nextConfig: NextConfig = {
-  // A link to a page that does not exist fails the type check.
-  typedRoutes: true,
   poweredByHeader: false,
   // Without these two, the development server writes an AGENTS.md file into the project.
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // Every page has one address in each language: /shop in English and /ar/shop in Arabic.
+  redirects: async () => [
+    { source: "/en", destination: "/", permanent: true },
+    { source: "/en/:page+", destination: "/:page+", permanent: true },
+  ],
+  rewrites: async () => ({
+    // All pages are in app/[locale], so an address without a language means English. A dot belongs to a file.
+    beforeFiles: [
+      { source: "/", destination: "/en" },
+      // A piece or a collection is never a file, so a link copied with a full stop still gets our own 404 page.
+      { source: "/:section(product|collections)/:slug", destination: "/en/:section/:slug" },
+      { source: "/:page((?!(?:en|ar)(?:/|$)|_next|_vercel|.*\\.).*)", destination: "/en/:page" },
+    ],
+  }),
   headers: async () => [
     {
       source: "/(.*)",

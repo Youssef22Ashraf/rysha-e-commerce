@@ -1,6 +1,10 @@
 import { useId } from "react"
 
 import { MAX_NAME_LENGTH, writeName } from "@/core/hieroglyphs"
+import { comma } from "@/core/locale"
+import { useLocale } from "@/lib/use-locale"
+
+import { nameText } from "../text"
 
 interface NameFieldProps {
   label: string
@@ -11,9 +15,9 @@ interface NameFieldProps {
 
 export function NameField({ label, hint, value, onChange }: NameFieldProps) {
   const id = useId()
+  const locale = useLocale()
   const unknown = [...new Set(writeName(value).unknown)]
-  const note =
-    unknown.length > 0 ? `There is no sign for ${unknown.join(", ")}. Use English or Arabic letters.` : hint
+  const note = unknown.length > 0 ? nameText[locale].noSignFor(unknown.join(comma[locale])) : hint
   return (
     <div>
       <label htmlFor={id} className="mb-2 block text-sm font-medium">
@@ -25,7 +29,8 @@ export function NameField({ label, hint, value, onChange }: NameFieldProps) {
         value={value}
         onChange={(event) => onChange(event.target.value)}
         maxLength={MAX_NAME_LENGTH}
-        dir="auto"
+        // An empty field follows the page, and a name follows its own letters.
+        dir={value ? "auto" : undefined}
         autoComplete="off"
         spellCheck={false}
         aria-describedby={`${id}-note`}

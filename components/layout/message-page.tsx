@@ -7,7 +7,7 @@ import { PapyrusSheet } from "@/components/papyrus/papyrus-sheet"
 interface MessagePageProps {
   sign: SignName
   title: string
-  text: string
+  text: ReactNode
   /** What the visitor can do next. */
   children: ReactNode
 }

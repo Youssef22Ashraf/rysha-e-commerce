@@ -15,6 +15,13 @@ const sitePaths = async (request: APIRequestContext) =>
 
 const tag = (html: string, pattern: RegExp) => html.match(pattern)?.[1] ?? ""
 
+const languages = (html: string) =>
+  Object.fromEntries(
+    [...html.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/g)].map(
+      ([, language, url]) => [language, new URL(url ?? "").pathname],
+    ),
+  )
+
 const productGroups = (html: string) =>
   [...html.matchAll(/<script type="application\/ld\+json">(.+?)<\/script>/g)]
     .map(([, json]) => JSON.parse(json ?? ""))
@@ -42,6 +49,14 @@ test("every page has its own title, description, address and share image", async
   }
 })
 
+test("every page says where its other language is", async ({ request }) => {
+  for (const path of await sitePaths(request)) {
+    const page = path.replace(/^\/ar(?=\/|$)/, "") || "/"
+    const arabic = `/ar${page}`.replace(/\/$/, "")
+    expect(languages(await read(request, path)), path).toEqual({ en: page, ar: arabic, "x-default": page })
+  }
+})
+
 test("filters and sizes do not create extra pages for search engines", async ({ request }) => {
   const shop = await read(request, "/shop?collection=islamic&sort=price-low")
   expect(tag(shop, /<link rel="canonical" href="([^"]+)"/)).toMatch(/\/shop$/)
@@ -49,15 +64,19 @@ test("filters and sizes do not create extra pages for search engines", async ({ 
 
 test("the prices for search engines are the prices on the page", async ({ page, request }) => {
   const products = (await sitePaths(request)).filter((path) => path.startsWith("/product/"))
+  const inArabic = (await sitePaths(request)).filter((path) => path.startsWith("/ar/product/"))
   expect(products).toHaveLength(6)
+  expect(inArabic).toHaveLength(6)
 
-  for (const path of products) {
+  for (const path of [...products, ...inArabic]) {
     const [group, ...others] = productGroups(await read(request, path))
     expect(others).toEqual([])
 
     await page.goto(path)
     for (const { size, offers } of group.hasVariant) {
-      await expect(page.getByRole("radio", { name: size })).toHaveAccessibleName(`${size} $${offers.price}`)
+      await expect(page.getByRole("radio", { name: size })).toHaveAccessibleName(
+        inArabic.includes(path) ? `${size} ${offers.price} دولار` : `${size} $${offers.price}`,
+      )
       expect(offers.priceCurrency).toBe("USD")
     }
   }

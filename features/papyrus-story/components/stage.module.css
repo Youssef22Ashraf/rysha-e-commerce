@@ -5,7 +5,7 @@
 
 /* Before the story starts, there is only the marsh. */
 .stage :is([data-part="stem"], [data-part="sheet"], [data-part="basin"], [data-part="waves"]),
-.stage :is([data-part="press"], [data-part="drop"], [data-part="paint"], [data-part="ink"]) {
+.stage :is([data-part="press"], [data-part="drop"], [data-part="colour"], [data-part="stencil"]) {
   visibility: hidden;
 }
 

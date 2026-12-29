@@ -56,7 +56,7 @@ export const customText = translated({
         title: "Tell us your idea",
         text: "What it is for, the size, how many you need and when you need them.",
       },
-      { title: "See the design", text: "Ashraf prepares a sketch of your piece for you to approve." },
+      { title: "See the design", text: "We prepare a design of your piece for you to approve." },
       { title: "We make it", text: "Your piece is made on real papyrus." },
       {
         title: "Delivery",
@@ -111,7 +111,7 @@ export const customText = translated({
     howItWorks: "كيف نعمل",
     steps: [
       { title: "أخبرنا بفكرتك", text: "المناسبة والمقاس والعدد والموعد الذي تحتاج فيه إلى القطع." },
-      { title: "شاهد التصميم", text: "يجهز أشرف رسمًا أوليًا لقطعتك لتوافق عليه." },
+      { title: "شاهد التصميم", text: "نجهز تصميمًا لقطعتك لتوافق عليه." },
       { title: "نصنع القطعة", text: "تُصنع قطعتك على بردي حقيقي." },
       { title: "التوصيل", text: "نغلفها بعناية ونرسلها إليك جاهزة للعرض أو الإهداء." },
     ],

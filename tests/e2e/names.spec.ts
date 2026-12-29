@@ -17,7 +17,7 @@ test("a name travels from the home page into the order", async ({ page }) => {
 
   await page.getByRole("button", { name: "Add to cart" }).click()
   await expect(cartDrawer(page)).toContainText("Name: Khadija")
-  await expect(cartDrawer(page)).toContainText("Painting a name can change the price.")
+  await expect(cartDrawer(page)).toContainText("Adding a name can change the price.")
 
   await page.getByRole("link", { name: "Continue to order" }).click()
   await expect(page.getByRole("region", { name: "Your order" })).toContainText("Name: Khadija")

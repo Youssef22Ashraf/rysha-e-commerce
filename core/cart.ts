@@ -6,7 +6,7 @@ export interface CartLine {
   readonly slug: string
   readonly size: string
   readonly papyrus: Papyrus
-  /** The name to paint in the cartouche of the piece. */
+  /** The name for the cartouche of the piece. */
   readonly cartoucheName?: string
   readonly quantity: number
 }

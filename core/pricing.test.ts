@@ -44,7 +44,7 @@ describe("priceCart", () => {
     ["piece", { slug: "sold-out" }],
     ["size", { size: "100x200" }],
     ["papyrus", { papyrus: "aged" as const }],
-    ["painted name", { cartoucheName: "Sara" }],
+    ["name in the cartouche", { cartoucheName: "Sara" }],
   ])("sets aside a %s that is no longer sold, without charging for it", (_, change) => {
     const gone = line(change)
     const price = priceCart([gone, line()], [ankh])

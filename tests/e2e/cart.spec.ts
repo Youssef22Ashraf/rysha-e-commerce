@@ -101,19 +101,97 @@ test("tapping before the page is ready never orders something else", async ({ pa
   expect(JSON.parse(saved ?? "[]")).toMatchObject([{ size }])
 })
 
+test("the words stay in place while the papyrus opens, and it closes together with the dark page", async ({
+  page,
+}) => {
+  await page.goto("/product/the-zodiac")
+  await page.addStyleTag({ content: "* { animation-play-state: paused !important }" })
+  await page.getByRole("button", { name: "Add to cart" }).click()
+  const title = cartDrawer(page).getByRole("heading", { name: "Your cart" })
+  await expect(title).toBeAttached()
+
+  const placesAfter = (milliseconds: number) =>
+    cartDrawer(page).evaluate((drawer, time) => {
+      for (const animation of drawer.getAnimations({ subtree: true })) animation.currentTime = time
+      const leftOf = (element: Element | null) => Math.round(element?.getBoundingClientRect().left ?? 0)
+      return { drawer: leftOf(drawer), title: leftOf(drawer.querySelector("h2")) }
+    }, milliseconds)
+
+  const early = await placesAfter(200)
+  const late = await placesAfter(890)
+  expect(early.drawer).toBeGreaterThan(late.drawer + 50)
+  expect(early.title).toBe(late.title)
+
+  await page.keyboard.press("Escape")
+  await expect(page.locator(".fixed[data-state=closed]")).toHaveCount(2)
+})
+
+test("a piece added right after closing the cart opens it again", async ({ page }) => {
+  await page.goto("/product/the-zodiac")
+  const addToCart = page.getByRole("button", { name: "Add to cart" })
+  await addToCart.click()
+  await expect(cartDrawer(page)).toContainText("The Zodiac")
+
+  // The dark page is gone long before the papyrus has rolled up.
+  await page.addStyleTag({
+    content: `
+      [data-state=closed] { animation-duration: 0.1s !important }
+      [role=dialog][data-state=closed] { animation-duration: 1.5s !important }
+    `,
+  })
+  await cartDrawer(page).getByRole("button", { name: "Close" }).click()
+  await addToCart.click()
+  await expect(cartDrawer(page)).toHaveAttribute("data-state", "open")
+  await expect(cartDrawer(page).getByRole("group", { name: "Quantity" })).toContainText("2")
+})
+
+test("the papyrus is open at once for visitors who asked for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await addAnkh(page)
+  await expect(cartDrawer(page)).toBeVisible()
+  expect(await cartDrawer(page).evaluate((drawer) => drawer.getAnimations({ subtree: true }).length)).toBe(0)
+  await page.keyboard.press("Escape")
+  await expect(cartDrawer(page)).toBeHidden()
+})
+
+const orderText =
+  /1\. Ankh \(Key of Life\)\n {3}30 × 40 cm, aged papyrus\n {3}Quantity 2: \$129\.98[^]+Total: \$144\.98$/
+
 test("the order can be sent as a message", async ({ page }) => {
+  // Not every browser lets a test read the real clipboard.
+  await page.addInitScript(() => {
+    const writeText = async (text: string) => sessionStorage.setItem("copied", text)
+    Object.defineProperty(navigator, "clipboard", { value: { writeText } })
+  })
   await addAnkh(page)
   await page.getByRole("link", { name: "Continue to order" }).click()
 
-  const order = page.getByRole("textbox", { name: "Your order" })
-  await expect(order).toHaveValue(
-    /1\. Ankh \(Key of Life\)\n {3}30 × 40 cm, aged papyrus\n {3}Quantity 2: \$129\.98/,
-  )
-  await expect(order).toHaveValue(/Total: \$144\.98$/)
+  const order = page.getByRole("region", { name: "Your order" })
+  await expect(order).toContainText("30 × 40 cm, aged papyrusQuantity 2$129.98")
+  await expect(order).toContainText("Total$144.98")
+
+  await page.getByRole("button", { name: "Copy order" }).click()
+  await expect(page.getByText("Your order is copied")).toBeVisible()
+  expect(await page.evaluate(() => sessionStorage.getItem("copied"))).toMatch(orderText)
   await expect(page.getByRole("link", { name: "Open Instagram" })).toHaveAttribute(
     "href",
     /instagram\.com\/rysha0824/,
   )
+})
+
+test("a browser that does not allow copying shows the message, already selected", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }))
+  await addAnkh(page)
+  await page.getByRole("link", { name: "Continue to order" }).click()
+  await page.getByRole("button", { name: "Copy order" }).click()
+
+  const message = page.getByRole("textbox", { name: "Your order" })
+  await expect(message).toBeFocused()
+  await expect(message).toHaveValue(orderText)
+  const selected = await message.evaluate(
+    (field: HTMLTextAreaElement) => field.selectionEnd - field.selectionStart,
+  )
+  expect(selected).toBe((await message.inputValue()).length)
 })
 
 test("two open tabs show the same cart", async ({ page, context }) => {

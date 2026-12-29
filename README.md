@@ -64,7 +64,7 @@ same Arabic word. `features/catalog/search-words.ts` decides which texts of a pi
 at once, and words that people search for but that our texts do not have, such as "koran" or "gift". Extra words for one
 piece are with the piece.
 
-The cart has an address too. Opened from a page of the shop, it slides over that page (`app/[locale]/@drawer`), and
+The cart has an address too. Opened from a page of the shop, it unrolls over that page (`app/[locale]/@drawer`), and
 Back closes it. A refresh or a direct link shows it as a page of its own (`app/[locale]/cart`).
 
 ## Two languages
@@ -87,7 +87,9 @@ The design comes from the workshop: sheets of papyrus on the maroon of the logo,
 
 - Colours, type sizes and the shared styles are at the top of `app/globals.css`. Everything inside `on-maroon` or
   `on-papyrus` changes its colours by itself.
-- `components/papyrus` draws a sheet strip by strip, in any size, from two small pictures of fibres.
+- `components/papyrus` draws a sheet strip by strip, in any size, from two small pictures of fibres. `UnrollingSheet`
+  opens a sheet like a real roll. The cart and the order use it. What people open many times, such as the phone menu
+  and the filters, stays quick.
 - `components/hieroglyphs` holds the signs. Their outlines come from an open font, and its licence is next to them.
 - `features/papyrus-story` shows how papyrus is made while the visitor scrolls. `tell-story.ts` keeps all scenes on
   one [GSAP](https://gsap.com) timeline, where one unit of time is one step.

@@ -1,0 +1,222 @@
+/*
+ * A sheet that opens like a real papyrus roll. The sheet lies still, and the roll moves over it, turns and gets
+ * thinner. For that, the whole element moves in with the roll at its front edge, while the sheet inside moves back by
+ * the same distance. Nothing but `translate` and `scale` changes, so it stays smooth on phones.
+ */
+.sheet {
+  --thick: 4.25rem;
+  /* What is left of the roll when the sheet is open. */
+  --rest: 0.36;
+  /* How far the roll turns. */
+  --way: 32rem;
+  --light: 90deg;
+}
+
+.paper {
+  height: 100%;
+}
+
+.roll,
+.curl {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* It covers the front edge by a hair, so nothing shows in front of it. */
+.roll {
+  scale: var(--thin);
+  transform-origin: var(--front);
+}
+
+/* A roll shows the back of the sheet, where the fibres run along the roll. */
+.back {
+  position: absolute;
+  background-color: #cfb67a;
+}
+
+/* A roll is round, and the light comes from above or from the left. */
+.roll::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    var(--light),
+    rgb(48 24 8 / 0.62),
+    rgb(74 42 14 / 0.26) 12%,
+    rgb(255 246 214 / 0.34) 36%,
+    rgb(255 246 214 / 0.06) 54%,
+    rgb(74 42 14 / 0.3) 78%,
+    rgb(48 24 8 / 0.66)
+  );
+  content: "";
+}
+
+/* The sheet is still a little bent where it leaves the roll. */
+.curl {
+  background: linear-gradient(
+    var(--across),
+    rgb(48 24 8 / 0.5),
+    rgb(74 42 14 / 0.2) 24%,
+    rgb(255 246 214 / 0.24) 60%,
+    transparent
+  );
+  opacity: 0.7;
+  scale: var(--flat);
+  transform-origin: var(--front);
+}
+
+/* Over the page, from its end to its start. */
+.start {
+  --away: 100% 0;
+  --back: -100% 0;
+  --turn: var(--way) 0;
+  --front: left;
+  --across: 90deg;
+  --thin: var(--rest) 1;
+  --flat: 0.35 1;
+
+  overflow-x: clip;
+  box-shadow: 0 0 2.5rem rgb(28 6 4 / 0.55);
+}
+
+[dir="rtl"] .start {
+  --away: -100% 0;
+  --back: 100% 0;
+  --turn: calc(-1 * var(--way)) 0;
+  --front: right;
+  --across: 270deg;
+}
+
+/* It is a little higher than the screen, so its uneven ends do not show. */
+.start .paper {
+  height: calc(100% + 0.75rem);
+  margin-top: -0.375rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--color-papyrus);
+}
+
+.start .roll {
+  inset-block: 0;
+  inset-inline-start: -2px;
+  width: var(--thick);
+  overflow: clip;
+}
+
+.start .back {
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: calc(var(--way) + var(--thick));
+  background-image: url("./strips-down.avif");
+}
+
+.start .curl {
+  inset-block: 0;
+  inset-inline-start: calc(var(--thick) * var(--rest));
+  width: 5rem;
+}
+
+/* On the page, from the top down. */
+.down {
+  --away: 0 -100%;
+  --back: 0 100%;
+  --turn: 0 calc(-1 * var(--way));
+  --front: bottom;
+  --across: 0deg;
+  --light: 180deg;
+  --thin: 1 var(--rest);
+  --flat: 1 0.35;
+
+  position: relative;
+  overflow-y: clip;
+  box-shadow: 0 1.75rem 1rem -1.5rem rgb(28 6 4 / 0.6);
+}
+
+.down .roll {
+  inset-inline: -0.375rem;
+  bottom: -2px;
+  height: var(--thick);
+  overflow-y: clip;
+}
+
+/* The layers inside a roll never end at exactly the same place. */
+.down .roll::before {
+  position: absolute;
+  z-index: -1;
+  inset: 24% -0.25rem;
+  background-color: #8d6d38;
+  content: "";
+}
+
+.down .back {
+  inset-inline: 0;
+  top: 0;
+  height: calc(var(--way) + var(--thick));
+  background-image: url("./strips-across.avif");
+}
+
+.down .curl {
+  inset-inline: 0;
+  bottom: calc(var(--thick) * var(--rest));
+  height: 5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet,
+  .paper,
+  .roll,
+  .back,
+  .curl {
+    animation: unroll 0.9s cubic-bezier(0.32, 0.3, 0.14, 1) backwards;
+  }
+
+  .sheet {
+    --from: var(--away);
+  }
+
+  .paper {
+    --from: var(--back);
+  }
+
+  .back {
+    --from: var(--turn);
+  }
+
+  .roll,
+  .curl {
+    animation-name: get-thin;
+  }
+
+  /* A drawer rolls up again before it is removed. */
+  .sheet[data-state="closed"],
+  .sheet[data-state="closed"] :is(.paper, .roll, .back, .curl) {
+    animation: roll-up 0.4s cubic-bezier(0.5, 0, 0.8, 0.5) forwards;
+  }
+
+  .sheet[data-state="closed"] :is(.roll, .curl) {
+    animation-name: get-thick;
+  }
+}
+
+@keyframes unroll {
+  from {
+    translate: var(--from);
+  }
+}
+
+@keyframes roll-up {
+  to {
+    translate: var(--from);
+  }
+}
+
+@keyframes get-thin {
+  from {
+    scale: 1;
+  }
+}
+
+@keyframes get-thick {
+  to {
+    scale: 1;
+  }
+}

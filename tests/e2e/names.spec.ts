@@ -20,9 +20,7 @@ test("a name travels from the home page into the order", async ({ page }) => {
   await expect(cartDrawer(page)).toContainText("Painting a name can change the price.")
 
   await page.getByRole("link", { name: "Continue to order" }).click()
-  await expect(page.getByRole("textbox", { name: "Your order" })).toHaveValue(
-    /Name in the cartouche: Khadija/,
-  )
+  await expect(page.getByRole("region", { name: "Your order" })).toContainText("Name: Khadija")
 })
 
 test("the Enter key explains the signs, and the page can be shared", async ({ page }) => {

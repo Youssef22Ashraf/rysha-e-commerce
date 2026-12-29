@@ -29,8 +29,11 @@ describe("money", () => {
     expect([usd(49_99), usd(50_00), usd(5)].map(toDecimal)).toEqual(["49.99", "50.00", "0.05"])
   })
 
-  it("shows dollars and pounds", () => {
-    expect(formatMoney(usd(1_234_50))).toBe("$1,234.50")
-    expect(formatMoney(money(1_500_00, "EGP"))).toMatch(/^EGP\s1,500\.00$/)
+  it("shows dollars and pounds in both languages", () => {
+    const [dollars, pounds] = [usd(1_234_50), money(1_500_00, "EGP")]
+    expect(formatMoney(dollars, "en")).toBe("$1,234.50")
+    expect(formatMoney(pounds, "en")).toBe("EGP\u00a01,500.00")
+    expect(formatMoney(dollars, "ar")).toBe("1,234.50\u00a0دولار")
+    expect(formatMoney(pounds, "ar")).toBe("1,500.00\u00a0جنيه")
   })
 })

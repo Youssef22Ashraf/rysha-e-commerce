@@ -6,20 +6,16 @@ import { useOptimistic, useTransition, type ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet"
-import { pieceCount } from "@/core/product"
 import { filterNames, noFilter, sortOrders, type SortOrder } from "@/core/product-filter"
+import { addressIn } from "@/lib/pages"
 import { useHydrated } from "@/lib/use-hydrated"
+import { useLocale } from "@/lib/use-locale"
 import { cn } from "@/lib/utils"
 
 import { shopAddress, type ShopChoice } from "../shop-address"
 import type { FilterGroup } from "../shop-view"
+import { catalogText, pieceText } from "../text"
 import { FilterGroups } from "./filter-groups"
-
-const sortLabel: Record<SortOrder, string> = {
-  featured: "Featured",
-  "price-low": "Price, low to high",
-  "price-high": "Price, high to low",
-}
 
 interface CatalogBrowserProps {
   choice: ShopChoice
@@ -32,6 +28,8 @@ interface CatalogBrowserProps {
 /** Every choice becomes a new page address. The server then sends the pieces that fit. */
 export function CatalogBrowser({ choice, groups, count, children }: CatalogBrowserProps) {
   const router = useRouter()
+  const locale = useLocale()
+  const text = catalogText[locale]
   const isReady = useHydrated()
   const [isPending, startTransition] = useTransition()
   // Shows a tick at once, while the pieces are still on their way.
@@ -41,7 +39,7 @@ export function CatalogBrowser({ choice, groups, count, children }: CatalogBrows
   function apply(next: ShopChoice) {
     startTransition(() => {
       setShown(next)
-      router.push(shopAddress(next), { scroll: false })
+      router.push(addressIn(locale, shopAddress(next)), { scroll: false })
     })
   }
 
@@ -51,7 +49,7 @@ export function CatalogBrowser({ choice, groups, count, children }: CatalogBrows
 
   return (
     <div className="grid gap-10 lg:grid-cols-[15rem_1fr]">
-      <aside aria-label="Filters" inert={!isReady} className="max-lg:hidden">
+      <aside aria-label={text.filters} inert={!isReady} className="max-lg:hidden">
         {filters}
       </aside>
       <div>
@@ -60,22 +58,22 @@ export function CatalogBrowser({ choice, groups, count, children }: CatalogBrows
             <SheetTrigger asChild>
               <Button type="button" variant="outline" className="flex-1 lg:hidden">
                 <SlidersHorizontal />
-                {chosen > 0 ? `Filters (${chosen})` : "Filters"}
+                {chosen > 0 ? `${text.filters} (${chosen})` : text.filters}
               </Button>
             </SheetTrigger>
-            <SheetContent title="Filters">
+            <SheetContent title={text.filters}>
               {filters}
-              <div className="sticky bottom-0 -mx-6 mt-auto -mb-6 border-t bg-background p-4">
+              <div className="sticky -bottom-6 -mx-6 mt-auto -mb-6 border-t bg-background p-4">
                 <SheetClose asChild>
                   <Button type="button" className="w-full">
-                    Show {pieceCount(count)}
+                    {text.show(count)}
                   </Button>
                 </SheetClose>
               </div>
             </SheetContent>
           </Sheet>
           <label className="flex flex-1 items-center gap-2 text-sm lg:order-last lg:flex-none">
-            <span className="shrink-0 max-lg:sr-only">Sort by</span>
+            <span className="shrink-0 max-lg:sr-only">{text.sortBy}</span>
             <select
               value={shown.sort}
               onChange={(event) => apply({ ...shown, sort: event.target.value as SortOrder })}
@@ -83,14 +81,14 @@ export function CatalogBrowser({ choice, groups, count, children }: CatalogBrows
             >
               {sortOrders.map((order) => (
                 <option key={order} value={order}>
-                  {sortLabel[order]}
+                  {text.sort[order]}
                 </option>
               ))}
             </select>
           </label>
           <div className="flex min-h-11 basis-full items-center justify-between lg:flex-1 lg:basis-auto">
             <p role="status" className="text-muted-foreground">
-              {pieceCount(count)}
+              {pieceText[locale].pieces(count)}
             </p>
             {chosen > 0 ? (
               <button
@@ -98,7 +96,7 @@ export function CatalogBrowser({ choice, groups, count, children }: CatalogBrows
                 className="cursor-pointer py-2 text-sm font-medium text-link"
                 onClick={() => apply({ ...shown, filter: noFilter })}
               >
-                Clear filters
+                {text.clearFilters}
               </button>
             ) : null}
           </div>

@@ -37,7 +37,7 @@ function PaintedSheet({ children }: GroundProps) {
 function StarryWall({ children }: GroundProps) {
   return (
     <div className="@container relative isolate size-full overflow-hidden on-maroon">
-      <StarLattice className="absolute inset-x-0 top-0 -z-10 h-44 w-full [mask-image:linear-gradient(#000_45%,transparent)] text-ochre md:h-52 @4xl:h-full @4xl:[mask-image:linear-gradient(to_left,#000_30%,transparent_60%)]" />
+      <StarLattice className="absolute inset-x-0 top-0 -z-10 h-44 w-full [mask-image:linear-gradient(#000_45%,transparent)] text-ochre md:h-52 @4xl:h-full @4xl:[mask-image:linear-gradient(to_left,#000_30%,transparent_60%)] @4xl:rtl:[mask-image:linear-gradient(to_right,#000_30%,transparent_60%)]" />
       <div className="flex h-full flex-col justify-end p-8 pt-44 md:p-10 md:pt-52 @4xl:py-16">{children}</div>
     </div>
   )

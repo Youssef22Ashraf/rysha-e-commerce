@@ -14,6 +14,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
+  // The machines of GitHub have no graphics chip, and WebKit can need 5 seconds there to draw the change of a page.
+  expect: { timeout: isCI ? 10_000 : 5_000 },
   reporter: isCI ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL, trace: "on-first-retry" },
   projects: [

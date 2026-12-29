@@ -4,7 +4,9 @@ import { X } from "lucide-react"
 import { Dialog } from "radix-ui"
 import type { ComponentProps } from "react"
 
+import { sharedText } from "@/components/text"
 import { Button } from "@/components/ui/button"
+import { useText } from "@/lib/use-locale"
 import { cn } from "@/lib/utils"
 
 export const Sheet = Dialog.Root
@@ -24,6 +26,7 @@ interface SheetContentProps extends ComponentProps<typeof Dialog.Content> {
 
 /** A panel that slides over the page from one side. */
 export function SheetContent({ title, side = "start", className, children, ...props }: SheetContentProps) {
+  const { close } = useText(sharedText)
   return (
     <Dialog.Portal>
       <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/60 data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:fade-in motion-reduce:animate-none!" />
@@ -39,7 +42,7 @@ export function SheetContent({ title, side = "start", className, children, ...pr
         <div className="flex items-center justify-between">
           <Dialog.Title className="text-2xl">{title}</Dialog.Title>
           <Dialog.Close asChild>
-            <Button variant="ghost" size="icon" aria-label="Close" className="-me-2">
+            <Button variant="ghost" size="icon" aria-label={close} className="-me-2">
               <X />
             </Button>
           </Dialog.Close>

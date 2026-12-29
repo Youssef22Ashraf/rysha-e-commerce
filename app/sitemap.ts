@@ -1,14 +1,16 @@
 import type { MetadataRoute } from "next"
 
-import { getProducts } from "@/features/catalog/queries"
+import { getProductSlugs } from "@/features/catalog/queries"
+import type { Page } from "@/lib/pages"
 import { footerNavigation } from "@/lib/site"
-import { absoluteUrl } from "@/lib/site-url"
+import { languagesOf } from "@/lib/site-url"
 
+/** Every page in both languages. Each address also says where the other language is. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const products = await getProducts()
-  return [
-    "/",
-    ...footerNavigation.map(({ href }) => href),
-    ...products.map(({ slug }) => `/product/${slug}`),
-  ].map((path) => ({ url: absoluteUrl(path) }))
+  const slugs = await getProductSlugs()
+  const pages: Page[] = ["/", ...footerNavigation, ...slugs.map((slug): Page => `/product/${slug}`)]
+  return pages.flatMap((page) => {
+    const languages = languagesOf(page)
+    return [languages.en, languages.ar].map((url) => ({ url, alternates: { languages } }))
+  })
 }

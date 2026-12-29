@@ -1,10 +1,11 @@
 import type { CollectionSlug, Product } from "@/core/product"
+import { getLocale } from "@/lib/get-locale"
 
-import { collections, type Collection } from "./collections"
-import { sampleProducts } from "./sample-products"
+import { collectionsIn, type Collection } from "./collections"
+import { sampleProducts, sampleSlugs } from "./sample-products"
 
 /*
- * Pages ask these functions for pieces and never read the data themselves.
+ * Pages ask these functions for pieces, in the language of the page, and never read the data themselves.
  * When the database arrives, only this file changes.
  */
 
@@ -14,20 +15,25 @@ interface ProductQuery {
 }
 
 export async function getProducts({ collection, featured }: ProductQuery = {}): Promise<readonly Product[]> {
-  return sampleProducts.filter(
+  return sampleProducts(await getLocale()).filter(
     (product) =>
       (collection === undefined || product.collection === collection) &&
       (featured === undefined || Boolean(product.isFeatured) === featured),
   )
 }
 
+/** The addresses of all pieces. They are the same in every language. */
+export async function getProductSlugs(): Promise<readonly string[]> {
+  return sampleSlugs
+}
+
 export async function getProduct(slug: string): Promise<Product | undefined> {
-  return sampleProducts.find((product) => product.slug === slug)
+  return (await getProducts()).find((product) => product.slug === slug)
 }
 
 /** The piece that a customer can order with a name in it. */
 export async function getCartouchePiece(): Promise<Product | undefined> {
-  return sampleProducts.find(({ hasCartouche }) => hasCartouche)
+  return (await getProducts()).find(({ hasCartouche }) => hasCartouche)
 }
 
 export async function getRelatedProducts(product: Product, limit = 4): Promise<readonly Product[]> {
@@ -36,9 +42,9 @@ export async function getRelatedProducts(product: Product, limit = 4): Promise<r
 }
 
 export async function getCollections(): Promise<readonly Collection[]> {
-  return collections
+  return collectionsIn(await getLocale())
 }
 
 export async function getCollection(slug: string): Promise<Collection | undefined> {
-  return collections.find((collection) => collection.slug === slug)
+  return (await getCollections()).find((collection) => collection.slug === slug)
 }

@@ -1,16 +1,18 @@
 "use client"
 
-import Link from "next/link"
-import { Suspense, useEffect, useState } from "react"
+import { Suspense, useState } from "react"
 
+import { Link } from "@/components/link"
 import { Button } from "@/components/ui/button"
 import { writeName } from "@/core/hieroglyphs"
-import { changeAddress } from "@/lib/address"
-import { site } from "@/lib/site"
+import { siteText } from "@/lib/site"
 import { useHydrated } from "@/lib/use-hydrated"
+import { useLocale } from "@/lib/use-locale"
 
 import { namedPiecePage } from "../name-links"
+import { nameText } from "../text"
 import { useNameFromAddress } from "../use-name-from-address"
+import { useNameInAddress } from "../use-name-in-address"
 import { NameSheet } from "./name-sheet"
 import { SignList } from "./sign-list"
 
@@ -32,38 +34,32 @@ function WriterWithAddress(props: NameWriterProps) {
   return <Writer {...props} nameInAddress={useNameFromAddress()} />
 }
 
-const TYPING_PAUSE = 400
-
 function Writer({ pieceSlug, nameInAddress = "" }: NameWriterProps & { nameInAddress?: string }) {
   const isReady = useHydrated()
   const [name, setName] = useState(nameInAddress)
+  const saveName = useNameInAddress(name, nameInAddress)
   const hasSigns = writeName(name).sounds.length > 0
-
-  // The address follows the name, so the page can be shared and saved.
-  useEffect(() => {
-    if (name.trim() === nameInAddress) return
-    const timer = setTimeout(() => changeAddress("name", name.trim()), TYPING_PAUSE)
-    return () => clearTimeout(timer)
-  }, [name, nameInAddress])
+  const locale = useLocale()
+  const text = nameText[locale]
+  const shownName = hasSigns ? name : siteText[locale].name
 
   return (
     <>
       <NameSheet
         name={name}
         onNameChange={setName}
+        onBlur={saveName}
         inert={!isReady}
         strips={[9, 13]}
         seed={4}
         className="h-152 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-168"
       />
       <div>
-        <h2 className="mb-6 text-2xl">
-          <bdi>{hasSigns ? name : site.name}</bdi>, sign by sign
-        </h2>
-        <SignList name={hasSigns ? name : site.name} className="sm:grid-cols-2" />
+        <h2 className="mb-6 text-2xl">{text.signBySign(<bdi>{shownName}</bdi>)}</h2>
+        <SignList name={shownName} className="sm:grid-cols-2" />
         {hasSigns && pieceSlug ? (
           <Button asChild size="lg" className="mt-10">
-            <Link href={namedPiecePage(pieceSlug, name)}>Order this name on papyrus</Link>
+            <Link href={namedPiecePage(pieceSlug, name)}>{text.orderThis}</Link>
           </Button>
         ) : null}
       </div>

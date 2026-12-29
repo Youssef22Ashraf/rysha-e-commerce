@@ -1,14 +1,12 @@
 "use client"
 
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import type { ComponentProps } from "react"
-
+import { Link, type LinkProps } from "@/components/link"
+import { usePage } from "@/lib/use-locale"
 import { cn } from "@/lib/utils"
 
 /** A menu link that marks itself when its page is open. */
-export function NavLink({ className, href, ...props }: ComponentProps<typeof Link>) {
-  const isCurrent = usePathname() === href
+export function NavLink({ className, href, ...props }: LinkProps) {
+  const isCurrent = usePage() === href
   return (
     <Link
       href={href}

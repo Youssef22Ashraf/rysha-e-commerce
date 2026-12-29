@@ -1,5 +1,3 @@
-import type { Route } from "next"
-
 import {
   filterNames,
   sortOrders,
@@ -7,6 +5,7 @@ import {
   type ProductFilter,
   type SortOrder,
 } from "@/core/product-filter"
+import type { PageAddress } from "@/lib/pages"
 
 /** What the visitor chose on the shop page. It lives in the page address, so it can be shared. */
 export interface ShopChoice {
@@ -31,7 +30,7 @@ export function readShopAddress(params: SearchParams, known: ProductFilter): Sho
   }
 }
 
-export function shopAddress({ filter, sort }: ShopChoice): Route {
+export function shopAddress({ filter, sort }: ShopChoice): PageAddress {
   const params = new URLSearchParams()
   for (const name of filterNames) {
     for (const value of filter[name]) params.append(name, value)

@@ -11,18 +11,17 @@ export const noFilter: ProductFilter = { collection: [], subject: [], size: [], 
 
 export interface PriceRange {
   readonly id: string
-  readonly label: string
   readonly from: Money
   /** The first price that is too high. */
   readonly below?: Money
 }
 
 /** Sample steps. They follow the real prices once the price sheet is ready. */
-export const priceRanges: readonly PriceRange[] = [
-  { id: "under-50", label: "Under $50", from: usd(0), below: usd(50_00) },
-  { id: "50-to-100", label: "$50 to $100", from: usd(50_00), below: usd(100_00) },
-  { id: "from-100", label: "$100 and over", from: usd(100_00) },
-]
+export const priceRanges = [
+  { id: "under-50", from: usd(0), below: usd(50_00) },
+  { id: "50-to-100", from: usd(50_00), below: usd(100_00) },
+  { id: "from-100", from: usd(100_00) },
+] as const satisfies readonly PriceRange[]
 
 const isInRange = (price: Money, { from, below }: PriceRange): boolean =>
   compare(price, from) >= 0 && (!below || compare(price, below) < 0)

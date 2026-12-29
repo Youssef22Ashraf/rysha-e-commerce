@@ -3,40 +3,35 @@
  * The scribes of ancient Egypt did not write vowels. For those, the key uses signs that sound close to them.
  */
 export const letterKey = [
-  { sign: "vulture", picture: "vulture", latin: ["a"], arabic: ["ا", "ى", "ة"] },
-  { sign: "forearm", picture: "forearm", latin: [], arabic: ["ع"] },
-  { sign: "foot", picture: "foot", latin: ["b"], arabic: ["ب"] },
-  { sign: "hand", picture: "hand", latin: ["d"], arabic: ["د", "ض"] },
-  { sign: "reed", picture: "reed", latin: ["e", "i"], arabic: [] },
-  { sign: "viper", picture: "horned viper", latin: ["f", "ph", "v"], arabic: ["ف", "ڤ"] },
-  { sign: "jarStand", picture: "jar stand", latin: ["g", "gh"], arabic: ["ج", "غ"] },
-  { sign: "shelter", picture: "reed shelter", latin: ["h"], arabic: ["ه"] },
-  { sign: "twistedFlax", picture: "twisted flax", latin: [], arabic: ["ح"] },
-  { sign: "cobra", picture: "cobra", latin: ["j", "dj"], arabic: ["چ"] },
-  { sign: "basket", picture: "basket", latin: ["k", "c", "ck"], arabic: ["ك"] },
-  { sign: "sieve", picture: "sieve", latin: ["kh"], arabic: ["خ"] },
-  { sign: "lion", picture: "lion", latin: ["l"], arabic: ["ل"] },
-  { sign: "owl", picture: "owl", latin: ["m"], arabic: ["م"] },
-  { sign: "water", picture: "water", latin: ["n"], arabic: ["ن"] },
-  { sign: "lasso", picture: "lasso", latin: ["o"], arabic: [] },
-  { sign: "stool", picture: "stool", latin: ["p"], arabic: ["پ"] },
-  { sign: "hillSlope", picture: "hill slope", latin: ["q"], arabic: ["ق"] },
-  { sign: "mouth", picture: "mouth", latin: ["r"], arabic: ["ر"] },
-  { sign: "foldedCloth", picture: "folded cloth", latin: ["s"], arabic: ["س", "ص"] },
-  { sign: "pool", picture: "pool", latin: ["sh", "ch"], arabic: ["ش"] },
-  { sign: "loaf", picture: "loaf of bread", latin: ["t"], arabic: ["ت", "ط"] },
-  { sign: "tetheringRope", picture: "rope", latin: ["th"], arabic: ["ث"] },
-  { sign: "quailChick", picture: "quail chick", latin: ["u", "w", "oo", "ou"], arabic: ["و"] },
-  { sign: "twoReeds", picture: "two reeds", latin: ["y"], arabic: ["ي"] },
-  { sign: "doorBolt", picture: "door bolt", latin: ["z"], arabic: ["ز", "ذ", "ظ"] },
+  { sign: "vulture", latin: ["a"], arabic: ["ا", "ى", "ة"] },
+  { sign: "forearm", latin: [], arabic: ["ع"] },
+  { sign: "foot", latin: ["b"], arabic: ["ب"] },
+  { sign: "hand", latin: ["d"], arabic: ["د", "ض"] },
+  { sign: "reed", latin: ["e", "i"], arabic: [] },
+  { sign: "viper", latin: ["f", "ph", "v"], arabic: ["ف", "ڤ"] },
+  { sign: "jarStand", latin: ["g", "gh"], arabic: ["ج", "غ"] },
+  { sign: "shelter", latin: ["h"], arabic: ["ه"] },
+  { sign: "twistedFlax", latin: [], arabic: ["ح"] },
+  { sign: "cobra", latin: ["j", "dj"], arabic: ["چ"] },
+  { sign: "basket", latin: ["k", "c", "ck"], arabic: ["ك"] },
+  { sign: "sieve", latin: ["kh"], arabic: ["خ"] },
+  { sign: "lion", latin: ["l"], arabic: ["ل"] },
+  { sign: "owl", latin: ["m"], arabic: ["م"] },
+  { sign: "water", latin: ["n"], arabic: ["ن"] },
+  { sign: "lasso", latin: ["o"], arabic: [] },
+  { sign: "stool", latin: ["p"], arabic: ["پ"] },
+  { sign: "hillSlope", latin: ["q"], arabic: ["ق"] },
+  { sign: "mouth", latin: ["r"], arabic: ["ر"] },
+  { sign: "foldedCloth", latin: ["s"], arabic: ["س", "ص"] },
+  { sign: "pool", latin: ["sh", "ch"], arabic: ["ش"] },
+  { sign: "loaf", latin: ["t"], arabic: ["ت", "ط"] },
+  { sign: "tetheringRope", latin: ["th"], arabic: ["ث"] },
+  { sign: "quailChick", latin: ["u", "w", "oo", "ou"], arabic: ["و"] },
+  { sign: "twoReeds", latin: ["y"], arabic: ["ي"] },
+  { sign: "doorBolt", latin: ["z"], arabic: ["ز", "ذ", "ظ"] },
 ] as const
 
 export type LetterSign = (typeof letterKey)[number]["sign"]
-
-/** What each sign shows. */
-export const pictureOf = Object.fromEntries(
-  letterKey.map(({ sign, picture }) => [sign, picture]),
-) as Readonly<Record<LetterSign, string>>
 
 /** Longer names would become too small to paint. */
 export const MAX_NAME_LENGTH = 20

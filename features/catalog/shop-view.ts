@@ -1,4 +1,5 @@
-import { sizeLabel, subjectLabel, type Product } from "@/core/product"
+import type { Locale } from "@/core/locale"
+import type { Product, Subject } from "@/core/product"
 import {
   filterProducts,
   noFilter,
@@ -9,8 +10,9 @@ import {
   type ProductFilter,
 } from "@/core/product-filter"
 
-import { collections } from "./collections"
+import { collectionsIn } from "./collections"
 import { readShopAddress, type SearchParams, type ShopChoice } from "./shop-address"
+import { catalogText, pieceText } from "./text"
 
 export interface FilterOption {
   readonly value: string
@@ -32,23 +34,24 @@ export interface ShopView {
   readonly products: readonly FoundProduct[]
 }
 
-export function getShopView(products: readonly Product[], params: SearchParams): ShopView {
-  const everything = getGroups(products, noFilter)
+export function getShopView(products: readonly Product[], params: SearchParams, locale: Locale): ShopView {
+  const everything = getGroups(products, noFilter, locale)
   const choice = readShopAddress(params, valuesOf(everything))
   return {
     choice,
-    groups: getGroups(products, choice.filter),
+    groups: getGroups(products, choice.filter, locale),
     products: sortProducts(filterProducts(products, choice.filter), choice.sort),
   }
 }
 
-function getGroups(products: readonly Product[], filter: ProductFilter): FilterGroup[] {
+function getGroups(products: readonly Product[], filter: ProductFilter, locale: Locale): FilterGroup[] {
+  const text = catalogText[locale]
   const count = (chosen: ProductFilter) => filterProducts(products, chosen).length
 
   /** Leaves out options that no piece has. */
-  const group = (name: FilterName, label: string, options: readonly Omit<FilterOption, "count">[]) => ({
+  const group = (name: FilterName, options: readonly Omit<FilterOption, "count">[]) => ({
     name,
-    label,
+    label: text.filter[name],
     options: options
       .filter(({ value }) => count({ ...noFilter, [name]: [value] }) > 0)
       .map((option) => ({ ...option, count: count({ ...filter, [name]: [option.value] }) })),
@@ -60,26 +63,25 @@ function getGroups(products: readonly Product[], filter: ProductFilter): FilterG
   return [
     group(
       "collection",
-      "Collection",
-      collections.map(({ slug, name }) => ({ value: slug, label: name })),
+      collectionsIn(locale).map(({ slug, name }) => ({ value: slug, label: name })),
     ),
     group(
       "subject",
-      "Subject",
-      Object.entries(subjectLabel).map(([value, label]) => ({ value, label })),
+      subjects.map((subject) => ({ value: subject, label: text.subject[subject] })),
     ),
     group(
       "size",
-      "Size",
-      smallestFirst.map((size) => ({ value: size.id, label: sizeLabel(size) })),
+      smallestFirst.map((size) => ({ value: size.id, label: pieceText[locale].size(size) })),
     ),
     group(
       "price",
-      "Price",
-      priceRanges.map(({ id, label }) => ({ value: id, label })),
+      priceRanges.map(({ id }) => ({ value: id, label: text.priceRange[id] })),
     ),
   ]
 }
+
+/** In the order in which visitors see them. */
+const subjects: readonly Subject[] = ["names", "symbols", "sky", "quran", "faith"]
 
 function valuesOf(groups: readonly FilterGroup[]): ProductFilter {
   const values = groups.map(({ name, options }) => [name, options.map(({ value }) => value)] as const)

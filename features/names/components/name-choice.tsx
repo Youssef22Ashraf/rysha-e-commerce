@@ -1,7 +1,8 @@
 import { PapyrusSheet } from "@/components/papyrus/papyrus-sheet"
 import { writeName } from "@/core/hieroglyphs"
+import { useText } from "@/lib/use-locale"
 
-import { NAME_PRICE_NOTE } from "../price-note"
+import { nameText } from "../text"
 import { NameCartouche } from "./name-cartouche"
 import { NameField } from "./name-field"
 import { SignList } from "./sign-list"
@@ -13,15 +14,12 @@ interface NameChoiceProps {
 
 /** A name for the cartouche of a piece, with a drawing of how it will read. */
 export function NameChoice({ name, onNameChange }: NameChoiceProps) {
+  const text = useText(nameText)
   return (
     <div>
       <NameField
-        label="Name in the cartouche (optional)"
-        hint={
-          name.trim()
-            ? NAME_PRICE_NOTE
-            : "In English or Arabic. Without a name, the cartouche stays empty, as in the photo."
-        }
+        label={text.inCartouche}
+        hint={name.trim() ? text.priceNote : text.whichLetters}
         value={name}
         onChange={onNameChange}
       />
@@ -34,9 +32,7 @@ export function NameChoice({ name, onNameChange }: NameChoiceProps) {
             {/* On a narrow phone the drawing gives way, so the words stay readable. */}
             <SignList name={name} className="flex-1" />
           </div>
-          <p className="mt-5 text-sm text-muted-foreground">
-            This drawing shows the signs of the name. On your piece, the artist paints them by hand.
-          </p>
+          <p className="mt-5 text-sm text-muted-foreground">{text.onlyADrawing}</p>
         </>
       ) : null}
     </div>

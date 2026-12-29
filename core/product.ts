@@ -37,18 +37,3 @@ export interface Product {
 
 export const cheapestSize = (sizes: AtLeastOne<ProductSize>): ProductSize =>
   sizes.reduce((cheapest, size) => (compare(size.price, cheapest.price) < 0 ? size : cheapest))
-
-export const sizeLabel = ({ widthCm, heightCm }: Pick<ProductSize, "widthCm" | "heightCm">): string =>
-  `${widthCm} × ${heightCm} cm`
-
-export const pieceCount = (count: number): string => (count === 1 ? "1 piece" : `${count} pieces`)
-
-export const subjectLabel: Record<Subject, string> = {
-  names: "Names and cartouches",
-  symbols: "Symbols",
-  sky: "Sky and zodiac",
-  quran: "Quran verses",
-  faith: "Words of faith",
-}
-
-export const papyrusLabel: Record<Papyrus, string> = { natural: "Natural", aged: "Aged" }

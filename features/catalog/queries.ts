@@ -1,8 +1,9 @@
 import type { CollectionSlug, Product } from "@/core/product"
+import type { SearchResult } from "@/core/search"
 import { getLocale } from "@/lib/get-locale"
 
 import { collectionsIn, type Collection } from "./collections"
-import { sampleProducts, sampleSlugs } from "./sample-products"
+import { sampleProducts, sampleSlugs, searchSamples } from "./sample-products"
 
 /*
  * Pages ask these functions for pieces, in the language of the page, and never read the data themselves.
@@ -20,6 +21,11 @@ export async function getProducts({ collection, featured }: ProductQuery = {}): 
       (collection === undefined || product.collection === collection) &&
       (featured === undefined || Boolean(product.isFeatured) === featured),
   )
+}
+
+/** Finds words in every language, whatever the language of the page. Without words, it finds every piece. */
+export async function searchProducts(words: string): Promise<SearchResult<Product>> {
+  return searchSamples(words, await getLocale())
 }
 
 /** The addresses of all pieces. They are the same in every language. */

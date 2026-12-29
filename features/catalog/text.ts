@@ -50,6 +50,13 @@ export const catalogText = translated({
     description: "Every Rysha piece on papyrus. Choose by collection, subject, size or price.",
     pieces: "Pieces",
     nothingFits: "No piece fits all of these choices.",
+    searchTitle: (words: string) => `Search: ${words}`,
+    hasSomeWords: "No piece has all of these words. Here is what comes closest.",
+    nothingFound: "No piece matches your search.",
+    nothingFoundHint:
+      "Try another word, or tell us what you would like. We also make certificates, invitations, menus and other pieces to order.",
+    somethingElse:
+      "Looking for something else? We also make certificates, invitations, menus and other pieces to order.",
     showAll: "Show all pieces",
     filterCollection: "Filter by size or price",
     filters: "Filters",
@@ -89,6 +96,12 @@ export const catalogText = translated({
     description: "كل قطع ريشة على البردي. اختر حسب المجموعة أو الموضوع أو المقاس أو السعر.",
     pieces: "القطع",
     nothingFits: "لا توجد قطعة تناسب كل هذه الاختيارات.",
+    searchTitle: (words) => `بحث: ${words}`,
+    hasSomeWords: "لا توجد قطعة فيها كل هذه الكلمات. وهذه أقرب القطع إليها.",
+    nothingFound: "لا توجد قطعة تطابق بحثك.",
+    nothingFoundHint:
+      "جرّب كلمة أخرى، أو أخبرنا بما تريده. نصنع أيضًا الشهادات والدعوات وقوائم الطعام وغيرها حسب الطلب.",
+    somethingElse: "تبحث عن شيء آخر؟ نصنع أيضًا الشهادات والدعوات وقوائم الطعام وغيرها حسب الطلب.",
     showAll: "اعرض كل القطع",
     filterCollection: "اختر حسب المقاس أو السعر",
     filters: "تصفية",

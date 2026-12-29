@@ -22,9 +22,13 @@ const pages = [
 
 const pagesInBothLanguages = [
   ...pages,
+  "/shop?q=golden+lotus",
+  "/shop?q=scarab",
   "/product/pharaonic-cartouche-lotus?name=Abdelrahman",
   "/name-in-hieroglyphs?name=Elizabeth",
   ...pages.map((path) => `/ar${path}`.replace(/\/$/, "")),
+  "/ar/shop?q=لوتس+ذهبي",
+  "/ar/shop?q=هرم",
   "/ar/product/pharaonic-cartouche-lotus?name=عبدالرحمن",
   "/ar/name-in-hieroglyphs?name=إليزابيث",
 ]
@@ -77,6 +81,23 @@ for (const path of pagesInBothLanguages) {
     expect(sideways).toBe(0)
   })
 }
+
+test("the name of the shop and the language link stay apart on a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  for (const [path, name, language] of [
+    ["/", "Rysha", "العربية"],
+    ["/ar", "ريشة", "English"],
+  ] as const) {
+    await page.goto(path)
+    const header = page.getByRole("banner")
+    const boxes = await Promise.all([
+      header.getByText(name, { exact: true }).boundingBox(),
+      header.getByRole("link", { name: language }).boundingBox(),
+    ])
+    const [left, right] = boxes.map((box) => box ?? { x: 0, width: 0 }).toSorted((a, b) => a.x - b.x)
+    expect((left?.x ?? 0) + (left?.width ?? 0), path).toBeLessThanOrEqual(right?.x ?? 0)
+  }
+})
 
 test("every link leads to a page, and the sitemap lists every page", async ({ request }) => {
   const found = new Set(["/"])

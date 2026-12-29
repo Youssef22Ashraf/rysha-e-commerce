@@ -47,10 +47,7 @@ async function DoorText({ collection: { slug, name, description } }: { collectio
         {[...subjects].map((subject) => (
           <li key={subject}>
             <Link
-              href={shopAddress({
-                filter: { ...noFilter, collection: [slug], subject: [subject] },
-                sort: "featured",
-              })}
+              href={shopAddress({ filter: { ...noFilter, collection: [slug], subject: [subject] } })}
               className="font-medium text-link"
             >
               {subjectNames[subject]}

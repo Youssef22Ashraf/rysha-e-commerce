@@ -57,9 +57,10 @@ test("every page says where its other language is", async ({ request }) => {
   }
 })
 
-test("filters and sizes do not create extra pages for search engines", async ({ request }) => {
-  const shop = await read(request, "/shop?collection=islamic&sort=price-low")
+test("filters and searches do not create extra pages for search engines", async ({ request }) => {
+  const shop = await read(request, "/shop?q=quran&collection=islamic&sort=price-low")
   expect(tag(shop, /<link rel="canonical" href="([^"]+)"/)).toMatch(/\/shop$/)
+  expect(shop).toContain('<meta name="robots" content="noindex"/>')
 })
 
 test("the prices for search engines are the prices on the page", async ({ page, request }) => {

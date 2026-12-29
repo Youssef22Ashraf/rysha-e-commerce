@@ -40,7 +40,7 @@ Each layer may only use the layers below it. The linter enforces this.
 | `features/`   | Parts of the shop, such as `catalog`, `cart`, `checkout` and `home`            |
 | `components/` | Shared layout and interface parts that know nothing about the shop             |
 | `lib/`        | Site details, page addresses, languages and small helpers                      |
-| `core/`       | Shop rules: money, cart, prices and hieroglyphs. Plain TypeScript with tests   |
+| `core/`       | Shop rules such as money, cart, prices and search. Plain TypeScript with tests |
 | `tests/`      | Browser tests for real customer journeys, and a check of all texts             |
 
 Three rules keep money correct:
@@ -55,9 +55,14 @@ delivery fee in `core/pricing.ts` and the price ranges in `core/product-filter.t
 `core/hieroglyphs.ts` turns a name into hieroglyphs with the letter key of the workshop. The page
 `/name-in-hieroglyphs` shows the whole key, so anyone can check it without reading code.
 
-The choices a visitor makes live in the page address: `/shop?collection=islamic&size=30x40` for filters,
-`/product/the-zodiac?size=70x100` for a size and `?name=Sara` for a name. Such a link can be shared, saved and opened
-again.
+The choices a visitor makes live in the page address: `/shop?q=lotus` for a search, `/shop?collection=islamic&size=30x40`
+for filters, `/product/the-zodiac?size=70x100` for a size and `?name=Sara` for a name. Such a link can be shared, saved
+and opened again.
+
+`core/search.ts` decides what a search finds. It forgives small spelling mistakes and knows the many ways to write the
+same Arabic word. `features/catalog/search-words.ts` decides which texts of a piece are searched: those of both languages
+at once, and words that people search for but that our texts do not have, such as "koran" or "gift". Extra words for one
+piece are with the piece.
 
 The cart has an address too. Opened from a page of the shop, it slides over that page (`app/[locale]/@drawer`), and
 Back closes it. A refresh or a direct link shows it as a page of its own (`app/[locale]/cart`).

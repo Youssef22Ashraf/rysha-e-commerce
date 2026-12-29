@@ -5,7 +5,9 @@ import { ViewTransition } from "react"
 import { JsonLd } from "@/components/json-ld"
 import { Breadcrumbs } from "@/components/layout/breadcrumbs"
 import { AddToCart } from "@/features/cart/components/add-to-cart"
+import { careText } from "@/features/catalog/care-text"
 import { ArtworkPhoto } from "@/features/catalog/components/artwork-photo"
+import { CareTips } from "@/features/catalog/components/care-tips"
 import { ProductGrid } from "@/features/catalog/components/product-grid"
 import { SizeWall } from "@/features/catalog/components/size-wall"
 import { productData } from "@/features/catalog/product-data"
@@ -85,6 +87,11 @@ export default async function ProductPage({ params }: Props) {
           <p className="mt-4 max-w-prose text-lg text-muted-foreground">{text.howBigHint}</p>
         </div>
         <SizeWall sizes={sizes} />
+      </section>
+
+      <section aria-labelledby="care" className="grid gap-10 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
+        <h2 id="care">{careText[locale].title}</h2>
+        <CareTips />
       </section>
 
       {related.length > 0 ? (

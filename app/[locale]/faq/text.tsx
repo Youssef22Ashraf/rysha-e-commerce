@@ -1,5 +1,7 @@
 import { Link } from "@/components/link"
 import { translated } from "@/core/locale"
+import { careText } from "@/features/catalog/care-text"
+import { CareTips } from "@/features/catalog/components/care-tips"
 
 import { SizeGuide } from "./size-guide"
 
@@ -90,18 +92,11 @@ export const faqText = translated({
         ],
       },
       care: {
-        title: "Looking after papyrus",
+        title: careText.en.title,
         questions: [
           {
             question: "How do I keep it beautiful?",
-            answer: (
-              <ul>
-                <li>Hang it away from direct sunlight. Light fades colours, and that cannot be undone.</li>
-                <li>Keep it away from damp and heat, such as a bathroom, a stove or a heater.</li>
-                <li>Frame it with a border or spacer, so the papyrus does not touch the glass.</li>
-                <li>Hold it with clean, dry hands. Do not fold it, and never clean it with water.</li>
-              </ul>
-            ),
+            answer: <CareTips />,
           },
         ],
       },
@@ -190,18 +185,11 @@ export const faqText = translated({
         ],
       },
       care: {
-        title: "العناية بالبردي",
+        title: careText.ar.title,
         questions: [
           {
             question: "كيف أحافظ على جمال القطعة؟",
-            answer: (
-              <ul>
-                <li>علّقها بعيدًا عن ضوء الشمس المباشر. فالألوان تبهت في الضوء، ولا يمكن إصلاح ذلك.</li>
-                <li>أبعدها عن الرطوبة والحرارة، مثل الحمام والموقد والمدفأة.</li>
-                <li>ضعها في إطار بحاشية من الورق المقوى أو فاصل، حتى لا يلامس البردي الزجاج.</li>
-                <li>أمسكها بيدين نظيفتين جافتين. لا تطوها، ولا تنظفها بالماء أبدًا.</li>
-              </ul>
-            ),
+            answer: <CareTips />,
           },
         ],
       },

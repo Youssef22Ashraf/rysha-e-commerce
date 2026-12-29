@@ -126,6 +126,25 @@ test("the words stay in place while the papyrus opens, and it closes together wi
   await expect(page.locator(".fixed[data-state=closed]")).toHaveCount(2)
 })
 
+test("a piece added right after closing the cart opens it again", async ({ page }) => {
+  await page.goto("/product/the-zodiac")
+  const addToCart = page.getByRole("button", { name: "Add to cart" })
+  await addToCart.click()
+  await expect(cartDrawer(page)).toContainText("The Zodiac")
+
+  // The dark page is gone long before the papyrus has rolled up.
+  await page.addStyleTag({
+    content: `
+      [data-state=closed] { animation-duration: 0.1s !important }
+      [role=dialog][data-state=closed] { animation-duration: 1.5s !important }
+    `,
+  })
+  await cartDrawer(page).getByRole("button", { name: "Close" }).click()
+  await addToCart.click()
+  await expect(cartDrawer(page)).toHaveAttribute("data-state", "open")
+  await expect(cartDrawer(page).getByRole("group", { name: "Quantity" })).toContainText("2")
+})
+
 test("the papyrus is open at once for visitors who asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await addAnkh(page)

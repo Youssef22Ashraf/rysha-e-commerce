@@ -14,6 +14,14 @@ test("the language link keeps the page and the choices", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr")
 })
 
+test("a name goes along to the other language, even when it was typed a moment ago", async ({ page }) => {
+  await page.goto("/product/pharaonic-cartouche-lotus?name=Sara")
+  await page.getByLabel("Name in the cartouche").fill("Omar")
+  await page.getByRole("link", { name: "العربية" }).click()
+  await expect(page).toHaveURL("/ar/product/pharaonic-cartouche-lotus?name=Omar")
+  await expect(page.getByLabel("الاسم داخل الخرطوش")).toHaveValue("Omar")
+})
+
 test("a customer can order in Arabic", async ({ page }) => {
   const piece = "/ar/product/pharaonic-cartouche-lotus"
   await page.goto(piece)
@@ -27,7 +35,7 @@ test("a customer can order in Arabic", async ({ page }) => {
   await expect(page).toHaveURL("/ar/cart")
   await page.goBack()
   await expect(drawer).toBeHidden()
-  await expect(page).toHaveURL(`${piece}?size=30x40`)
+  await expect(page).toHaveURL(`${piece}?size=30x40&name=${encodeURIComponent("سارة")}`)
 
   await page.getByRole("banner").getByRole("link", { name: "السلة، قطعة واحدة" }).click()
   await drawer.getByRole("link", { name: "أكمل الطلب" }).click()

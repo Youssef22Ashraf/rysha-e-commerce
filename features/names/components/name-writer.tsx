@@ -1,11 +1,10 @@
 "use client"
 
-import { Suspense, useEffect, useState } from "react"
+import { Suspense, useState } from "react"
 
 import { Link } from "@/components/link"
 import { Button } from "@/components/ui/button"
 import { writeName } from "@/core/hieroglyphs"
-import { changeAddress } from "@/lib/address"
 import { siteText } from "@/lib/site"
 import { useHydrated } from "@/lib/use-hydrated"
 import { useLocale } from "@/lib/use-locale"
@@ -13,6 +12,7 @@ import { useLocale } from "@/lib/use-locale"
 import { namedPiecePage } from "../name-links"
 import { nameText } from "../text"
 import { useNameFromAddress } from "../use-name-from-address"
+import { useNameInAddress } from "../use-name-in-address"
 import { NameSheet } from "./name-sheet"
 import { SignList } from "./sign-list"
 
@@ -34,28 +34,21 @@ function WriterWithAddress(props: NameWriterProps) {
   return <Writer {...props} nameInAddress={useNameFromAddress()} />
 }
 
-const TYPING_PAUSE = 400
-
 function Writer({ pieceSlug, nameInAddress = "" }: NameWriterProps & { nameInAddress?: string }) {
   const isReady = useHydrated()
   const [name, setName] = useState(nameInAddress)
+  const saveName = useNameInAddress(name, nameInAddress)
   const hasSigns = writeName(name).sounds.length > 0
   const locale = useLocale()
   const text = nameText[locale]
   const shownName = hasSigns ? name : siteText[locale].name
-
-  // The address follows the name, so the page can be shared and saved.
-  useEffect(() => {
-    if (name.trim() === nameInAddress) return
-    const timer = setTimeout(() => changeAddress("name", name.trim()), TYPING_PAUSE)
-    return () => clearTimeout(timer)
-  }, [name, nameInAddress])
 
   return (
     <>
       <NameSheet
         name={name}
         onNameChange={setName}
+        onBlur={saveName}
         inert={!isReady}
         strips={[9, 13]}
         seed={4}

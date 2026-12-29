@@ -9,6 +9,7 @@ import { formatMoney } from "@/core/money"
 import type { Papyrus, Product, ProductSize } from "@/core/product"
 import { pieceText } from "@/features/catalog/text"
 import { NameChoice } from "@/features/names/components/name-choice"
+import { useNameInAddress } from "@/features/names/use-name-in-address"
 import { addressIn } from "@/lib/pages"
 import { useHydrated } from "@/lib/use-hydrated"
 import { useLocale } from "@/lib/use-locale"
@@ -24,7 +25,7 @@ export interface AddToCartFormProps {
   product: Pick<Product, "slug" | "name" | "sizes" | "papyrus" | "hasCartouche">
   size: ProductSize
   onSizeChange?: (sizeId: string) => void
-  /** A name that came with the link to this page. */
+  /** The name in the address of this page. */
   requestedName?: string
 }
 
@@ -41,10 +42,12 @@ export function AddToCartForm({
   const isReady = useHydrated()
   const [papyrus, setPapyrus] = useState<Papyrus>(product.papyrus[0])
   const [cartoucheName, setCartoucheName] = useState(requestedName)
+  const saveName = useNameInAddress(cartoucheName, requestedName)
   const [quantity, setQuantity] = useState(1)
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    saveName()
     const added = cart.add({
       slug: product.slug,
       size: size.id,
@@ -62,7 +65,7 @@ export function AddToCartForm({
   }
 
   return (
-    <form inert={!isReady} onSubmit={handleSubmit} className="space-y-7">
+    <form inert={!isReady} onSubmit={handleSubmit} onBlur={saveName} className="space-y-7">
       <p className="font-display text-3xl">{formatMoney(size.price, locale)}</p>
       <div>
         <OptionGroup

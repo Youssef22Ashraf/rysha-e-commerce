@@ -48,6 +48,25 @@ test("the Enter key explains the signs, and the page can be shared", async ({ pa
   await expect(page.getByRole("heading", { name: "يوسف, sign by sign" })).toBeVisible()
 })
 
+test("a visitor who types and goes on at once arrives, also on a slow connection", async ({ page }) => {
+  const isNextPage = (url: URL) => url.searchParams.has("_rsc")
+  await page.route(isNextPage, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    await route.continue()
+  })
+
+  await page.goto("/name-in-hieroglyphs?name=Sara")
+  await page.getByLabel("Write your name in English or Arabic").fill("Omar")
+  await page.getByRole("link", { name: "Order this name on papyrus" }).click()
+  await expect(page).toHaveURL("/product/pharaonic-cartouche-lotus?name=Omar")
+
+  await page.getByLabel("Name in the cartouche").fill("Mona")
+  await page.getByLabel("Name in the cartouche").press("Enter")
+  await expect(cartDrawer(page)).toContainText("Name: Mona")
+  await expect(page).toHaveURL("/cart")
+  await page.unrouteAll({ behavior: "ignoreErrors" })
+})
+
 test("the page says which letters it cannot write", async ({ page }) => {
   await page.goto("/name-in-hieroglyphs")
   await page.getByLabel("Write your name in English or Arabic").fill("Анна 7")

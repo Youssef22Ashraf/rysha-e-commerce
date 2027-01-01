@@ -19,9 +19,7 @@ export async function CollectionDoors() {
       <ul className="mt-10 grid gap-8 md:grid-cols-2">
         {collections.map((collection) => (
           <li key={collection.slug}>
-            <CollectionGround collection={collection.slug}>
-              <DoorText collection={collection} />
-            </CollectionGround>
+            <Door collection={collection} />
           </li>
         ))}
       </ul>
@@ -29,11 +27,12 @@ export async function CollectionDoors() {
   )
 }
 
-async function DoorText({ collection: { slug, name, description } }: { collection: Collection }) {
-  const subjects = new Set((await getProducts({ collection: slug })).map(({ subject }) => subject))
+async function Door({ collection: { slug, name, description } }: { collection: Collection }) {
+  const pieces = await getProducts({ collection: slug })
+  const subjects = new Set(pieces.map(({ subject }) => subject))
   const { subject: subjectNames } = await getText(catalogText)
   return (
-    <div>
+    <CollectionGround collection={slug} pieces={pieces}>
       <h3 className="text-3xl md:text-4xl">
         <Link
           href={`/collections/${slug}`}
@@ -55,6 +54,6 @@ async function DoorText({ collection: { slug, name, description } }: { collectio
           </li>
         ))}
       </ul>
-    </div>
+    </CollectionGround>
   )
 }

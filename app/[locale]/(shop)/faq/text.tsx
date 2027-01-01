@@ -58,12 +58,12 @@ export const faqText = translated({
           },
           {
             question: "What is the difference between natural and aged papyrus?",
-            answer: "Natural papyrus is lighter. Aged papyrus is darker, with a golden tone.",
+            answer: "Natural papyrus is pale, like straw. Aged papyrus is brown and looks old.",
           },
           {
             question: "Will my piece look exactly like the photo?",
             answer:
-              "Almost. Papyrus is a plant, so the fibres and the colour are a little different in every sheet.",
+              "Almost. Papyrus is a plant, and we spray the colours by hand. So the fibres and the colours are a little different in every piece.",
           },
         ],
       },
@@ -158,11 +158,12 @@ export const faqText = translated({
           },
           {
             question: "ما الفرق بين البردي الطبيعي والبردي المعتّق؟",
-            answer: "البردي الطبيعي أفتح لونًا. والبردي المعتّق أغمق، بلون يميل إلى الذهبي.",
+            answer: "البردي الطبيعي فاتح كلون القش. والبردي المعتّق بني اللون ويبدو قديمًا.",
           },
           {
             question: "هل ستشبه قطعتي الصورة تمامًا؟",
-            answer: "تقريبًا. البردي نبات، لذلك تختلف الألياف واللون قليلًا من ورقة إلى أخرى.",
+            answer:
+              "تقريبًا. البردي نبات، لذلك تختلف الألياف واللون قليلًا من ورقة إلى أخرى. ونرشّ الألوان بأيدينا، فتختلف كل قطعة قليلًا عن غيرها.",
           },
         ],
       },

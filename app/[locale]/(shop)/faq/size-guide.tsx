@@ -6,8 +6,9 @@ import { sizeGuideText } from "./size-guide-text"
 const sizes = [
   { id: "small", widthCm: 20, heightCm: 30 },
   { id: "medium", widthCm: 30, heightCm: 40 },
-  { id: "large", widthCm: 40, heightCm: 60 },
+  { id: "large", widthCm: 60, heightCm: 70 },
   { id: "huge", widthCm: 70, heightCm: 100 },
+  { id: "door", widthCm: 100, heightCm: 200 },
 ] as const
 
 /** What the sizes compare to, and where they fit. */

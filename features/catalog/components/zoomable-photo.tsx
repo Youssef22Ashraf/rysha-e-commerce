@@ -5,6 +5,7 @@ import { useState, type ComponentProps, type MouseEvent } from "react"
 
 import type { Product } from "@/core/product"
 import { useText } from "@/lib/use-locale"
+import { cn } from "@/lib/utils"
 
 import { photoText } from "../text"
 import { ArtworkPhoto } from "./artwork-photo"
@@ -12,13 +13,15 @@ import { PhotoViewer } from "./photo-viewer"
 
 interface ZoomablePhotoProps extends Omit<ComponentProps<typeof ArtworkPhoto>, "product"> {
   product: Pick<Product, "slug" | "name" | "photo">
+  /** A small photo only has room for a sign. */
+  isSmall?: boolean
 }
 
 /**
  * The photo of a piece, which opens on the whole screen. Before the page and its photo are ready, the link opens the
  * file itself, and there the browser can enlarge it too.
  */
-export function ZoomablePhoto({ product, ...props }: ZoomablePhotoProps) {
+export function ZoomablePhoto({ product, isSmall = false, ...props }: ZoomablePhotoProps) {
   const { lookCloser } = useText(photoText)
   const [thumbnail, setThumbnail] = useState<HTMLImageElement | null>(null)
   const { name, photo } = product
@@ -47,9 +50,14 @@ export function ZoomablePhoto({ product, ...props }: ZoomablePhotoProps) {
         className="group absolute inset-0 cursor-zoom-in"
       >
         {picture}
-        <span className="absolute end-3 bottom-3 flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-medium group-hover:bg-accent">
+        <span
+          className={cn(
+            "absolute flex items-center gap-2 rounded-full bg-card text-sm font-medium group-hover:bg-accent",
+            isSmall ? "end-2 bottom-2 p-2" : "end-3 bottom-3 px-4 py-2",
+          )}
+        >
           <ZoomIn aria-hidden="true" className="size-4.5" />
-          {lookCloser}
+          <span className={cn(isSmall && "sr-only")}>{lookCloser}</span>
         </span>
       </a>
       {thumbnail ? (

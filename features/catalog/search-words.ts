@@ -66,8 +66,8 @@ const forCollection: Readonly<Record<CollectionSlug, string>> = {
   `,
   islamic: `
     Islam Muslim Allah religious prayer blessing baraka dua Ramadan Kareem Eid Mubarak Hajj Umrah nikah
-    calligraphy script writing letters
-    إسلام مسلم الله لله ديني دعاء أدعية بركة رمضان كريم عيد مبارك سعيد الفطر الأضحى حج عمرة خط خطوط كتابة حروف
+    Arabic calligraphy script writing letters
+    إسلام مسلم الله لله ديني دعاء أدعية بركة رمضان كريم عيد مبارك سعيد الفطر الأضحى حج عمرة خط خطوط عربي عربية كتابة حروف
   `,
 }
 
@@ -81,6 +81,7 @@ const forSubject: Readonly<Record<Subject, string>> = {
     stars constellations sign astrology astronomy horoscope birthday
     نجوم نجم برج برجي برجك أبراج فلك فلكي ميلاد
   `,
+  places: "maps country city cities خرائط بلد مدينة مدن",
   quran: "Koran Koranic Coran holy ayah ayat surah sura verse قرآن كريم آية سورة مصحف",
   faith: "belief إيمان",
 }

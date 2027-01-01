@@ -14,6 +14,7 @@ import { followGestures } from "../photo-gestures"
 import { photoText } from "../text"
 
 interface PhotoViewerProps {
+  /** What the photo shows: the name of the piece, or the words under the photo. */
   name: string
   photo: Photo
   /** The same photo on the page, already loaded. The viewer grows out of it, and shows it until the large one is there. */

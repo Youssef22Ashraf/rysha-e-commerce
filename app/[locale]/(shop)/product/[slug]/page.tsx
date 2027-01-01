@@ -4,9 +4,11 @@ import { ViewTransition } from "react"
 
 import { JsonLd } from "@/components/json-ld"
 import { Breadcrumbs } from "@/components/layout/breadcrumbs"
+import { Link } from "@/components/link"
 import { AddToCart } from "@/features/cart/components/add-to-cart"
 import { careText } from "@/features/catalog/care-text"
 import { CareTips } from "@/features/catalog/components/care-tips"
+import { MorePhotos } from "@/features/catalog/components/more-photos"
 import { ProductGrid } from "@/features/catalog/components/product-grid"
 import { SizeWall } from "@/features/catalog/components/size-wall"
 import { ZoomablePhoto } from "@/features/catalog/components/zoomable-photo"
@@ -41,7 +43,7 @@ export default async function ProductPage({ params }: Props) {
     getCollection(product.collection),
     getRelatedProducts(product),
   ])
-  const { slug, name, photo, sizes, papyrus, hasCartouche } = product
+  const { slug, name, photo, morePhotos, sizes, papyrus, hasCartouche } = product
 
   return (
     <div className="page-width space-y-24 pt-12 md:space-y-32">
@@ -57,15 +59,21 @@ export default async function ProductPage({ params }: Props) {
           current={name}
         />
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:gap-16">
-          <ViewTransition name={`piece-${slug}`} share="piece" default="none">
-            <div className="relative aspect-square">
-              <ZoomablePhoto
-                product={{ slug, name, photo }}
-                preload
-                sizes="(min-width: 80rem) 36rem, (min-width: 48rem) 45vw, 92vw"
-              />
-            </div>
-          </ViewTransition>
+          <div>
+            <ViewTransition name={`piece-${slug}`} share="piece" default="none">
+              <div
+                className="relative drop-shadow-sheet"
+                style={{ aspectRatio: photo ? photo.width / photo.height : 0.8 }}
+              >
+                <ZoomablePhoto
+                  product={{ slug, name, photo }}
+                  preload
+                  sizes="(min-width: 80rem) 36rem, (min-width: 48rem) 45vw, 92vw"
+                />
+              </div>
+            </ViewTransition>
+            <MorePhotos slug={slug} photos={morePhotos} />
+          </div>
           <div className="space-y-6">
             <div>
               <h1 className="text-4xl lg:text-5xl">{name}</h1>
@@ -85,8 +93,12 @@ export default async function ProductPage({ params }: Props) {
         <div>
           <h2 id="sizes-title">{text.howBig}</h2>
           <p className="mt-4 max-w-prose text-lg text-muted-foreground">{text.howBigHint}</p>
+          <p className="mt-4 max-w-prose text-lg text-muted-foreground">{text.otherSize}</p>
+          <Link href="/custom" className="mt-2 inline-block py-2 font-medium text-link">
+            {text.askForSize}
+          </Link>
         </div>
-        <SizeWall sizes={sizes} />
+        <SizeWall sizes={sizes} photo={photo} morePhotos={morePhotos} />
       </section>
 
       <section aria-labelledby="care" className="grid gap-10 lg:grid-cols-[1fr_1.7fr] lg:gap-16">

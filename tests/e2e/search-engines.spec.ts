@@ -69,8 +69,8 @@ test("filters and searches do not create extra pages for search engines", async 
 test("the prices for search engines are the prices on the page", async ({ page, request }) => {
   const products = (await sitePaths(request)).filter((path) => path.startsWith("/product/"))
   const inArabic = (await sitePaths(request)).filter((path) => path.startsWith("/ar/product/"))
-  expect(products).toHaveLength(6)
-  expect(inArabic).toHaveLength(6)
+  expect(products).toHaveLength(14)
+  expect(inArabic).toHaveLength(14)
 
   for (const path of [...products, ...inArabic]) {
     const [group, ...others] = productGroups(await read(request, path))

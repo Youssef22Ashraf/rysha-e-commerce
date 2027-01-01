@@ -72,8 +72,16 @@ function getGroups(
       })),
   })
 
-  const sizes = new Map(all.flatMap((product) => product.sizes.map((size) => [size.id, size])))
-  const smallestFirst = [...sizes.values()].sort((a, b) => a.widthCm * a.heightCm - b.widthCm * b.heightCm)
+  // A size has one name here, whether the piece hangs upright or across.
+  const sizes = new Map(
+    all.flatMap((product) =>
+      product.sizes.map(({ id, widthCm, heightCm }) => [
+        id,
+        { widthCm: Math.min(widthCm, heightCm), heightCm: Math.max(widthCm, heightCm) },
+      ]),
+    ),
+  )
+  const smallestFirst = [...sizes].sort(([, a], [, b]) => a.widthCm * a.heightCm - b.widthCm * b.heightCm)
 
   return [
     group(
@@ -86,7 +94,7 @@ function getGroups(
     ),
     group(
       "size",
-      smallestFirst.map((size) => ({ value: size.id, label: pieceText[locale].size(size) })),
+      smallestFirst.map(([id, size]) => ({ value: id, label: pieceText[locale].size(size) })),
     ),
     group(
       "price",
@@ -96,7 +104,7 @@ function getGroups(
 }
 
 /** In the order in which visitors see them. */
-const subjects: readonly Subject[] = ["names", "symbols", "sky", "quran", "faith"]
+const subjects: readonly Subject[] = ["quran", "faith", "names", "symbols", "sky", "places"]
 
 function valuesOf(groups: readonly FilterGroup[]): ProductFilter {
   const values = groups.map(({ name, options }) => [name, options.map(({ value }) => value)] as const)

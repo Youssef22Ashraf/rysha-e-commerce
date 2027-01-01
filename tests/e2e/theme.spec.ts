@@ -11,8 +11,9 @@ const expectColour = (page: Page, colour: string) =>
 /** On a phone the button is in the menu. */
 async function chooseTheme(page: Page, name: string) {
   const button = page.getByRole("button", { name, exact: true })
-  if (await button.isVisible()) return button.click()
-  await page.getByRole("button", { name: /Open menu|افتح القائمة/ }).click()
+  const menu = page.getByRole("button", { name: /Open menu|افتح القائمة/ })
+  if (!(await menu.isVisible())) return button.click()
+  await menu.click()
   await button.click()
   await page.keyboard.press("Escape")
   await expect(page.getByRole("dialog")).toHaveCount(0)

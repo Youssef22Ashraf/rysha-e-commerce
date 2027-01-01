@@ -1,16 +1,16 @@
 import { expect, test } from "./fixtures"
 
 test("the language link keeps the page and the choices", async ({ page }) => {
-  await page.goto("/shop?collection=islamic&size=70x100")
+  await page.goto("/shop?collection=islamic&size=100x200")
   await page.getByRole("link", { name: "العربية" }).click()
-  await expect(page).toHaveURL("/ar/shop?collection=islamic&size=70x100")
+  await expect(page).toHaveURL("/ar/shop?collection=islamic&size=100x200")
   await expect(page.locator("html")).toHaveAttribute("lang", "ar")
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl")
   await expect(page.getByRole("heading", { level: 1, name: "كل القطع" })).toBeVisible()
-  await expect(page.getByRole("status")).toHaveText("قطعتان")
+  await expect(page.getByRole("status")).toHaveText("قطعة واحدة")
 
   await page.getByRole("link", { name: "English" }).click()
-  await expect(page).toHaveURL("/shop?collection=islamic&size=70x100")
+  await expect(page).toHaveURL("/shop?collection=islamic&size=100x200")
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr")
 })
 
@@ -63,6 +63,6 @@ test("a name on an Arabic page is read from the address", async ({ page }) => {
 test("English pages have one address", async ({ page }) => {
   await page.goto("/en")
   await expect(page).toHaveURL("/")
-  await page.goto("/en/product/the-zodiac?size=40x60")
-  await expect(page).toHaveURL("/product/the-zodiac?size=40x60")
+  await page.goto("/en/product/the-zodiac?size=60x70")
+  await expect(page).toHaveURL("/product/the-zodiac?size=60x70")
 })

@@ -12,8 +12,8 @@ test("a name travels from the home page into the order", async ({ page }) => {
   await expect(page.getByLabel("Name in the cartouche")).toHaveValue("Khadija")
 
   // Another choice does not lose the name.
-  await page.getByText("40 × 60 cm").click()
-  await expect(page).toHaveURL("/product/pharaonic-cartouche-lotus?name=Khadija&size=40x60")
+  await page.getByText("60 × 70 cm").click()
+  await expect(page).toHaveURL("/product/pharaonic-cartouche-lotus?name=Khadija&size=60x70")
 
   await page.getByRole("button", { name: "Add to cart" }).click()
   await expect(cartDrawer(page)).toContainText("Name: Khadija")

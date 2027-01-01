@@ -16,7 +16,10 @@ interface ArtworkPhotoProps extends Pick<ImageProps, "className" | "sizes" | "pr
 /** Any number will do, as long as a piece always gets the same one. */
 const seedOf = (slug: string): number => [...slug].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % 50
 
-/** Fills its parent, which needs a size and `relative`. A piece without a photo shows an empty sheet. */
+/**
+ * Shows the whole piece, for nobody should see a verse that is cut off. It fills its parent, which needs a size and
+ * `relative`. A piece without a photo shows an empty sheet.
+ */
 export function ArtworkPhoto({ product: { slug, photo }, className, ...props }: ArtworkPhotoProps) {
   const { photoSoon } = useText(pieceText)
   if (!photo) {
@@ -29,5 +32,5 @@ export function ArtworkPhoto({ product: { slug, photo }, className, ...props }: 
       </PapyrusSheet>
     )
   }
-  return <Image src={photo.src} alt={photo.alt} fill className={cn("object-cover", className)} {...props} />
+  return <Image src={photo.src} alt={photo.alt} fill className={cn("object-contain", className)} {...props} />
 }

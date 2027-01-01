@@ -1,44 +1,66 @@
+import Image from "next/image"
 import type { ReactNode } from "react"
 
-import { SignPicture } from "@/components/hieroglyphs/sign"
-import { PapyrusSheet } from "@/components/papyrus/papyrus-sheet"
+import { StarCeiling } from "@/components/patterns/star-ceiling"
 import { StarLattice } from "@/components/patterns/star-lattice"
-import type { CollectionSlug } from "@/core/product"
+import type { CollectionSlug, Product } from "@/core/product"
+import { cn } from "@/lib/utils"
 
-interface GroundProps {
+import { columnsFor } from "../equal-heights"
+
+interface CollectionGroundProps {
+  collection: CollectionSlug
+  /** The pieces that hang on it. Only photos that show nothing but the sheet can hang there. */
+  pieces?: readonly Product[]
   children: ReactNode
 }
 
-/** Each art lies on its own ground: Pharaonic art on a painted sheet, Islamic art on a pattern of stars. */
-export function CollectionGround({ collection, children }: GroundProps & { collection: CollectionSlug }) {
-  return collection === "pharaonic" ? (
-    <PaintedSheet>{children}</PaintedSheet>
-  ) : (
-    <StarryWall>{children}</StarryWall>
-  )
+/** Each art hangs under its own stars: those of an Egyptian tomb ceiling, or those of Islamic tiles. */
+const grounds = {
+  pharaonic: { colours: "on-lapis", Stars: StarCeiling },
+  islamic: { colours: "on-maroon", Stars: StarLattice },
 }
 
-function PaintedSheet({ children }: GroundProps) {
+const HANGING = 3
+
+export function CollectionGround({ collection, pieces = [], children }: CollectionGroundProps) {
+  const { colours, Stars } = grounds[collection]
+  const photos = pieces.flatMap(({ photo }) => (photo && !photo.isRoom ? [photo] : [])).slice(0, HANGING)
+  const isWall = photos.length > 0
   return (
-    <PapyrusSheet strips={[12, 8]} seed={8} className="@container size-full">
-      <div className="flex h-full flex-col justify-between gap-12 p-8 md:p-10 @4xl:flex-row-reverse @4xl:items-center">
-        <div className="flex h-24 items-end gap-4 @sm:gap-6 @xl:h-32 @xl:gap-8">
-          <SignPicture name="eye" className="h-4/5" />
-          <SignPicture name="ankh" className="h-full" />
-          <SignPicture name="scarab" className="h-full" />
-          <SignPicture name="lotus" className="h-3/5 @max-md:hidden" />
+    <div className={cn("@container relative isolate flex size-full flex-col overflow-hidden", colours)}>
+      <Stars
+        className={cn(
+          "absolute inset-x-0 top-0 -z-10 w-full text-ochre",
+          isWall
+            ? "h-2/3 [mask-image:linear-gradient(#000_55%,transparent)]"
+            : "h-44 [mask-image:linear-gradient(#000_45%,transparent)] md:h-52 @4xl:h-full @4xl:[mask-image:linear-gradient(to_left,#000_30%,transparent_60%)] @4xl:rtl:[mask-image:linear-gradient(to_right,#000_30%,transparent_60%)]",
+        )}
+      />
+      {isWall ? (
+        // Every wall is equally high. On it, each sheet keeps its own shape.
+        <div
+          className="mx-6 mt-10 grid aspect-5/2 gap-4 @md:mx-10 @md:mt-12 @md:gap-6"
+          style={{ gridTemplateColumns: columnsFor(photos) }}
+        >
+          {photos.map(({ src }) => (
+            <div key={src} className="relative">
+              <Image
+                src={src}
+                alt=""
+                fill
+                sizes="(min-width: 80rem) 16rem, (min-width: 48rem) 20vw, 45vw"
+                className="object-contain drop-shadow-sheet"
+              />
+            </div>
+          ))}
         </div>
+      ) : null}
+      <div
+        className={cn("flex grow flex-col p-8 md:p-10", !isWall && "justify-end pt-44 md:pt-52 @4xl:py-16")}
+      >
         {children}
       </div>
-    </PapyrusSheet>
-  )
-}
-
-function StarryWall({ children }: GroundProps) {
-  return (
-    <div className="@container relative isolate size-full overflow-hidden on-maroon">
-      <StarLattice className="absolute inset-x-0 top-0 -z-10 h-44 w-full [mask-image:linear-gradient(#000_45%,transparent)] text-ochre md:h-52 @4xl:h-full @4xl:[mask-image:linear-gradient(to_left,#000_30%,transparent_60%)] @4xl:rtl:[mask-image:linear-gradient(to_right,#000_30%,transparent_60%)]" />
-      <div className="flex h-full flex-col justify-end p-8 pt-44 md:p-10 md:pt-52 @4xl:py-16">{children}</div>
     </div>
   )
 }

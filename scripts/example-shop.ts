@@ -137,24 +137,31 @@ async function fill(owner: Client, today: Day) {
     id: string
     slug: string
     takes_name: boolean
-    width_cm: number
+    short_side: number
     price_egp: number
     price_usd: number
   }>(
-    `SELECT s.id, p.slug, p.takes_name, s.width_cm, s.price_egp, s.price_usd
-     FROM piece_size s JOIN piece p ON p.id = s.piece_id ORDER BY p.created_at, s.width_cm`,
+    `SELECT s.id, p.slug, p.takes_name, least(s.width_cm, s.height_cm) AS short_side, s.price_egp, s.price_usd
+     FROM piece_size s JOIN piece p ON p.id = s.piece_id ORDER BY p.created_at, s.width_cm * s.height_cm`,
   )
   const popular: Record<string, number> = {
     "quranic-verse-ayatul-kursi": 7,
+    "arch-of-the-99-names": 6,
     "pharaonic-cartouche-lotus": 6,
     "islamic-calligraphy-shahada": 5,
+    "surah-al-fatiha": 4,
     "eye-of-horus": 4,
     "the-zodiac": 3,
+    "scarab-and-two-names": 3,
+    "99-names-of-allah": 3,
     "ankh-key-of-life": 2,
   }
   const pieceWeights = sizes.map(
     (size) =>
-      [size, (popular[size.slug] ?? 1) * (size.width_cm >= 70 ? 0.5 : size.width_cm === 30 ? 2 : 1)] as const,
+      [
+        size,
+        (popular[size.slug] ?? 1) * (size.short_side >= 70 ? 0.5 : size.short_side === 30 ? 2 : 1),
+      ] as const,
   )
   const { rows: madeToOrder } = await owner.query<{ id: string; slug: string }>(
     "SELECT id, slug FROM category WHERE slug IN ('certificates', 'invitations')",
@@ -334,8 +341,8 @@ async function fill(owner: Client, today: Day) {
     }
   }
 
-  for (const [index, { id, width_cm: width }] of sizes.entries()) {
-    if (width > 40) continue
+  for (const [index, { id, short_side: side }] of sizes.entries()) {
+    if (side > 30) continue
     await work((now) =>
       pieces.setStock(now, { sizeId: id, from: null, to: index % 7 === 1 ? 0 : between(1, 9) }),
     )

@@ -64,7 +64,7 @@ Three rules keep money correct:
 - `core/pricing.ts` is the only place that calculates what a customer pays.
 - The cart remembers which piece was chosen, never its price.
 
-These are samples until the price sheet is ready: the prices in `features/catalog/sample-products.ts`, the
+These are samples until the price sheet is ready: the prices in `features/catalog/pieces`, the
 delivery fee in `core/pricing.ts` and the price ranges in `core/product-filter.ts`.
 
 `core/hieroglyphs.ts` turns a name into hieroglyphs with the letter key of the workshop. The page
@@ -112,7 +112,7 @@ in `app/[locale]`. The pages of the shop are in `(shop)`, which is not part of a
 
 - Texts are in files that end in `text.ts` or `text.tsx`, next to the feature or page that shows them, with English and
   Arabic side by side. The names of the pages are in `lib/site.ts`, and the texts of the collections and pieces are in
-  `collections.ts` and `sample-products.ts` in `features/catalog`.
+  `collections.ts` and `pieces` in `features/catalog`.
 - The type check fails when a text exists in only one language, and `tests/texts.test.ts` compares the lists.
 - Server Components read them with `await getText(aboutText)`, and Client Components with `useText(cartText)`.
 - Link to pages with `components/link.tsx`, which keeps the visitor's language. The linter refuses `next/link`.
@@ -133,16 +133,21 @@ colours.
 - There is a light and a dark theme. The shop follows the device until the visitor chooses (`lib/theme.ts`). Use the
   names of the colours, such as `bg-card` or `text-foreground`, and a new part works in both. Sheets of papyrus have
   the same colours by day and by night.
-- `components/papyrus` draws a sheet strip by strip, in any size, from two small pictures of fibres. `UnrollingSheet`
-  opens a sheet like a real roll. The cart and the order use it. What people open many times, such as the phone menu
-  and the filters, stays quick.
+- `components/papyrus` draws a sheet strip by strip, in any size, from small photos of our own papyrus, natural and
+  aged. `UnrollingSheet` opens a sheet like a real roll. The cart and the order use it. What people open many times,
+  such as the phone menu and the filters, stays quick.
 - `components/hieroglyphs` holds the signs. Their outlines come from an open font, and its licence is next to them.
 - `features/papyrus-story` shows how papyrus is made while the visitor scrolls. `tell-story.ts` keeps all scenes on
   one [GSAP](https://gsap.com) timeline, where one unit of time is one step.
 - A drawing never stands in for a product. A piece without a photo shows an empty sheet and says so.
-- Photos of the pieces are in `public/products`. Add the original file, at least 2,000 pixels wide, because visitors can
-  enlarge it to four times the size of their screen. Next.js makes the smaller copies. Remove the place where the photo
-  was taken first (in Windows: Properties, Details, Remove Properties), because everyone can open the file.
+- A piece is always shown whole, because a cut photo could cut a verse. In a list all sheets are equally high, and a
+  piece that hangs across gets two places. `features/catalog/pieces` has one file for each of the two arts.
+- `components/signature` writes the signature of the artist when it comes into view. The drawing is not in this
+  repository. It comes from `private/signature.json`, and without this file the pages simply show nothing there.
+- Photos of the pieces are in `public/products`, and their width and height in `pieces`. A test compares the two. Add
+  the original file, at least 2,000 pixels wide, because visitors can enlarge it to four times the size of their
+  screen. Next.js makes the smaller copies. Remove the place where the photo was taken first (in Windows: Properties,
+  Details, Remove Properties), because everyone can open the file.
 - `photo-viewer.tsx` in `features/catalog` shows a photo on the whole screen. It is a `dialog` of the browser, so
   Escape and the Back button of Android close it. `photo-gestures.ts` follows fingers, mouse and keys, and
   `core/photo-view.ts` calculates where the photo goes.

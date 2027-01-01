@@ -27,14 +27,14 @@ test("words in both languages find a piece while the visitor is typing", async (
   const steps = await page.evaluate(() => window.history.length)
   await field(page).fill("")
   await expect(page).toHaveURL("/shop")
-  await field(page).fill("زهور اللوتس")
-  await expect(pieces(page)).toHaveText([/Pharaonic Cartouche & Lotus/])
+  await field(page).fill("عين حورس")
+  await expect(pieces(page)).toHaveText([/Eye of Horus/])
   expect(await page.evaluate(() => window.history.length)).toBe(steps)
 
   await page.goBack()
   await expect(page).toHaveURL("/shop")
   await expect(field(page)).toHaveValue("")
-  await expect(pieces(page)).toHaveCount(6)
+  await expect(pieces(page)).toHaveCount(14)
 })
 
 test("a search goes together with the filters, the order and the other language", async ({ page }) => {
@@ -48,21 +48,21 @@ test("a search goes together with the filters, the order and the other language"
   await page.getByRole("link", { name: "العربية" }).click()
   await expect(page).toHaveURL("/ar/shop?q=symbol&collection=pharaonic&sort=price-low")
   await expect(page.getByRole("searchbox")).toHaveValue("symbol")
-  await expect(pieces(page)).toHaveCount(4)
+  await expect(pieces(page)).toHaveCount(3)
   await expect(pieces(page).first()).toContainText("مفتاح الحياة (عنخ)")
 
   await page.getByRole("button", { name: "اعرض كل القطع" }).click()
   await expect(page).toHaveURL("/ar/shop?sort=price-low")
   await expect(page.getByRole("searchbox")).toHaveValue("")
-  await expect(pieces(page)).toHaveCount(6)
+  await expect(pieces(page)).toHaveCount(14)
 })
 
 test("the search is honest about what it did not find", async ({ page }) => {
-  await page.goto("/shop?q=lotus+necklace")
+  await page.goto("/shop?q=horus+necklace")
   await expect(page.getByRole("status")).toContainText("No piece has all of these words.")
-  await expect(pieces(page)).toHaveText([/Pharaonic Cartouche & Lotus/])
+  await expect(pieces(page)).toHaveText([/Eye of Horus/])
 
-  await field(page).fill("scarab")
+  await field(page).fill("necklace")
   await expect(page.getByText("No piece matches your search.")).toBeVisible()
   await expect(pieces(page)).toHaveCount(0)
   await page.getByRole("main").getByRole("link", { name: "Custom work" }).click()
@@ -70,11 +70,11 @@ test("the search is honest about what it did not find", async ({ page }) => {
 })
 
 test("clearing the filters that hide what was found keeps the search", async ({ page }) => {
-  await page.goto("/shop?q=quran&collection=pharaonic&sort=price-low")
+  await page.goto("/shop?q=shahada&collection=pharaonic&sort=price-low")
   await expect(page.getByText("No piece fits all of these choices.")).toBeVisible()
   await page.getByRole("link", { name: "Clear filters" }).click()
-  await expect(page).toHaveURL("/shop?q=quran&sort=price-low")
-  await expect(pieces(page)).toHaveText([/Ayatul Kursi/])
+  await expect(page).toHaveURL("/shop?q=shahada&sort=price-low")
+  await expect(pieces(page)).toHaveText([/The Shahada/])
 })
 
 test("every page leads to the search", async ({ page, isMobile }) => {
@@ -82,10 +82,10 @@ test("every page leads to the search", async ({ page, isMobile }) => {
   if (isMobile) {
     await page.getByRole("button", { name: "افتح القائمة" }).click()
     const menu = page.getByRole("dialog", { name: "القائمة" })
-    await menu.getByRole("searchbox").fill("koran")
+    await menu.getByRole("searchbox").fill("kaaba")
     await menu.getByRole("button", { name: "بحث" }).click()
     await expect(menu).toBeHidden()
-    await expect(page).toHaveURL("/ar/shop?q=koran")
+    await expect(page).toHaveURL("/ar/shop?q=kaaba")
   } else {
     await page.getByRole("banner").getByRole("link", { name: "بحث" }).click()
     await expect(page.getByRole("searchbox")).toBeFocused()
@@ -94,9 +94,9 @@ test("every page leads to the search", async ({ page, isMobile }) => {
     const header = await page.getByRole("banner").boundingBox()
     const search = await page.getByRole("searchbox").boundingBox()
     expect(search?.y).toBeGreaterThan(header?.height ?? Infinity)
-    await page.keyboard.type("koran")
+    await page.keyboard.type("kaaba")
   }
-  await expect(pieces(page)).toHaveText([/آية الكرسي/])
+  await expect(pieces(page)).toHaveText([/الشهادتان/])
 })
 
 test("a search from the menu is not undone when the shop was opened from the menu too", async ({
@@ -192,8 +192,10 @@ test("Back returns to the same place in the list after a look at the search fiel
   await expect(field(page)).toBeFocused()
   await page.mouse.wheel(0, 500)
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400)
+  const piece = pieces(page).nth(3).getByRole("link")
+  await piece.scrollIntoViewIfNeeded()
   const place = await page.evaluate(() => window.scrollY)
-  await pieces(page).nth(3).getByRole("link").click()
+  await piece.click()
   await expect(page).toHaveURL(/\/product\//)
   await page.goBack()
   await expect(page).toHaveURL("/shop")
@@ -226,7 +228,7 @@ test("no letter gets lost when the shop answers slowly", async ({ page }) => {
   await expect(field(page)).toHaveValue("quran verse")
   await expect(page).toHaveURL("/shop?q=quran+verse")
   await expect(field(page)).toHaveValue("quran verse")
-  await expect(pieces(page)).toHaveCount(1)
+  await expect(pieces(page)).toHaveCount(6)
 })
 
 test("words that were typed before the page was ready are kept", async ({ page }) => {
@@ -246,9 +248,9 @@ test.describe("without scripts", () => {
 
   test("the search still works", async ({ page }) => {
     await page.goto("/ar/shop")
-    await page.getByRole("searchbox").fill("عنخ")
+    await page.getByRole("searchbox").fill("خريطة")
     await page.getByRole("searchbox").press("Enter")
-    await expect(page).toHaveURL(`/ar/shop?q=${encodeURIComponent("عنخ")}`)
-    await expect(pieces(page)).toHaveText([/مفتاح الحياة/])
+    await expect(page).toHaveURL(`/ar/shop?q=${encodeURIComponent("خريطة")}`)
+    await expect(pieces(page)).toHaveText([/خريطة مصر/])
   })
 })

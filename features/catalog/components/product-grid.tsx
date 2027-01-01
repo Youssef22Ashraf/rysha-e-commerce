@@ -1,3 +1,6 @@
+import { placesOf } from "@/core/product"
+import { cn } from "@/lib/utils"
+
 import { ProductCard, type CardProduct } from "./product-card"
 
 interface ProductGridProps {
@@ -12,9 +15,9 @@ export function ProductGrid({ products, isAtTop = false }: ProductGridProps) {
   return (
     // The number of columns follows the space around the grid, not the size of the screen.
     <div className="@container">
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-10 @lg:gap-x-7 @3xl:grid-cols-3 @6xl:grid-cols-4">
+      <ul className="grid grid-flow-dense grid-cols-[repeat(var(--columns),minmax(0,1fr))] gap-x-(--gap) gap-y-10 [--columns:2] [--gap:1rem] [--sheet-height:calc((100cqw_-_(var(--columns)_-_1)_*_var(--gap))_/_var(--columns)_*_1.25)] @lg:[--gap:1.75rem] @3xl:[--columns:3] @6xl:[--columns:4]">
         {products.map((product, index) => (
-          <li key={product.slug}>
+          <li key={product.slug} className={cn(placesOf(product) === 2 && "col-span-2")}>
             <ProductCard product={product} loading={isAtTop && index < FIRST_ROW ? "eager" : "lazy"} />
           </li>
         ))}

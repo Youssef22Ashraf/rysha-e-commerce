@@ -65,6 +65,8 @@ export const auth = once(() =>
     rateLimit: { enabled: true, storage: "database" },
     advanced: {
       cookiePrefix: cookieName(),
+      // Other websites cannot use our addresses. The library would leave this out in tests, so it is written here.
+      disableOriginCheck: false,
       database: { generateId: "uuid" },
       ipAddress: { ipAddressHeaders: ["x-vercel-forwarded-for"] },
     },

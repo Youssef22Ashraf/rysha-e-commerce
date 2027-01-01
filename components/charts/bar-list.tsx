@@ -28,7 +28,7 @@ export function BarList({ bars }: { bars: readonly Bar[] }) {
         const row = (
           <>
             <span className="flex items-baseline justify-between gap-4">
-              <span className="min-w-0 truncate">{name}</span>
+              <span className="min-w-0 text-pretty">{name}</span>
               <span className="shrink-0 font-medium tabular-nums">{text}</span>
             </span>
             <span className="mt-1.5 flex items-center gap-3">

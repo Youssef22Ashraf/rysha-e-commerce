@@ -1,5 +1,5 @@
 import { currentVisitor } from "@/server/auth/visitor"
-import { hasDashboard, needsTwoSteps } from "@/server/env"
+import { hasDashboard } from "@/server/env"
 import { read } from "@/server/gate"
 import { isExample } from "@/server/reports"
 
@@ -9,13 +9,14 @@ export const getFrame = read("account.own", async (reader) => ({
   isExample: await isExample(reader),
 }))
 
-export const getMe = read("account.own", (reader) =>
-  Promise.resolve({ ...reader.person, mustHaveTwoSteps: needsTwoSteps() }),
-)
+export const getMe = read("account.own", ({ person }) => Promise.resolve(person))
 
 /** For the pages before the sign-in. A shop without a database has no dashboard. */
 export async function getEntrance() {
-  if (!hasDashboard()) return { exists: false, state: "stranger" } as const
-  const { state } = await currentVisitor()
-  return { exists: true, state }
+  const visitor = await currentVisitor()
+  return {
+    exists: hasDashboard(),
+    state: visitor.state,
+    hasTwoSteps: visitor.state !== "stranger" && visitor.person.hasTwoSteps,
+  }
 }

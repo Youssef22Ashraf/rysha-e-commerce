@@ -3,7 +3,9 @@
 import { Table2 } from "lucide-react"
 import { useId, useState, type ReactNode } from "react"
 
+import { sharedText } from "@/components/text"
 import { Button } from "@/components/ui/button"
+import { useText } from "@/lib/use-locale"
 import { cn } from "@/lib/utils"
 
 export const Panel = ({ className, children }: { className?: string; children: ReactNode }) => (
@@ -18,21 +20,13 @@ interface ChartPanelProps {
   legend?: readonly { readonly name: string; readonly colour: string; readonly isLine?: boolean }[]
   /** The same numbers as a table, for everybody who reads tables better than charts. */
   table?: { readonly head: readonly string[]; readonly rows: readonly (readonly string[])[] }
-  words: { readonly showTable: string; readonly showChart: string }
   className?: string
   children: ReactNode
 }
 
 /** A chart with its title, its colours, and the same numbers as a table. */
-export function ChartPanel({
-  title,
-  explanation,
-  legend,
-  table,
-  words,
-  className,
-  children,
-}: ChartPanelProps) {
+export function ChartPanel({ title, explanation, legend, table, className, children }: ChartPanelProps) {
+  const words = useText(sharedText)
   const [isTable, setIsTable] = useState(false)
   const id = useId()
   return (

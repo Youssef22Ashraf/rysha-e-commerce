@@ -48,11 +48,13 @@ export function reportFilter(choices: Choices, { today, first, currencies: used 
   const typed = one(choices.period)
   const name: PeriodName = isPeriodName(typed) ? typed : "days30"
   const period = own ?? periodOf(name, today, first)
+  const before = periodBefore(period, own ? undefined : name)
   return {
     /** Undefined when somebody chose the days. */
     name: own ? undefined : name,
     period,
-    before: periodBefore(period, own ? undefined : name),
+    /** Only when the shop was open all that time. Otherwise every number would look like a miracle. */
+    before: before && before.from >= first ? before : undefined,
     unit: unitFor(period),
     currency: isCurrency(one(choices.currency)) ?? used[0] ?? "EGP",
     category: one(choices.category),
@@ -61,17 +63,29 @@ export function reportFilter(choices: Choices, { today, first, currencies: used 
 
 export type ReportFilter = ReturnType<typeof reportFilter>
 
-const groups = [...orderSteps, "open", "late", "to-collect", "to-give-back"] as const satisfies OrderGroup[]
+const groups = [
+  ...orderSteps,
+  "open",
+  "late",
+  "to-collect",
+  "delivered-unpaid",
+  "to-give-back",
+] as const satisfies OrderGroup[]
 export const orderGroups: readonly OrderGroup[] = groups
 
 const isPlace = (place: string) => /^[A-Z]{2}(-[A-Z]{1,3})?$/.test(place) && isCountry(place.slice(0, 2))
+
+/** The page of a long list, the first one when somebody typed nonsense. */
+export function pageNumber(choices: Choices): number {
+  const page = Number(one(choices.page) ?? "1")
+  return Number.isInteger(page) && page >= 1 && page <= 10_000 ? page : 1
+}
 
 /** The choices above the list of orders. `category` is the short name of a category, such as islamic. */
 export function orderFilter(
   choices: Choices,
   categories: readonly { readonly id: string; readonly slug: string }[],
 ): OrderFilter {
-  const page = Number(one(choices.page) ?? "1")
   const place = one(choices.place)
   const category = one(choices.category)
   return {
@@ -82,7 +96,7 @@ export function orderFilter(
     categoryId: categories.find(({ slug }) => slug === category)?.id,
     place: place && isPlace(place) ? place : undefined,
     period: ownPeriod(choices),
-    page: Number.isInteger(page) && page >= 1 && page <= 10_000 ? page : 1,
+    page: pageNumber(choices),
   }
 }
 

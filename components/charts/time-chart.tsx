@@ -196,8 +196,8 @@ function Columns({ kind, series, top, chosen }: MarksProps & { kind: "stack" | "
         <div
           key={index}
           className={cn(
-            "flex h-full min-w-0 flex-1 justify-center px-[8%]",
-            kind === "stack" ? "flex-col-reverse items-center gap-0.5" : "items-end gap-0.5",
+            "flex h-full min-w-0 flex-1 px-px sm:px-0.5",
+            kind === "stack" ? "flex-col-reverse items-center gap-0.5" : "items-end justify-center gap-0.5",
             chosen === index && "bg-accent/60",
           )}
         >

@@ -1,4 +1,4 @@
-import { translated } from "@/core/locale"
+import { countInArabic, translated } from "@/core/locale"
 import type { Channel, ExpenseKind, OrderStep, PaymentMethod, PaymentState } from "@/core/order"
 import type { Role } from "@/core/permissions"
 import type { Problem } from "@/core/problems"
@@ -25,8 +25,6 @@ export const dashboardText = translated({
     cancel: "Cancel",
     close: "Close",
     optional: "optional",
-    showTable: "Show as table",
-    showChart: "Show as chart",
     download: "Download for Excel",
     nothingYet: "Nothing here yet.",
     newer: "Newer",
@@ -35,6 +33,23 @@ export const dashboardText = translated({
     none: "None",
     yes: "Yes",
     no: "No",
+    notFoundTitle: "This is not here",
+    notFoundText: "The address may be wrong, or your account may not open this page.",
+    toStart: "To the first page",
+    errorTitle: "Something went wrong",
+    errorText: "Nothing was saved or lost. Try again in a moment.",
+    tryAgain: "Try again",
+    crossOut: "Cross out",
+    crossedOut: "crossed out",
+    signInAgain: "Sign in again",
+    reference: "Number of this error",
+    was: (amount: string) => `was ${amount}`,
+    more: "more",
+    less: "less",
+    same: "the same as before",
+    orderCount: (count: number) => (count === 1 ? "1 order" : `${count} orders`),
+    pieceCount: (count: number) => (count === 1 ? "1 piece" : `${count} pieces`),
+    currency: { EGP: "Egyptian pounds", USD: "US dollars" },
   },
   ar: {
     dashboard: "لوحة التحكم",
@@ -56,8 +71,6 @@ export const dashboardText = translated({
     cancel: "إلغاء",
     close: "إغلاق",
     optional: "اختياري",
-    showTable: "اعرض كجدول",
-    showChart: "اعرض كرسم",
     download: "تنزيل لبرنامج إكسل",
     nothingYet: "لا يوجد شيء هنا بعد.",
     newer: "الأحدث",
@@ -66,13 +79,44 @@ export const dashboardText = translated({
     none: "لا يوجد",
     yes: "نعم",
     no: "لا",
+    notFoundTitle: "لا يوجد شيء هنا",
+    notFoundText: "ربما كان العنوان غير صحيح، أو لا يسمح حسابك بفتح هذه الصفحة.",
+    toStart: "إلى الصفحة الأولى",
+    errorTitle: "حدث خطأ ما",
+    errorText: "لم يُحفظ شيء ولم يضع شيء. حاول مرة أخرى بعد لحظات.",
+    tryAgain: "حاول مرة أخرى",
+    crossOut: "اشطب",
+    crossedOut: "مشطوب",
+    signInAgain: "سجّل الدخول من جديد",
+    reference: "رقم هذا الخطأ",
+    was: (amount: string) => `كان ${amount}`,
+    more: "زيادة",
+    less: "نقصان",
+    same: "كما كان من قبل",
+    orderCount: (count: number) =>
+      countInArabic(count, {
+        none: "لا طلبات",
+        one: "طلب واحد",
+        two: "طلبان",
+        few: (number) => `${number} طلبات`,
+        many: (number) => `${number} طلبًا`,
+      }),
+    pieceCount: (count: number) =>
+      countInArabic(count, {
+        none: "لا قطع",
+        one: "قطعة واحدة",
+        two: "قطعتان",
+        few: (number) => `${number} قطع`,
+        many: (number) => `${number} قطعة`,
+      }),
+    currency: { EGP: "الجنيه المصري", USD: "الدولار الأمريكي" },
   },
 })
 
 /** What a person reads when a change did not work. */
 export const problemText = translated<Record<Problem | "no-connection", string>>({
   en: {
-    "no-connection": "There is no connection. Nothing was saved. Try again in a moment.",
+    "no-connection": "The connection broke off. Try again in a moment.",
     "signed-out": "You are signed out. Sign in again, then repeat this.",
     "ask-again": "This change needs a new sign-in. Sign out, sign in again, and repeat it within 10 minutes.",
     forbidden: "Your account may not do this. Ask an owner.",
@@ -96,7 +140,7 @@ export const problemText = translated<Record<Problem | "no-connection", string>>
     "size-taken": "This size is there twice.",
   },
   ar: {
-    "no-connection": "لا يوجد اتصال. لم يُحفظ شيء. حاول بعد لحظات.",
+    "no-connection": "انقطع الاتصال. حاول مرة أخرى بعد لحظات.",
     "signed-out": "تم تسجيل خروجك. سجّل الدخول ثم أعد المحاولة.",
     "ask-again": "هذا التغيير يحتاج إلى تسجيل دخول جديد. اخرج وسجّل الدخول، ثم أعده خلال 10 دقائق.",
     forbidden: "حسابك لا يسمح بذلك. اطلب من أحد المالكين.",

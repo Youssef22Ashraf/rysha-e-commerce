@@ -18,6 +18,8 @@ export const sharedText = translated({
     searchHint: "Search in English or Arabic",
     darkTheme: "Dark colours",
     lightTheme: "Light colours",
+    showTable: "Show as table",
+    showChart: "Show as chart",
   },
   ar: {
     skipToContent: "انتقل إلى المحتوى",
@@ -35,5 +37,7 @@ export const sharedText = translated({
     searchHint: "ابحث بالعربية أو بالإنجليزية",
     darkTheme: "ألوان داكنة",
     lightTheme: "ألوان فاتحة",
+    showTable: "اعرض كجدول",
+    showChart: "اعرض كرسم",
   },
 })

@@ -28,6 +28,19 @@
   --color-water: #b7d6c8;
   --color-link-line: #c17a1f;
 
+  /* States. They always come with a word or a sign. */
+  --color-good: #1c6b3f;
+  --color-alert: #a32218;
+
+  /* Lies over the page behind an open sheet. */
+  --color-shade: rgb(42 15 12 / 0.6);
+
+  --radius-md: 0.1875rem;
+  --radius-lg: 0.25rem;
+}
+
+/* `static`, because the charts write these names while the page is made, where Tailwind does not see them. */
+@theme static {
   /* Charts. Tested for colour-blind readers on both backgrounds, in this order. Each category keeps its colour. */
   --color-chart-0: #8b7b70;
   --color-chart-1: #b4552f;
@@ -38,16 +51,6 @@
   --color-chart-6: #d3577f;
   --color-chart-before: #a99c8d;
   --color-chart-grid: #dde3d0;
-
-  /* States. They always come with a word or a sign. */
-  --color-good: #1c6b3f;
-  --color-alert: #a32218;
-
-  /* Lies over the page behind an open sheet. */
-  --color-shade: rgb(42 15 12 / 0.6);
-
-  --radius-md: 0.1875rem;
-  --radius-lg: 0.25rem;
 }
 
 /* The Arabic fonts have only Arabic letters, so numbers and English letters come from the font behind them. */
@@ -116,6 +119,8 @@
   --color-ring: #521b16;
   --color-link-line: #8f3a22;
   --color-ink: #2a0f0c;
+  --color-good: #1c6b3f;
+  --color-alert: #8f1a12;
 
   color-scheme: only light;
   color: var(--color-foreground);

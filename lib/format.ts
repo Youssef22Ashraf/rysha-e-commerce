@@ -27,7 +27,15 @@ const weekday = dayFormat({ weekday: "long", day: "numeric", month: "long" })
 
 const moment = translated({
   en: new Intl.DateTimeFormat(languageTag.en, { timeZone, dateStyle: "medium", timeStyle: "short" }),
-  ar: new Intl.DateTimeFormat(languageTag.ar, { timeZone, dateStyle: "medium", timeStyle: "short" }),
+  // The short Arabic date has only numbers, and then nobody knows which one is the month.
+  ar: new Intl.DateTimeFormat(languageTag.ar, {
+    timeZone,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }),
 })
 
 /** 5 Jan 2027 */

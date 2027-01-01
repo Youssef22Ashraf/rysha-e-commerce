@@ -11,7 +11,8 @@ async function filterOf(reader: Reader, choices: Choices) {
 
 export const getMoney = read("money.see", async (reader, choices: Choices) => {
   const { filter, currencies } = await filterOf(reader, choices)
-  return { filter, currencies, report: await money.moneyReport(reader, filter) }
+  const report = await money.moneyReport(reader, filter)
+  return { filter, currencies, report, hasMoreEntries: report.entries.length === money.NEWEST_ENTRIES }
 })
 
 export const getMoneyFile = readFile("money.see", async (reader, choices: Choices) => {

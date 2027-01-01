@@ -33,7 +33,7 @@ export default async function HomePage() {
           alternateName: siteText[locale === "ar" ? "en" : "ar"].name,
           description,
           url: absoluteUrl(addressIn(locale, "/")),
-          logo: absoluteUrl("/images/rysha-emblem.svg"),
+          logo: absoluteUrl("/images/rysha-logo.svg"),
           sameAs: [instagram.url],
         }}
       />

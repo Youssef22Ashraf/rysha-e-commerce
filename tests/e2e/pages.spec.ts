@@ -112,7 +112,7 @@ test("the name of the shop and the language link stay apart on a small phone", a
     await page.goto(path)
     const header = page.getByRole("banner")
     const boxes = await Promise.all([
-      header.getByText(name, { exact: true }).boundingBox(),
+      header.getByRole("link", { name, exact: true }).boundingBox(),
       header.getByRole("link", { name: language }).boundingBox(),
     ])
     const [left, right] = boxes.map((box) => box ?? { x: 0, width: 0 }).toSorted((a, b) => a.x - b.x)

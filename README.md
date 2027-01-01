@@ -88,6 +88,10 @@ colours.
 
 - Colours, type sizes and the shared styles are at the top of `app/globals.css`. Everything inside `on-maroon` or
   `on-papyrus` changes its colours by itself.
+- The logo has three forms, and each has its own place. The word ريشة, with a feather as its first letter, is the logo:
+  `public/images/rysha-logo.svg` for light surfaces and `rysha-logo-on-maroon.svg` for the header. The feather that ends
+  in a brush is the small sign, for browser tabs and home screens (`app/icon.svg`). The name in hieroglyphs is the seal,
+  which closes every page in the footer.
 - There is a light and a dark theme. The shop follows the device until the visitor chooses (`lib/theme.ts`). Use the
   names of the colours, such as `bg-card` or `text-foreground`, and a new part works in both. Sheets of papyrus have
   the same colours by day and by night.

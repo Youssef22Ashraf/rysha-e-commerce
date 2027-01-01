@@ -1,4 +1,3 @@
-import { createHmac } from "node:crypto"
 import { hashPassword } from "better-auth/crypto"
 import type { Client } from "pg"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
@@ -6,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { handleSignIn } from "@/server/auth/handler"
 import { currentVisitor } from "@/server/auth/visitor"
 
+import { codeOf } from "../code-of"
 import { connect } from "./helpers"
 
 /** What the browser of somebody sends. Without a page, React does not remember the answer. */
@@ -31,19 +31,6 @@ async function ask(address: string, body: unknown = {}, sent: Record<string, str
   }
   const isJson = answer.headers.get("Content-Type")?.startsWith("application/json")
   return { status: answer.status, body: isJson ? ((await answer.json()) as Record<string, unknown>) : {} }
-}
-
-/** The six digits that the phone shows, as RFC 6238 describes them. */
-function codeOf(uri: string, moment = Date.now()): string {
-  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
-  const secret = new URL(uri).searchParams.get("secret") ?? ""
-  const bits = [...secret].map((letter) => letters.indexOf(letter).toString(2).padStart(5, "0")).join("")
-  const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => Number.parseInt(byte, 2)))
-  const counter = Buffer.alloc(8)
-  counter.writeBigUInt64BE(BigInt(Math.floor(moment / 30_000)))
-  const hash = createHmac("sha1", key).update(counter).digest()
-  const start = (hash.at(-1) ?? 0) & 15
-  return String((hash.readUInt32BE(start) & 0x7fffffff) % 1_000_000).padStart(6, "0")
 }
 
 let client: Client
@@ -129,23 +116,24 @@ describe("the second step", () => {
     await ask("/sign-in/email", { email, password })
     const { body } = await ask("/two-factor/enable", { password })
     const { totpURI, backupCodes } = body as { totpURI: string; backupCodes: string[] }
-    expect((await ask("/two-factor/verify-totp", { code: codeOf(totpURI) })).status).toBe(200)
+    const key = new URL(totpURI).searchParams.get("secret") ?? ""
+    expect((await ask("/two-factor/verify-totp", { code: codeOf(key) })).status).toBe(200)
     await ask("/sign-out")
-    return { totpURI, backupCodes }
+    return { key, backupCodes }
   }
 
   it("is asked in every sign-in once it is set up", async () => {
-    const { totpURI } = await setUp()
+    const { key } = await setUp()
     const first = await ask("/sign-in/email", { email, password })
     expect(first.body).toMatchObject({ twoFactorRedirect: true })
     await expect(currentVisitor()).resolves.toEqual({ state: "stranger" })
 
-    const right = codeOf(totpURI)
+    const right = codeOf(key)
     const wrong = String((Number(right) + 1) % 1_000_000).padStart(6, "0")
     expect((await ask("/two-factor/verify-totp", { code: wrong })).status).toBe(401)
     await expect(currentVisitor()).resolves.toEqual({ state: "stranger" })
 
-    expect((await ask("/two-factor/verify-totp", { code: codeOf(totpURI) })).status).toBe(200)
+    expect((await ask("/two-factor/verify-totp", { code: codeOf(key) })).status).toBe(200)
     await expect(currentVisitor()).resolves.toMatchObject({ state: "inside", person: { hasTwoSteps: true } })
   })
 
@@ -162,10 +150,10 @@ describe("the second step", () => {
   })
 
   it("is never stored where somebody with the database could read it", async () => {
-    const { totpURI, backupCodes } = await setUp()
+    const { key, backupCodes } = await setUp()
     const { rows } = await client.query("SELECT * FROM two_factor")
     const stored = JSON.stringify(rows)
-    expect(stored).not.toContain(new URL(totpURI).searchParams.get("secret"))
+    expect(stored).not.toContain(key)
     for (const code of backupCodes) expect(stored).not.toContain(code)
   })
 })

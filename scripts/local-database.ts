@@ -1,6 +1,9 @@
 /*
  * A PostgreSQL of its own for this computer: `pnpm db:start` and `pnpm db:stop`. The first start creates it, with random
  * passwords, outside the project. It only answers to this computer, and it never touches another PostgreSQL.
+ *
+ * `pnpm db:prepare` does the same in an empty PostgreSQL that already runs, such as the one of the checks on GitHub.
+ * DATABASE_ADMIN_URL says where it is.
  */
 import { spawn, spawnSync } from "node:child_process"
 import { randomBytes } from "node:crypto"
@@ -20,8 +23,8 @@ const folder =
 const data = join(folder, "data")
 const secretsFile = join(folder, "secrets.json")
 
-/** The real shop, a shop with invented orders to look at, and one for the tests. */
-const databases = ["shop", "shop_example", "shop_test"]
+/** The real shop, a shop with invented orders to look at, and two for the tests. */
+const databases = ["shop", "shop_example", "shop_test", "shop_browser"]
 
 function programs(): string {
   const installed = isWindows ? "C:\\Program Files\\PostgreSQL" : "/usr/lib/postgresql"
@@ -38,12 +41,15 @@ function programs(): string {
   return found
 }
 
-interface Secrets {
-  readonly admin: string
+interface Passwords {
   readonly owner: string
   readonly app: string
   readonly signIn: string
 }
+type Secrets = Passwords & { readonly admin: string }
+
+const newPassword = () => randomBytes(24).toString("hex")
+const newPasswords = (): Passwords => ({ owner: newPassword(), app: newPassword(), signIn: newPassword() })
 
 function run(program: string, args: readonly string[]) {
   const { status, stderr } = spawnSync(join(programs(), program), args, {
@@ -57,8 +63,7 @@ const isRunning = () => run("pg_isready", ["-h", "127.0.0.1", "-p", String(PORT)
 
 function create(): void {
   mkdirSync(folder, { recursive: true })
-  const secret = () => randomBytes(24).toString("hex")
-  const secrets: Secrets = { admin: secret(), owner: secret(), app: secret(), signIn: secret() }
+  const secrets: Secrets = { admin: newPassword(), ...newPasswords() }
   const passwordFile = join(folder, "password.txt")
   writeFileSync(passwordFile, secrets.admin, { mode: 0o600 })
   const settings = {
@@ -100,11 +105,18 @@ async function start(): Promise<void> {
   }
 }
 
-const address = (role: string, password: string, database: string) =>
-  `postgresql://${role}:${password}@127.0.0.1:${PORT}/${database}`
+/** The address of a database in the same PostgreSQL, for one of its roles. */
+function addressFor(admin: string, role: string, password: string, database: string): string {
+  const address = new URL(admin)
+  address.username = role
+  address.password = password
+  address.pathname = database
+  return address.href
+}
 
-async function prepare({ admin, owner, app }: Secrets): Promise<void> {
-  const client = new Client(address("shop_admin", admin, "postgres"))
+/** Makes the roles, the databases and their tables. What is already there stays. */
+async function prepare(admin: string, { owner, app }: Passwords): Promise<void> {
+  const client = new Client(admin)
   await client.connect()
   try {
     for (const [role, password] of [
@@ -122,16 +134,16 @@ async function prepare({ admin, owner, app }: Secrets): Promise<void> {
   } finally {
     await client.end()
   }
-  for (const name of databases) await migrateDatabase(address("shop_owner", owner, name))
+  for (const name of databases) await migrateDatabase(addressFor(admin, "shop_owner", owner, name))
 }
 
 /** Adds the settings that .env.local does not have yet. What is already there stays as it is. */
-function writeSettings({ owner, app, signIn }: Secrets): void {
+function writeSettings(admin: string, { owner, app, signIn }: Passwords): void {
   const file = ".env.local"
   const text = existsSync(file) ? readFileSync(file, "utf8") : ""
   const missing = Object.entries({
-    DATABASE_URL: address("shop_app", app, "shop"),
-    DATABASE_OWNER_URL: address("shop_owner", owner, "shop"),
+    DATABASE_URL: addressFor(admin, "shop_app", app, "shop"),
+    DATABASE_OWNER_URL: addressFor(admin, "shop_owner", owner, "shop"),
     BETTER_AUTH_URL: "http://localhost:3000",
     BETTER_AUTH_SECRET: signIn,
   }).filter(([name]) => !new RegExp(`^${name}=`, "m").test(text))
@@ -144,12 +156,20 @@ const [command] = process.argv.slice(2)
 if (command === "start") {
   await start()
   const secrets = JSON.parse(readFileSync(secretsFile, "utf8")) as Secrets
-  await prepare(secrets)
-  writeSettings(secrets)
+  const admin = `postgresql://shop_admin:${secrets.admin}@127.0.0.1:${PORT}/postgres`
+  await prepare(admin, secrets)
+  writeSettings(admin, secrets)
   console.log(`The database is running on port ${PORT}. Its files are in ${folder}`)
 } else if (command === "stop") {
   if (isRunning()) run("pg_ctl", ["stop", "-D", data, "-m", "fast"])
   console.log("The database has stopped.")
+} else if (command === "prepare") {
+  const admin = process.env.DATABASE_ADMIN_URL
+  if (!admin) throw new Error("DATABASE_ADMIN_URL is missing")
+  const passwords = newPasswords()
+  await prepare(admin, passwords)
+  writeSettings(admin, passwords)
+  console.log("The databases are ready.")
 } else {
   throw new Error("Use `pnpm db:start` or `pnpm db:stop`.")
 }

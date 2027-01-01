@@ -20,6 +20,7 @@
     "test:e2e": "playwright test",
     "db:start": "tsx scripts/local-database.ts start",
     "db:stop": "tsx scripts/local-database.ts stop",
+    "db:prepare": "tsx scripts/local-database.ts prepare",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
     "db:owner": "tsx --conditions=react-server --env-file=.env.local scripts/first-owner.ts",

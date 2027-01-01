@@ -45,7 +45,7 @@ export async function DashboardFrame({ person, isExample, children }: FrameProps
         </div>
       </header>
 
-      <div className="on-maroon max-lg:hidden">
+      <header className="on-maroon max-lg:hidden">
         <div className="sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto px-3 py-5">
           <div className="flex items-center gap-3 px-3">
             <Image src={emblem} alt="" loading="eager" className="h-14 w-auto" />
@@ -65,18 +65,16 @@ export async function DashboardFrame({ person, isExample, children }: FrameProps
             </Link>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="flex min-w-0 grow flex-col">
+      <main id="content" className="min-w-0 grow">
         {isExample && (
           <p className="bg-ochre px-4 py-2 text-center text-sm font-medium text-black md:px-8">
             {text.example}
           </p>
         )}
-        <main id="content" className="mx-auto w-full max-w-360 grow px-4 py-6 md:px-8 md:py-8">
-          {children}
-        </main>
-      </div>
+        <div className="mx-auto max-w-360 px-4 py-6 md:px-8 md:py-8">{children}</div>
+      </main>
     </div>
   )
 }

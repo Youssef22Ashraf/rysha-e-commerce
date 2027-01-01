@@ -11,16 +11,6 @@ export async function connect(): Promise<Client> {
   return client
 }
 
-export async function emptyEverything(client: Client): Promise<void> {
-  // The history refuses to be emptied, so the trigger sleeps for a moment.
-  await client.query(`
-    ALTER TABLE audit_log DISABLE TRIGGER audit_log_only_grows;
-    TRUNCATE person, session, account, two_factor, verification, rate_limit, invitation, audit_log, category, piece,
-      piece_size, orders, order_contact, order_line, order_event, payment, expense CASCADE;
-    ALTER TABLE audit_log ENABLE TRIGGER audit_log_only_grows;
-  `)
-}
-
 export const signedIn: { visitor: Visitor } = { visitor: { state: "stranger" } }
 
 /** Puts a person into the database, and lets the next doors see this person. */

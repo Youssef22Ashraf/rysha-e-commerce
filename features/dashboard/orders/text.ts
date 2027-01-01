@@ -185,7 +185,7 @@ export const orderText = translated({
       undone: (amount: string) => `Payment of ${amount} crossed out`,
       details: "Details changed",
     },
-    by: (name: string) => `by ${name}`,
+    by: "by",
   },
   ar: {
     title: (number: string) => `الطلب ${number}`,
@@ -259,7 +259,7 @@ export const orderText = translated({
       undone: (amount: string) => `شُطبت دفعة ${amount}`,
       details: "تغيّرت البيانات",
     },
-    by: (name: string) => `بواسطة ${name}`,
+    by: "بواسطة",
   },
 })
 

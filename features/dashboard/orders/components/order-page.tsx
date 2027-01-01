@@ -349,7 +349,7 @@ function WhatHappened({ order, locale }: PartProps) {
               </p>
             )}
             <p className="text-sm text-muted-foreground">
-              {formatMoment(event.at, locale)} {text.by(event.who)}
+              {formatMoment(event.at, locale)} {text.by} <bdi>{event.who}</bdi>
             </p>
           </li>
         ))}

@@ -1,6 +1,7 @@
 /*
  * Fills the database shop_example with invented orders, so the dashboard can be looked at before the first real order.
- * Every page then says that the numbers are invented. It never writes into another database.
+ * Every page then says that the numbers are invented. Each time it starts again with an empty shop, so the orders are
+ * never old. The browser tests have a shop of their own, shop_browser. No other database is touched.
  */
 import { randomUUID } from "node:crypto"
 import { Client } from "pg"
@@ -11,8 +12,9 @@ import type { Governorate } from "@/core/places"
 import type { Work } from "@/server/gate"
 
 import { copyCatalog } from "./catalog"
+import { emptyEverything } from "./empty"
 
-const NAME = "shop_example"
+const NAME = process.argv.includes("shop_browser") ? "shop_browser" : "shop_example"
 
 /** The same "random" numbers every time, so the example always looks the same. */
 function dice(seed: number) {
@@ -364,8 +366,8 @@ async function copyOwners(from: Client, to: Client) {
   )
   for (const { id, name, email, two } of people) {
     await to.query(
-      `INSERT INTO person (id, name, email, role, two_factor_enabled, email_verified) VALUES ($1, $2, $3, 'owner', $4, true)
-       ON CONFLICT (id) DO UPDATE SET name = excluded.name, two_factor_enabled = excluded.two_factor_enabled`,
+      `INSERT INTO person (id, name, email, role, two_factor_enabled, email_verified)
+       VALUES ($1, $2, $3, 'owner', $4, true)`,
       [id, name, email, two],
     )
     for (const [table, columns] of [
@@ -376,7 +378,6 @@ async function copyOwners(from: Client, to: Client) {
         `SELECT ${columns.join(", ")} FROM ${table} WHERE user_id = $1`,
         [id],
       )
-      await to.query(`DELETE FROM ${table} WHERE user_id = $1`, [id])
       for (const row of rows) {
         await to.query(
           `INSERT INTO ${table} (user_id, ${columns.join(", ")}) VALUES ($1, ${columns.map((_, index) => `$${index + 2}`).join(", ")})`,
@@ -388,29 +389,33 @@ async function copyOwners(from: Client, to: Client) {
   return people.length
 }
 
-const real = new Client(setting("DATABASE_OWNER_URL"))
 const example = new Client(inDatabase(setting("DATABASE_OWNER_URL"), NAME))
 process.env.DATABASE_URL = inDatabase(setting("DATABASE_URL"), NAME)
-await real.connect()
 await example.connect()
 try {
-  const { rows } = await example.query<{ name: string; example: boolean; orders: number }>(
-    "SELECT current_database() AS name, is_example AS example, (SELECT count(*)::int FROM orders) AS orders FROM shop_state",
+  const { rows } = await example.query<{ isExample: boolean; orders: number }>(
+    'SELECT is_example AS "isExample", (SELECT count(*)::int FROM orders) AS orders FROM shop_state',
   )
   const [state] = rows
-  if (state?.name !== NAME) throw new Error("This is not the example shop")
-  if (!state.example) {
-    if (state.orders > 0) throw new Error("There are orders that this script did not make")
-    await example.query("UPDATE shop_state SET is_example = true")
+  if (!state?.isExample && state?.orders !== 0)
+    throw new Error("There are orders that this script did not make")
+  await example.query("UPDATE shop_state SET is_example = true")
+  await emptyEverything(example)
+  await copyCatalog(example, { withExamplePrices: true })
+  console.log(`The example shop has ${await fill(example, dayOf(new Date()))} invented orders.`)
+
+  if (NAME === "shop_example") {
+    const real = new Client(setting("DATABASE_OWNER_URL"))
+    await real.connect()
+    try {
+      const owners = await copyOwners(real, example)
+      console.log(
+        owners > 0 ? "Sign in with the same email and password." : "The real shop has no owner yet.",
+      )
+    } finally {
+      await real.end()
+    }
   }
-  if (state.orders === 0) {
-    await copyCatalog(example, { withExamplePrices: true })
-    const count = await fill(example, dayOf(new Date()))
-    console.log(`The example shop has ${count} invented orders.`)
-  }
-  const owners = await copyOwners(real, example)
-  console.log(owners > 0 ? "Sign in with the same email and password." : "The real shop has no owner yet.")
 } finally {
-  await real.end()
   await example.end()
 }

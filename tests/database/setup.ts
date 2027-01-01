@@ -1,6 +1,8 @@
 import { afterAll, beforeEach, vi } from "vitest"
 
-import { connect, emptyEverything } from "./helpers"
+import { emptyEverything } from "@/scripts/empty"
+
+import { connect } from "./helpers"
 
 /*
  * These tests need PostgreSQL: `pnpm db:start` on your computer, and a service of GitHub in the checks. They only ever
@@ -9,7 +11,7 @@ import { connect, emptyEverything } from "./helpers"
 try {
   process.loadEnvFile(".env.local")
 } catch {
-  // GitHub gives the settings in another way.
+  // Then the settings have to be there already.
 }
 for (const name of ["DATABASE_URL", "DATABASE_OWNER_URL"]) {
   const address = process.env[name]

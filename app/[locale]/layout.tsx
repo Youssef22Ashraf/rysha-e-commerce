@@ -2,12 +2,9 @@ import type { Metadata, Viewport } from "next"
 import { Hepta_Slab, IBM_Plex_Sans } from "next/font/google"
 import localFont from "next/font/local"
 
-import { SiteFooter } from "@/components/layout/site-footer"
-import { SiteHeader } from "@/components/layout/site-header"
 import { sharedText } from "@/components/text"
 import { Toaster } from "@/components/ui/toaster"
 import { locales } from "@/core/locale"
-import { CartLink } from "@/features/cart/components/cart-link"
 import { getLocale, getText } from "@/lib/get-locale"
 import { siteText } from "@/lib/site"
 import { isPublic, siteUrl } from "@/lib/site-url"
@@ -54,7 +51,8 @@ export const viewport: Viewport = { themeColor: "#521b16" }
 
 export const generateStaticParams = () => locales.map((locale) => ({ locale }))
 
-export default async function RootLayout({ children, drawer }: LayoutProps<"/[locale]">) {
+/** The language, the fonts and the theme. The shop and the dashboard each add what stands around their pages. */
+export default async function RootLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = await getLocale()
   return (
     <html
@@ -68,18 +66,7 @@ export default async function RootLayout({ children, drawer }: LayoutProps<"/[lo
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-dvh flex-col font-sans antialiased">
-        <a
-          href="#content"
-          className="sr-only z-50 rounded-md bg-ochre px-4 py-3 font-medium text-black focus:not-sr-only focus:absolute focus:start-3 focus:top-3"
-        >
-          {sharedText[locale].skipToContent}
-        </a>
-        <SiteHeader actions={<CartLink />} />
-        <main id="content" className="grow">
-          {children}
-        </main>
-        <SiteFooter />
-        {drawer}
+        {children}
         <Toaster label={sharedText[locale].messages} />
       </body>
     </html>

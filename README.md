@@ -64,13 +64,13 @@ same Arabic word. `features/catalog/search-words.ts` decides which texts of a pi
 at once, and words that people search for but that our texts do not have, such as "koran" or "gift". Extra words for one
 piece are with the piece.
 
-The cart has an address too. Opened from a page of the shop, it unrolls over that page (`app/[locale]/@drawer`), and
-Back closes it. A refresh or a direct link shows it as a page of its own (`app/[locale]/cart`).
+The cart has an address too. Opened from a page of the shop, it unrolls over that page (`app/[locale]/(shop)/@drawer`), and
+Back closes it. A refresh or a direct link shows it as a page of its own (`app/[locale]/(shop)/cart`).
 
 ## Two languages
 
 Every page exists in English and in Arabic: `/shop` is English and `/ar/shop` is Arabic. Both come from the same file
-in `app/[locale]`.
+in `app/[locale]`. The pages of the shop are in `(shop)`, which is not part of any address.
 
 - Texts are in files that end in `text.ts` or `text.tsx`, next to the feature or page that shows them, with English and
   Arabic side by side. The names of the pages are in `lib/site.ts`, and the texts of the collections and pieces are in

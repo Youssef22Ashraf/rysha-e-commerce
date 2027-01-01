@@ -1,16 +1,23 @@
-import { toCsv } from "@/core/csv"
 import type { Locale } from "@/core/locale"
 import { dayOf } from "@/core/period"
 import { addressIn } from "@/lib/pages"
+import { toSpreadsheet, type Cell } from "@/lib/spreadsheet"
 
-type Rows = Parameters<typeof toCsv>[0]
+interface FileAnswer {
+  /** In the name of the file. */
+  readonly name: "orders" | "money"
+  readonly title: string
+  readonly locale: Locale
+  readonly head: readonly string[]
+  readonly rows: readonly (readonly Cell[])[]
+}
 
 /** A table that the browser saves as a file. Nobody in between may keep a copy, because names stand in it. */
-export const fileAnswer = (name: string, rows: Rows): Response =>
-  new Response(toCsv(rows), {
+export const fileAnswer = ({ name, title, locale, head, rows }: FileAnswer): Response =>
+  new Response(toSpreadsheet({ name: title, isRightToLeft: locale === "ar", head, rows }), {
     headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="rysha-${name}-${dayOf(new Date())}.csv"`,
+      "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": `attachment; filename="rysha-${name}-${dayOf(new Date())}.xlsx"`,
       "Cache-Control": "no-store",
     },
   })
@@ -18,6 +25,3 @@ export const fileAnswer = (name: string, rows: Rows): Response =>
 /** Somebody who may not have the file goes to the first page, which asks for a sign-in. */
 export const noFile = (locale: Locale): Response =>
   new Response(null, { status: 307, headers: { Location: addressIn(locale, "/dashboard") } })
-
-/** Whole piastres or cents as an amount that Excel can add up. */
-export const inFile = (amount: number): number => amount / 100

@@ -112,6 +112,11 @@ test("a cancelled order says why, and reminds of the money to give back", async 
   await expect(sum(page, "Paid")).toHaveText("EGP 400.00")
 
   await page.getByRole("button", { name: "Cancel the order" }).click()
+  await expect(page.getByText("This cannot be undone.")).toBeVisible()
+  await page.getByRole("button", { name: "Go back" }).click()
+  // The keyboard goes on where it was.
+  await expect(page.getByRole("button", { name: "Cancel the order" })).toBeFocused()
+  await page.getByRole("button", { name: "Cancel the order" }).click()
   await page.getByRole("button", { name: "Cancel the order" }).click()
   await expect(page.getByLabel("Why?")).toBeFocused()
   await page.getByLabel("Why?").fill("The event was moved")
@@ -121,9 +126,20 @@ test("a cancelled order says why, and reminds of the money to give back", async 
 
   await page.getByRole("button", { name: "Give money back" }).click()
   await expect(page.getByLabel("Amount")).toHaveValue("400")
-  await page.getByRole("button", { name: "Save the payment" }).click()
+  await page.getByRole("button", { name: "Save the refund" }).click()
   await expect(sum(page, "To give back")).toHaveCount(0)
   await expect(page.getByText("Given back").first()).toBeVisible()
+})
+
+test("prices of one currency never stay for the other one", async ({ page }) => {
+  await page.goto("/dashboard/orders/new")
+  await page.getByLabel("Piece", { exact: true }).selectOption("Pharaonic Cartouche & Lotus")
+  await page.getByLabel("Size").selectOption({ index: 1 })
+  await page.getByLabel(/^Price for one/).fill("333")
+  await page.getByLabel(/^Delivery fee/).fill("65")
+  await page.getByLabel("Currency").selectOption("US dollars")
+  await expect(page.getByLabel(/^Price for one/)).not.toHaveValue("333")
+  await expect(page.getByLabel(/^Delivery fee/)).toHaveValue("")
 })
 
 test("details change, and a note stays with the order", async ({ page }) => {

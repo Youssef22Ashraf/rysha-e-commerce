@@ -25,6 +25,13 @@ test("a new piece is added, counted, priced and written into the history", async
   await panel.getByLabel("Finished pieces on the shelf").fill("3")
   await panel.getByRole("button", { name: "Save", exact: true }).click()
   await expect(panel.getByText("On the shelf: 3")).toBeVisible()
+  await panel.getByRole("button", { name: "Count" }).click()
+  await panel.getByLabel("Finished pieces on the shelf").fill("1")
+  await panel.getByRole("button", { name: "Save", exact: true }).click()
+  await expect(panel.getByText("On the shelf: 1")).toBeVisible()
+  await page.getByRole("link", { name: "Only what is running out" }).click()
+  await expect(page).toHaveURL(/shelf=low/)
+  await expect(panel).toBeVisible()
 
   await panel.getByRole("link", { name: "Change" }).click()
   await page.getByLabel("Price in pounds").fill("750")

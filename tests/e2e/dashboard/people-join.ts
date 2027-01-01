@@ -41,7 +41,7 @@ async function joinAsGuest(browser: Browser, link: string, person: PersonOfTests
   await late.getByLabel("Your name").fill("Somebody else")
   await late.getByLabel("Choose a password").fill("a password that is long enough")
   await late.getByRole("button", { name: "Create my account" }).click()
-  await expect(problemOn(late)).toContainText("This link was used already")
+  await expect(problemOn(late)).toContainText("This link no longer works")
   await late.close()
 }
 
@@ -73,9 +73,14 @@ test("the owner joins, protects the account and invites the others", async ({ pa
     await page.goto("/dashboard/people")
     await page.getByRole("button", { name: "Invite somebody" }).click()
     await page.getByLabel("Email address").fill(people[person].email)
-    await page.getByLabel("Role").selectOption(role)
+    await page.getByLabel("Role", { exact: true }).selectOption(role)
     await page.getByRole("button", { name: "Make the link" }).click()
     const invitation = await page.getByLabel("Link", { exact: true }).inputValue()
+    // After this one, the form is there again for the next person.
+    await page.getByRole("button", { name: "Done" }).click()
+    await expect(page.getByRole("button", { name: "Invite somebody" })).toBeFocused()
+    await page.getByRole("button", { name: "Invite somebody" }).click()
+    await expect(page.getByLabel("Email address")).toBeFocused()
     await joinAsGuest(browser, invitation, person, firstPage)
   }
 })

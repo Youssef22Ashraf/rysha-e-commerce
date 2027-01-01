@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 
-import { expect } from "../fixtures"
+import { expect, problemOn } from "../fixtures"
 import { browserOf, ownAddress, people, signInAsOwner, test } from "./people"
 
 test.describe("staff", () => {
@@ -10,6 +10,8 @@ test.describe("staff", () => {
     await page.goto("/dashboard/orders")
     const menu = page.getByRole("navigation", { name: "Dashboard" }).getByRole("link")
     await expect(menu).toHaveText(["Orders", "To make", "Pieces", "My account"])
+    await expect(page.getByRole("main").getByText(/^\d+ orders$/)).toBeVisible()
+    await expect(page.getByRole("link", { name: /Excel/ })).toHaveCount(0)
     await page.goto("/dashboard/pieces")
     await expect(page.getByRole("button", { name: "Count" }).first()).toBeVisible()
     await expect(page.getByRole("link", { name: "Add a piece" })).toHaveCount(0)
@@ -46,6 +48,39 @@ test.describe("artists", () => {
   })
 })
 
+test("a new link for an invitation is shown, and the old one stops working", async ({ page, browser }) => {
+  const email = `${randomUUID()}@example.com`
+  await page.goto("/dashboard/sign-in")
+  await signInAsOwner(page)
+  await page.goto("/dashboard/people")
+  await page.getByRole("button", { name: "Invite somebody" }).click()
+  await page.getByLabel("Email address").fill(email)
+  await page.getByRole("button", { name: "Make the link" }).click()
+  const link = page.getByLabel("Link", { exact: true })
+  const first = await link.inputValue()
+  await page.getByRole("button", { name: "Done" }).click()
+
+  const waiting = page.getByRole("listitem").filter({ hasText: email })
+  await waiting.getByRole("button", { name: "Make a new link" }).click()
+  await waiting.getByRole("button", { name: "Make the link" }).click()
+  await expect(link).toBeVisible()
+  const second = await link.inputValue()
+  expect(second).not.toBe(first)
+
+  const theirs = await browser.newPage(ownAddress())
+  await theirs.goto(first)
+  await theirs.getByLabel("Your name").fill("Too late")
+  await theirs.getByLabel("Choose a password").fill("a password that is long enough")
+  await theirs.getByRole("button", { name: "Create my account" }).click()
+  await expect(problemOn(theirs)).toContainText("This link no longer works")
+  // The other language keeps the link.
+  await theirs.goto(second)
+  await theirs.getByRole("link", { name: "العربية" }).click()
+  await expect(theirs).toHaveURL(second.replace("/dashboard", "/ar/dashboard"))
+  await expect(theirs.getByLabel("اسمك")).toBeVisible()
+  await theirs.close()
+})
+
 test("somebody who is switched off is out at once, and comes back with the same account", async ({
   page,
   browser,
@@ -78,6 +113,15 @@ test("somebody who is switched off is out at once, and comes back with the same 
 
   await person.getByRole("button", { name: "Switch on again" }).click()
   await expect(person.getByText("Staff", { exact: true })).toBeVisible()
+
+  // A link for a new password does not ask for the name again.
+  await person.getByRole("button", { name: "New password link" }).click()
+  await person.getByRole("button", { name: "Make the link" }).click()
+  const reset = await browser.newPage(ownAddress())
+  await reset.goto(await page.getByLabel("Link", { exact: true }).inputValue())
+  await expect(reset.getByLabel("New password")).toBeVisible()
+  await expect(reset.getByLabel("Your name")).toHaveCount(0)
+  await reset.close()
   await theirs.getByLabel("Email").fill(email)
   await theirs.getByLabel("Password", { exact: true }).fill("a door that opens and closes")
   await theirs.getByRole("button", { name: "Sign in" }).click()

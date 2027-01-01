@@ -29,6 +29,7 @@ export const pieceText = translated({
         two: "قطعتان",
         few: (count) => `${count} قطع`,
         many: (count) => `${count} قطعة`,
+        hundreds: (count) => `${count} قطعة`,
       }),
     sizes: (count) =>
       countInArabic(count, {
@@ -37,6 +38,7 @@ export const pieceText = translated({
         two: "مقاسان",
         few: (count) => `${count} مقاسات`,
         many: (count) => `${count} مقاسًا`,
+        hundreds: (count) => `${count} مقاس`,
       }),
     size: ({ widthCm, heightCm }) => `${widthCm} × ${heightCm} سم`,
     papyrus: { natural: "بردي طبيعي", aged: "بردي معتّق" },
@@ -131,6 +133,7 @@ export const catalogText = translated({
         two: "اعرض قطعتين",
         few: (count) => `اعرض ${count} قطع`,
         many: (count) => `اعرض ${count} قطعة`,
+        hundreds: (count) => `اعرض ${count} قطعة`,
       }),
     sortBy: "ترتيب حسب",
     sort: {

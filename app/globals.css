@@ -28,11 +28,31 @@
   --color-water: #b7d6c8;
   --color-link-line: #c17a1f;
 
+  /* States. They always come with a word or a sign. */
+  --color-good: #1c6b3f;
+  --color-alert: #a32218;
+
   /* Lies over the page behind an open sheet. */
   --color-shade: rgb(42 15 12 / 0.6);
 
   --radius-md: 0.1875rem;
   --radius-lg: 0.25rem;
+}
+
+/* `static`, because the charts write these names while the page is made, where Tailwind does not see them. */
+@theme static {
+  /* Charts. Tested for colour-blind readers on both backgrounds, in this order. Each category keeps its colour,
+     and charts that show only one thing have the main one. */
+  --color-chart-main: #7a2a1c;
+  --color-chart-0: #8b7b70;
+  --color-chart-1: #b4552f;
+  --color-chart-2: #1f78b0;
+  --color-chart-3: #2f8a5b;
+  --color-chart-4: #7d4f9e;
+  --color-chart-5: #d99a1c;
+  --color-chart-6: #d3577f;
+  --color-chart-before: #a99c8d;
+  --color-chart-grid: #dde3d0;
 }
 
 /* The Arabic fonts have only Arabic letters, so numbers and English letters come from the font behind them. */
@@ -72,6 +92,21 @@
   color: var(--color-foreground);
 }
 
+/* The dashboard shows much on one screen, so its headings are smaller than those of the shop. */
+@utility dense {
+  & h1 {
+    font-size: clamp(1.625rem, 1.45rem + 0.8vw, 2.125rem);
+  }
+
+  & h2 {
+    font-size: 1.1875rem;
+  }
+
+  & h3 {
+    font-size: 1rem;
+  }
+}
+
 /* A drawn sheet. It has the same colours by day and by night. Lines in ochre would get lost on it. */
 @utility on-papyrus {
   --color-background: #eef2e4;
@@ -86,6 +121,8 @@
   --color-ring: #521b16;
   --color-link-line: #8f3a22;
   --color-ink: #2a0f0c;
+  --color-good: #1c6b3f;
+  --color-alert: #8f1a12;
 
   color-scheme: only light;
   color: var(--color-foreground);
@@ -131,6 +168,18 @@
     --color-link-line: #e5a048;
     --color-ink: #f1e6d2;
     --color-shade: rgb(0 0 0 / 0.6);
+    --color-chart-main: #ecd3a4;
+    --color-chart-0: #9b8a7e;
+    --color-chart-1: #d9703a;
+    --color-chart-2: #3f97c9;
+    --color-chart-3: #2f9a62;
+    --color-chart-4: #9a79d0;
+    --color-chart-5: #c4921f;
+    --color-chart-6: #dc5f88;
+    --color-chart-before: #86756a;
+    --color-chart-grid: #412e27;
+    --color-good: #74cf9b;
+    --color-alert: #ff9d8c;
 
     color-scheme: dark;
   }

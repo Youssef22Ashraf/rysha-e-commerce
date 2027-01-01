@@ -18,6 +18,9 @@ export const sharedText = translated({
     searchHint: "Search in English or Arabic",
     darkTheme: "Dark colours",
     lightTheme: "Light colours",
+    showTable: "Show as table",
+    showChart: "Show as chart",
+    chartKeys: "The arrow keys show the numbers of each part.",
   },
   ar: {
     skipToContent: "انتقل إلى المحتوى",
@@ -35,5 +38,8 @@ export const sharedText = translated({
     searchHint: "ابحث بالعربية أو بالإنجليزية",
     darkTheme: "ألوان داكنة",
     lightTheme: "ألوان فاتحة",
+    showTable: "اعرض كجدول",
+    showChart: "اعرض كرسم",
+    chartKeys: "تعرض مفاتيح الأسهم أرقام كل جزء.",
   },
 })

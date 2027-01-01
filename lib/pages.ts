@@ -17,8 +17,11 @@ export type Page = "/" | StaticPage | `/collections/${string}` | `/product/${str
 /** Next.js knows which pages exist. This line fails the type check when one of the pages above does not. */
 export type PageFile = PageProps<`/[locale]${StaticPage}`>
 
+/** The pages for the people who run the shop. They are in no menu, no sitemap and no search engine. */
+export type DashboardPage = "/dashboard" | `/dashboard/${string}`
+
 /** A page, and maybe the choices of the visitor, such as ?size=30x40, or a place on the page, such as #search. */
-export type PageAddress = Page | `${Page}${"?" | "#"}${string}`
+export type PageAddress = Page | DashboardPage | `${Page | DashboardPage}${"?" | "#"}${string}`
 
 /** The words of a search are in the address of the shop: /shop?q=lotus. */
 export const SEARCH_PARAM = "q"

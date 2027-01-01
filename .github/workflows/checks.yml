@@ -14,6 +14,8 @@ concurrency:
 
 env:
   NEXT_TELEMETRY_DISABLED: 1
+  # A PostgreSQL that lives as long as one job. Nobody outside can reach it, so its password is no secret.
+  DATABASE_ADMIN_URL: postgresql://postgres:only-for-this-job@127.0.0.1:5432/postgres
 
 jobs:
   code:
@@ -26,8 +28,6 @@ jobs:
         include:
           - name: Types and code style
             run: pnpm typecheck && pnpm lint && pnpm format:check
-          - name: Unit tests
-            run: pnpm test:coverage
           - name: Security audit
             run: pnpm audit --prod --audit-level high
     steps:
@@ -40,10 +40,18 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: ${{ matrix.run }}
 
-  browser:
-    name: Build and browser tests
+  rules:
+    name: Unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    services:
+      postgres: &postgres
+        image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          POSTGRES_PASSWORD: only-for-this-job
+          POSTGRES_INITDB_ARGS: --locale-provider=builtin --builtin-locale=C.UTF-8 --data-checksums
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -52,12 +60,38 @@ jobs:
           node-version-file: package.json
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm db:prepare
+      - run: pnpm test:coverage
+
+  browser:
+    name: Build and browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: &browser-steps
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      # The shop is tested without a database, and the dashboard with one. Both use the same kind of build.
+      - if: github.job == 'dashboard'
+        run: pnpm db:prepare
       - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e ${{ github.job == 'dashboard' && '--project="dashboard*"' || '' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: browser-test-report
+          name: browser-test-report-${{ github.job }}
           path: playwright-report
           retention-days: 7
+
+  dashboard:
+    name: Dashboard in the browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres: *postgres
+    steps: *browser-steps

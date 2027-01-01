@@ -6,12 +6,19 @@ import { useRef, useState, type ReactNode } from "react"
 import { PapyrusDrawer } from "@/components/papyrus/papyrus-drawer"
 import { Sheet } from "@/components/ui/sheet"
 import { pageOf } from "@/lib/pages"
-import { useText } from "@/lib/use-locale"
+import { usePage, useText } from "@/lib/use-locale"
 
 import { cartText } from "../text"
 
-/** The cart, over the page the visitor is on. It has its own address, so the Back button closes it too. */
+/**
+ * The cart, over the page the visitor is on. It has its own address, so the Back button closes it too. Next.js keeps it
+ * in its place on every later page, so it only shows while the address is the one of the cart.
+ */
 export function CartDrawer({ children }: { children: ReactNode }) {
+  return usePage() === "/cart" ? <OpenCart>{children}</OpenCart> : null
+}
+
+function OpenCart({ children }: { children: ReactNode }) {
   const router = useRouter()
   const { title } = useText(cartText)
   const [isOpen, setIsOpen] = useState(true)

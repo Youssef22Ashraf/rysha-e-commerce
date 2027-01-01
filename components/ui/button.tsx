@@ -16,6 +16,7 @@ const button = cva(
         ghost: "rounded-md hover:bg-accent",
       },
       size: {
+        sm: "h-9 px-4 text-sm",
         md: "h-11 px-6 text-sm",
         lg: "h-13 px-6 sm:px-8",
         icon: "size-11",

@@ -12,36 +12,51 @@ pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000. The shop needs no database. The dashboard at http://localhost:3000/dashboard does:
 
-| Command                       | What it does                                              |
-| ----------------------------- | --------------------------------------------------------- |
-| `pnpm dev`                    | Runs the shop and updates it while you edit               |
-| `pnpm check`                  | Checks types, code style, formatting and the shop rules   |
-| `pnpm build && pnpm test:e2e` | Builds the real shop and clicks through it like a visitor |
-| `pnpm format`                 | Formats every file                                        |
+```bash
+pnpm db:start                   # needs PostgreSQL 17 or later on your computer
+pnpm db:owner you@example.com   # prints the link for the first owner
+```
+
+| Command                       | What it does                                                                |
+| ----------------------------- | --------------------------------------------------------------------------- |
+| `pnpm dev`                    | Runs the shop and updates it while you edit                                 |
+| `pnpm check`                  | Checks types, code style, formatting, the shop rules and the database       |
+| `pnpm build && pnpm test:e2e` | Builds the real shop and clicks through it like a visitor                   |
+| `pnpm format`                 | Formats every file                                                          |
+| `pnpm db:start`, `db:stop`    | Starts and stops the database of your computer, and updates its tables      |
+| `pnpm db:owner <email>`       | Makes a link for an owner: the first one, or one who lost password or phone |
+| `pnpm db:example`             | Fills a second shop with invented orders, to try the dashboard              |
+| `pnpm db:generate`            | Writes a migration after a change in `server/db/schema`                     |
 
 ## Settings
 
-| Name       | What it does                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------- |
-| `SITE_URL` | The public address, such as `https://example.com`. Set it only in production, when we open. |
+| Name                 | What it does                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| `SITE_URL`           | The public address, such as `https://example.com`. Set it only in production, when we open. |
+| `DATABASE_URL`       | The database, for the role that may only read and write                                     |
+| `DATABASE_OWNER_URL` | The same database, for the role that owns the tables. Only the scripts use it               |
+| `BETTER_AUTH_URL`    | Where people open the dashboard                                                             |
+| `BETTER_AUTH_SECRET` | Protects the sign-in                                                                        |
 
-Without `SITE_URL`, every page asks search engines to stay away, so unfinished work never shows up in Google.
-[.env.example](.env.example) lists every setting.
+Without `SITE_URL`, every page asks search engines to stay away, so unfinished work never shows up in Google. Without
+`DATABASE_URL`, the addresses of the dashboard do not exist. [.env.example](.env.example) explains every setting, and
+`pnpm db:start` writes those of the database into `.env.local`.
 
 ## How the code is organised
 
 Each layer may only use the layers below it. The linter enforces this.
 
-| Folder        | What belongs there                                                             |
-| ------------- | ------------------------------------------------------------------------------ |
-| `app/`        | One file per page address. Loads data and puts features together, nothing else |
-| `features/`   | Parts of the shop, such as `catalog`, `cart`, `checkout` and `home`            |
-| `components/` | Shared layout and interface parts that know nothing about the shop             |
-| `lib/`        | Site details, page addresses, languages and small helpers                      |
-| `core/`       | Shop rules such as money, cart, prices and search. Plain TypeScript with tests |
-| `tests/`      | Browser tests for real customer journeys, and a check of all texts             |
+| Folder        | What belongs there                                                                    |
+| ------------- | ------------------------------------------------------------------------------------- |
+| `app/`        | One file per page address. Loads data and puts features together, nothing else        |
+| `features/`   | Parts of the shop, such as `catalog`, `cart`, `checkout`, `home` and `dashboard`      |
+| `server/`     | The database, the sign-in, and everything that changes orders, money or stock         |
+| `components/` | Shared layout and interface parts that know nothing about the shop                    |
+| `lib/`        | Site details, page addresses, languages and small helpers                             |
+| `core/`       | Shop rules such as money, cart, prices and search. Plain TypeScript with tests        |
+| `tests/`      | Browser tests for real journeys, tests with a real database, and a check of all texts |
 
 Three rules keep money correct:
 
@@ -64,13 +79,36 @@ same Arabic word. `features/catalog/search-words.ts` decides which texts of a pi
 at once, and words that people search for but that our texts do not have, such as "koran" or "gift". Extra words for one
 piece are with the piece.
 
-The cart has an address too. Opened from a page of the shop, it unrolls over that page (`app/[locale]/@drawer`), and
-Back closes it. A refresh or a direct link shows it as a page of its own (`app/[locale]/cart`).
+The cart has an address too. Opened from a page of the shop, it unrolls over that page (`app/[locale]/(shop)/@drawer`), and
+Back closes it. A refresh or a direct link shows it as a page of its own (`app/[locale]/(shop)/cart`).
+
+## The dashboard
+
+`/dashboard` is for the people who run the shop: orders, payments and spending, what has to be made, pieces and the
+shelf, and charts about all of it. It is part of the shop, so it shares its languages, themes, money rules and design.
+
+- **Every way in is a door.** Only `features/**/actions.ts` and `queries.ts` may use `server/`, and only through
+  `server/gate.ts`. Each door names the one permission that it needs, checks what was typed, and answers with a result
+  instead of an error. `tests/database/doors.test.ts` tries every door with every role.
+- **Roles** are in `core/permissions.ts`. Owners see everything. Staff work with orders, payments and the shelf, without
+  totals. Artists only see what has to be made, without the customers.
+- **The steps of an order and its money** are rules in `core/order.ts`, and the database refuses what breaks them too.
+  Changes run in `SERIALIZABLE` transactions, so two people can never sell the last piece twice.
+- **Money is never deleted.** A wrong payment is crossed out, with the name of the person and the time. The history only
+  grows, and the role of the running shop cannot change it.
+- **Pounds and dollars are never added up.** Every chart shows one currency. "Sales" counts orders on their day, without
+  delivery and without lost orders. "Received" counts payments on the day the money came.
+- **Invented numbers say so.** `pnpm db:example` fills `shop_example`, and every page there has a banner. The real shop
+  starts empty. The tests use `shop_test` and `shop_browser`.
+
+To change a table, edit `server/db/schema`, run `pnpm db:generate` and read the SQL that it wrote. First add the new
+column, release, and only later remove the old one, because the running shop uses the tables until the new one is ready.
+A migration that was merged never changes again.
 
 ## Two languages
 
 Every page exists in English and in Arabic: `/shop` is English and `/ar/shop` is Arabic. Both come from the same file
-in `app/[locale]`.
+in `app/[locale]`. The pages of the shop are in `(shop)`, which is not part of any address.
 
 - Texts are in files that end in `text.ts` or `text.tsx`, next to the feature or page that shows them, with English and
   Arabic side by side. The names of the pages are in `lib/site.ts`, and the texts of the collections and pieces are in

@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798831201284,
+      "tag": "0000_first_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798831273570,
+      "tag": "0001_protection",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798840012009,
+      "tag": "0002_kept_money_and_real_days",
+      "breakpoints": true
+    }
+  ]
+}

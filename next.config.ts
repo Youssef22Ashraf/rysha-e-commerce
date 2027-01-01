@@ -33,7 +33,7 @@ const nextConfig: NextConfig = {
       { source: "/", destination: "/en" },
       // A piece or a collection is never a file, so a link copied with a full stop still gets our own 404 page.
       { source: "/:section(product|collections)/:slug", destination: "/en/:section/:slug" },
-      { source: "/:page((?!(?:en|ar)(?:/|$)|_next|_vercel|.*\\.).*)", destination: "/en/:page" },
+      { source: "/:page((?!(?:en|ar|api)(?:/|$)|_next|_vercel|.*\\.).*)", destination: "/en/:page" },
     ],
   }),
   headers: async () => [
@@ -46,6 +46,14 @@ const nextConfig: NextConfig = {
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
       ],
     },
+    // Search engines never list the dashboard, and no browser or server keeps a copy of its pages.
+    ...["/dashboard/:path*", "/:locale(en|ar)/dashboard/:path*", "/api/:path*"].map((source) => ({
+      source,
+      headers: [
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        { key: "Cache-Control", value: "private, no-store" },
+      ],
+    })),
   ],
 }
 

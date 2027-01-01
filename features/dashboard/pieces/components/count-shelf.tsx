@@ -9,13 +9,20 @@ import { dashboardText } from "../../text"
 import { setStock } from "../actions"
 import { piecesText } from "../text"
 
+interface CountShelfProps {
+  sizeId: string
+  /** The piece and its size, for screen readers. */
+  about: string
+  available: number | null
+}
+
 /** Writes down how many finished pieces somebody has just counted. */
-export function CountShelf({ sizeId, available }: { sizeId: string; available: number | null }) {
+export function CountShelf({ sizeId, about, available }: CountShelfProps) {
   const locale = useLocale()
   const text = piecesText[locale]
   return (
     // Another number brings another form.
-    <Opener key={available} label={text.count} size="sm">
+    <Opener key={available} label={text.count} about={about} size="sm">
       {(close) => (
         <DoorForm
           door={setStock}

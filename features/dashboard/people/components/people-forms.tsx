@@ -7,6 +7,7 @@ import { Field, Input, Select } from "@/components/ui/field"
 import { roles, type Role } from "@/core/permissions"
 import { useLocale } from "@/lib/use-locale"
 
+import { ButtonWords } from "../../components/button-words"
 import { DoorForm } from "../../components/door-form"
 import { Opener } from "../../components/opener"
 import { ProblemMessage } from "../../components/problem-message"
@@ -54,7 +55,13 @@ export function Invite() {
     <Opener label={text.invite} variant="primary">
       {(close) =>
         token ? (
-          <LinkToSend token={token} onDone={close} />
+          <LinkToSend
+            token={token}
+            onDone={() => {
+              setToken(undefined)
+              close()
+            }}
+          />
         ) : (
           <DoorForm
             door={invite}
@@ -101,11 +108,13 @@ function LinkButton<Input>({
   door,
   input,
   label,
+  about,
   question,
 }: {
   door: (input: Input) => ReturnType<typeof invite>
   input: Input
   label: string
+  about: string
   question: string
 }) {
   const locale = useLocale()
@@ -114,7 +123,7 @@ function LinkButton<Input>({
   const [token, setToken] = useState<string>()
   const { send, isBusy, failure } = useDoor(door, { onDone: (answer) => setToken(answer.token) })
   return (
-    <Opener label={label} size="sm">
+    <Opener label={label} about={about} size="sm">
       {(close) =>
         token ? (
           <LinkToSend
@@ -146,7 +155,15 @@ function LinkButton<Input>({
 /** For an invitation that was lost or is too old. The link before it stops working. */
 export function InviteAgain({ email, role }: { email: string; role: Role }) {
   const text = peopleText[useLocale()]
-  return <LinkButton door={invite} input={{ email, role }} label={text.newLink} question={text.inviteText} />
+  return (
+    <LinkButton
+      door={invite}
+      input={{ email, role }}
+      label={text.newLink}
+      about={email}
+      question={`${text.inviteText} ${text.oldLink}`}
+    />
+  )
 }
 
 interface PersonActionsProps {
@@ -158,7 +175,9 @@ export function PersonActions({ person: { id, name, role, active } }: PersonActi
   const locale = useLocale()
   const text = peopleText[locale]
   const words = dashboardText[locale]
-  const { send, isBusy, failure } = useDoor(setActive)
+  const { send, isBusy, failure } = useDoor(setActive, {
+    success: active ? text.switchedOff : text.switchedOn,
+  })
   if (!active) {
     return (
       <div className="flex flex-col items-start gap-3">
@@ -169,7 +188,7 @@ export function PersonActions({ person: { id, name, role, active } }: PersonActi
           aria-disabled={isBusy}
           onClick={() => !isBusy && send({ id, active: true })}
         >
-          {text.switchOn}
+          <ButtonWords label={text.switchOn} about={name} />
         </Button>
         <ProblemMessage failure={failure} />
       </div>
@@ -177,7 +196,7 @@ export function PersonActions({ person: { id, name, role, active } }: PersonActi
   }
   return (
     <div className="flex flex-wrap gap-3">
-      <Opener label={text.changeRole} size="sm">
+      <Opener label={text.changeRole} about={name} size="sm">
         {(close) => (
           <DoorForm
             door={changeRole}
@@ -196,9 +215,10 @@ export function PersonActions({ person: { id, name, role, active } }: PersonActi
         door={makeResetLink}
         input={{ id }}
         label={text.newPassword}
+        about={name}
         question={text.newPasswordText(name)}
       />
-      <Opener label={text.switchOff} size="sm" variant="ghost">
+      <Opener label={text.switchOff} about={name} size="sm" variant="ghost">
         {(close) => (
           <div className="flex flex-col gap-3 rounded-md border bg-background p-4">
             <p className="max-w-prose">{text.switchOffText(name)}</p>

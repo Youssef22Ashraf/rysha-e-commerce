@@ -4,13 +4,15 @@ import Image from "next/image"
 import { Panel } from "@/components/charts/chart-panel"
 import { Link } from "@/components/link"
 import { Button } from "@/components/ui/button"
-import type { Locale } from "@/core/locale"
+import { comma, type Locale } from "@/core/locale"
 import { formatMoney, money } from "@/core/money"
+import { isRunningOut } from "@/core/stock"
 import { formatCount } from "@/lib/format"
 import { getLocale } from "@/lib/get-locale"
 import { cn } from "@/lib/utils"
 
 import { categoryColour } from "../../charts"
+import { ButtonWords } from "../../components/button-words"
 import { PageHead } from "../../components/page-head"
 import type { Choices } from "../../filters"
 import { newOrderText } from "../../orders/text"
@@ -19,21 +21,19 @@ import { piecesText } from "../text"
 import { CategoryForm } from "./category-form"
 import { CountShelf } from "./count-shelf"
 
-const isSoldOut = ({ available, active }: PieceRow["sizes"][number]) => active && available === 0
-
 /** Every piece with its sizes, its prices, and what stands on the shelf. */
 export async function Pieces({ choices }: { choices: Choices }) {
   const locale = await getLocale()
   const text = piecesText[locale]
   const { pieces, categories, canChange } = await getPieces()
-  const onlySoldOut = choices.shelf === "empty"
-  const shown = onlySoldOut ? pieces.filter(({ active, sizes }) => active && sizes.some(isSoldOut)) : pieces
+  const onlyLow = choices.shelf === "low"
+  const shown = onlyLow ? pieces.filter(({ active, sizes }) => active && sizes.some(isRunningOut)) : pieces
   return (
     <>
       <PageHead title={text.title} text={text.text}>
         <Button asChild variant="outline">
-          <Link href={onlySoldOut ? "/dashboard/pieces" : "/dashboard/pieces?shelf=empty"}>
-            {onlySoldOut ? text.showAll : text.shelfFilter}
+          <Link href={onlyLow ? "/dashboard/pieces" : "/dashboard/pieces?shelf=low"}>
+            {onlyLow ? text.showAll : text.shelfFilter}
           </Link>
         </Button>
         {canChange && (
@@ -50,7 +50,7 @@ export async function Pieces({ choices }: { choices: Choices }) {
         {text.website}
       </p>
       {shown.length === 0 && (
-        <p className="text-muted-foreground">{onlySoldOut ? text.nothingSoldOut : text.nothingYet}</p>
+        <p className="text-muted-foreground">{onlyLow ? text.nothingRunsOut : text.nothingYet}</p>
       )}
       <div className="grid gap-4 xl:grid-cols-2">
         {shown.map((piece) => (
@@ -86,6 +86,7 @@ interface PiecePanelProps {
 function PiecePanel({ piece, category, canChange, locale }: PiecePanelProps) {
   const text = piecesText[locale]
   const { id, nameEn, nameAr, photo, takesName, active, sizes } = piece
+  const name = locale === "ar" ? nameAr : nameEn
   return (
     <Panel>
       <div className="flex items-start gap-4">
@@ -94,7 +95,7 @@ function PiecePanel({ piece, category, canChange, locale }: PiecePanelProps) {
         )}
         <div className="min-w-0 grow">
           <h2>
-            <bdi>{locale === "ar" ? nameAr : nameEn}</bdi>
+            <bdi>{name}</bdi>
           </h2>
           <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
             {category && (
@@ -109,22 +110,32 @@ function PiecePanel({ piece, category, canChange, locale }: PiecePanelProps) {
         </div>
         {canChange && (
           <Button asChild variant="outline" size="sm">
-            <Link href={`/dashboard/pieces/${id}`}>{text.change}</Link>
+            <Link href={`/dashboard/pieces/${id}`}>
+              <ButtonWords label={text.change} about={name} />
+            </Link>
           </Button>
         )}
       </div>
       <ul className="mt-3 divide-y">
         {sizes.map((size) => (
-          <Size key={size.id} size={size} locale={locale} />
+          <Size key={size.id} name={name} size={size} locale={locale} />
         ))}
       </ul>
     </Panel>
   )
 }
 
-function Size({ size, locale }: { size: PieceRow["sizes"][number]; locale: Locale }) {
+interface SizeProps {
+  /** Of the piece. */
+  name: string
+  size: PieceRow["sizes"][number]
+  locale: Locale
+}
+
+function Size({ name, size, locale }: SizeProps) {
   const text = piecesText[locale]
   const { id, widthCm, heightCm, priceEgp, priceUsd, available, active } = size
+  const sizeName = newOrderText[locale].sizeName(widthCm, heightCm)
   const prices = [
     priceEgp === null ? null : formatMoney(money(priceEgp, "EGP"), locale),
     priceUsd === null ? null : formatMoney(money(priceUsd, "USD"), locale),
@@ -134,7 +145,7 @@ function Size({ size, locale }: { size: PieceRow["sizes"][number]; locale: Local
       className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5", !active && "text-muted-foreground")}
     >
       <span className="min-w-0 grow basis-22">
-        <span className="block font-medium">{newOrderText[locale].sizeName(widthCm, heightCm)}</span>
+        <span className="block font-medium">{sizeName}</span>
         {!active && <span className="text-sm">{text.notOffered}</span>}
       </span>
       <span className="min-w-0 basis-22 text-sm tabular-nums">
@@ -151,7 +162,7 @@ function Size({ size, locale }: { size: PieceRow["sizes"][number]; locale: Local
       <span className="min-w-0 basis-28 text-sm">
         {available === null ? (
           <span className="text-muted-foreground">{text.madeToOrder}</span>
-        ) : isSoldOut(size) ? (
+        ) : active && available === 0 ? (
           <span className="font-medium text-alert">{text.soldOut}</span>
         ) : (
           <>
@@ -159,7 +170,7 @@ function Size({ size, locale }: { size: PieceRow["sizes"][number]; locale: Local
           </>
         )}
       </span>
-      <CountShelf sizeId={id} available={available} />
+      <CountShelf sizeId={id} about={`${name}${comma[locale]}${sizeName}`} available={available} />
     </li>
   )
 }

@@ -1,6 +1,7 @@
 import { channels, orderSteps, type Channel } from "@/core/order"
 import type { OrderFilter, OrderGroup } from "@/core/order-filter"
 import {
+  FIRST_DAY,
   isDay,
   isPeriodName,
   periodBefore,
@@ -10,7 +11,8 @@ import {
   type Period,
   type PeriodName,
 } from "@/core/period"
-import { isCountry } from "@/core/places"
+import { isCountry, NO_GOVERNORATE } from "@/core/places"
+import { westernDigits } from "@/core/typed-number"
 import type { PageAddress } from "@/lib/pages"
 
 /** What stands behind the question mark of an address. Anybody can type anything there. */
@@ -27,11 +29,12 @@ const oneOf = <T extends string>(list: readonly T[], value: string | undefined):
 
 const isCurrency = (value: string | undefined) => oneOf(currencies, value)
 
-/** Days that somebody chose, in the right order. */
-function ownPeriod(choices: Choices): Period | undefined {
-  const [from, to] = [one(choices.from), one(choices.to)]
-  if (!from || !to || !isDay(from) || !isDay(to)) return undefined
-  return from <= to ? { from, to } : { from: to, to: from }
+/** Days that somebody chose, in the right order, and never outside the time in which something can have happened. */
+function ownPeriod(choices: Choices, last: Day): Period | undefined {
+  const typed = [one(choices.from), one(choices.to)]
+  const [from, to] = typed.filter((day) => day !== undefined && isDay(day)).toSorted()
+  if (!from || !to || from > last || to < FIRST_DAY) return undefined
+  return { from: from < FIRST_DAY ? FIRST_DAY : from, to: to > last ? last : to }
 }
 
 interface Limits {
@@ -44,7 +47,7 @@ interface Limits {
 
 /** The choices above the charts. Everything on the page follows them. */
 export function reportFilter(choices: Choices, { today, first, currencies: used }: Limits) {
-  const own = ownPeriod(choices)
+  const own = ownPeriod(choices, today)
   const typed = one(choices.period)
   const name: PeriodName = isPeriodName(typed) ? typed : "days30"
   const period = own ?? periodOf(name, today, first)
@@ -56,6 +59,8 @@ export function reportFilter(choices: Choices, { today, first, currencies: used 
     /** Only when the shop was open all that time. Otherwise every number would look like a miracle. */
     before: before && before.from >= first ? before : undefined,
     unit: unitFor(period),
+    /** The day is not over, so "90% less than yesterday" would only frighten people. */
+    isOnlyToday: period.from === today,
     currency: isCurrency(one(choices.currency)) ?? used[0] ?? "EGP",
     category: one(choices.category),
   }
@@ -65,6 +70,7 @@ export type ReportFilter = ReturnType<typeof reportFilter>
 
 const groups = [
   ...orderSteps,
+  "sale",
   "open",
   "late",
   "to-collect",
@@ -73,7 +79,8 @@ const groups = [
 ] as const satisfies OrderGroup[]
 export const orderGroups: readonly OrderGroup[] = groups
 
-const isPlace = (place: string) => /^[A-Z]{2}(-[A-Z]{1,3})?$/.test(place) && isCountry(place.slice(0, 2))
+const isPlace = (place: string) =>
+  place === NO_GOVERNORATE || (/^[A-Z]{2}(-[A-Z]{1,3})?$/.test(place) && isCountry(place.slice(0, 2)))
 
 /** The page of a long list, the first one when somebody typed nonsense. */
 export function pageNumber(choices: Choices): number {
@@ -89,13 +96,13 @@ export function orderFilter(
   const place = one(choices.place)
   const category = one(choices.category)
   return {
-    words: one(choices.q)?.slice(0, 80),
+    words: westernDigits(one(choices.q) ?? "").slice(0, 80) || undefined,
     group: oneOf(groups, one(choices.group)),
     channel: oneOf(channels, one(choices.channel)),
     currency: isCurrency(one(choices.currency)),
     categoryId: categories.find(({ slug }) => slug === category)?.id,
     place: place && isPlace(place) ? place : undefined,
-    period: ownPeriod(choices),
+    period: ownPeriod(choices, "2099-12-31"),
     page: pageNumber(choices),
   }
 }

@@ -24,7 +24,7 @@ export function BarList({ bars }: { bars: readonly Bar[] }) {
   const largest = Math.max(1, ...bars.map(({ amount }) => amount))
   return (
     <ul className="-mx-2">
-      {bars.map(({ key, name, amount, text, more, href, colour = "var(--color-chart-1)" }) => {
+      {bars.map(({ key, name, amount, text, more, href, colour = "var(--color-chart-main)" }) => {
         const row = (
           <>
             <span className="flex items-baseline justify-between gap-4">

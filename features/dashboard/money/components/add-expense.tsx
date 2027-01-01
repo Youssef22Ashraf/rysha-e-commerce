@@ -70,7 +70,9 @@ export function AddExpense({ today, currency }: { today: Day; currency: ShopCurr
                   )}
                 </Field>
                 <Field label={text.spentOn} isWrong={isWrong("spentOn")} className="max-lg:col-span-2">
-                  {(field) => <Input {...field} name="spentOn" type="date" required defaultValue={today} />}
+                  {(field) => (
+                    <Input {...field} name="spentOn" type="date" max={today} required defaultValue={today} />
+                  )}
                 </Field>
                 <Field
                   label={text.note}

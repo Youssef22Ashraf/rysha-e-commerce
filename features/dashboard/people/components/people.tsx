@@ -34,7 +34,8 @@ export async function People() {
           <h2 className="mb-3">{text.waiting}</h2>
           <ul className="space-y-4">
             {invitations.map(({ id, email, role, expiresAt }) => (
-              <li key={id}>
+              // A new link is a new invitation, but the same person, so the link stays open until it is copied.
+              <li key={email ?? id}>
                 <Panel>
                   <p className="font-medium">
                     <bdi>{email}</bdi>
@@ -89,7 +90,7 @@ function PersonPanel({ person, isMe, locale }: PersonPanelProps) {
           <Shield aria-hidden="true" className={cn("size-4", hasTwoSteps ? "text-good" : "text-alert")} />
           {hasTwoSteps ? text.twoSteps : text.noTwoSteps}
         </span>
-        <span>{lastSignIn ? text.lastSignIn(formatMoment(lastSignIn, locale)) : text.neverSignedIn}</span>
+        <span>{lastSignIn ? text.lastSignIn(formatMoment(lastSignIn, locale)) : text.notSignedIn}</span>
       </p>
       <div className="mt-4">
         {isMe ? (

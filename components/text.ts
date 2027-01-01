@@ -20,6 +20,7 @@ export const sharedText = translated({
     lightTheme: "Light colours",
     showTable: "Show as table",
     showChart: "Show as chart",
+    chartKeys: "The arrow keys show the numbers of each part.",
   },
   ar: {
     skipToContent: "انتقل إلى المحتوى",
@@ -39,5 +40,6 @@ export const sharedText = translated({
     lightTheme: "ألوان فاتحة",
     showTable: "اعرض كجدول",
     showChart: "اعرض كرسم",
+    chartKeys: "تعرض مفاتيح الأسهم أرقام كل جزء.",
   },
 })

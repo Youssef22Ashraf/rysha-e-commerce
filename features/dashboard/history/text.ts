@@ -28,6 +28,8 @@ export const historyText = translated({
     fields: {
       nameEn: "English name",
       nameAr: "Arabic name",
+      category: "Category",
+      takesName: "With a name",
       active: "Offered",
       priceEgp: "Price in pounds",
       priceUsd: "Price in dollars",
@@ -65,6 +67,8 @@ export const historyText = translated({
     fields: {
       nameEn: "الاسم الإنجليزي",
       nameAr: "الاسم العربي",
+      category: "الفئة",
+      takesName: "باسم العميل",
       active: "معروض",
       priceEgp: "السعر بالجنيه",
       priceUsd: "السعر بالدولار",

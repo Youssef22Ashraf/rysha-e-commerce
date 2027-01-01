@@ -17,6 +17,7 @@ export function CategoryForm({ category }: { category?: Category }) {
   return (
     <Opener
       label={category ? text.change : text.addCategory}
+      about={category && (locale === "ar" ? category.nameAr : category.nameEn)}
       size="sm"
       variant={category ? "ghost" : "outline"}
     >

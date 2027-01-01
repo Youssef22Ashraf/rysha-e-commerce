@@ -17,7 +17,15 @@ interface Contact {
   readonly note: string | null
 }
 
-export function ChangeDetails({ id, contact, dueOn }: { id: string; contact: Contact; dueOn: Day | null }) {
+interface ChangeDetailsProps {
+  id: string
+  /** The last change that this page shows. The details are only saved when nobody changed them since. */
+  seen: string
+  contact: Contact
+  dueOn: Day | null
+}
+
+export function ChangeDetails({ id, seen, contact, dueOn }: ChangeDetailsProps) {
   const locale = useLocale()
   const text = orderText[locale]
   const { optional, save } = dashboardText[locale]
@@ -28,6 +36,7 @@ export function ChangeDetails({ id, contact, dueOn }: { id: string; contact: Con
           door={changeDetails}
           read={(typed) => ({
             id,
+            seen,
             name: typed.text("name"),
             phone: typed.text("phone"),
             address: typed.text("address"),

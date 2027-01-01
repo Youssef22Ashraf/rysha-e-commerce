@@ -67,6 +67,7 @@ export function NewOrderForm({ pieces, categories, countries, today }: NewOrderF
   const [currency, setCurrency] = useState<ShopCurrency>("EGP")
   const [country, setCountry] = useState(EGYPT)
   const [delivery, setDelivery] = useState("")
+  const [takesStock, setTakesStock] = useState(true)
   const [isPaid, setIsPaid] = useState(false)
   // Undefined as long as nobody changed it: most payments are for the whole order.
   const [paid, setPaid] = useState<string>()
@@ -171,7 +172,12 @@ export function NewOrderForm({ pieces, categories, countries, today }: NewOrderF
             </div>
             {isFromShelf && (
               <div className="mt-4">
-                <Checkbox name="takesStock" defaultChecked label={text.takesStock} />
+                <Checkbox
+                  name="takesStock"
+                  checked={takesStock}
+                  onChange={({ currentTarget: { checked } }) => setTakesStock(checked)}
+                  label={text.takesStock}
+                />
                 <p className="ps-8 text-sm text-muted-foreground">{text.takesStockHint}</p>
               </div>
             )}
@@ -278,7 +284,13 @@ export function NewOrderForm({ pieces, categories, countries, today }: NewOrderF
                   <Select
                     {...field}
                     value={currency}
-                    onChange={({ currentTarget: { value } }) => setCurrency(value === "USD" ? "USD" : "EGP")}
+                    onChange={({ currentTarget: { value } }) => {
+                      setCurrency(value === "USD" ? "USD" : "EGP")
+                      // 300 pounds are not 300 dollars, so nothing that was typed for the other currency stays.
+                      setLines(lines.map((line) => ({ ...line, price: undefined })))
+                      setDelivery("")
+                      setPaid(undefined)
+                    }}
                   >
                     {currencies.map((one) => (
                       <option key={one} value={one}>
@@ -317,6 +329,7 @@ export function NewOrderForm({ pieces, categories, countries, today }: NewOrderF
               checked={isPaid}
               onChange={({ currentTarget: { checked } }) => setIsPaid(checked)}
             />
+            {isPaid && <p className="ps-8 text-sm text-muted-foreground">{text.paidHint}</p>}
             {isPaid && (
               <div className="mt-3 grid gap-4 sm:grid-cols-3">
                 <Field

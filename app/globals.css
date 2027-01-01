@@ -41,7 +41,9 @@
 
 /* `static`, because the charts write these names while the page is made, where Tailwind does not see them. */
 @theme static {
-  /* Charts. Tested for colour-blind readers on both backgrounds, in this order. Each category keeps its colour. */
+  /* Charts. Tested for colour-blind readers on both backgrounds, in this order. Each category keeps its colour,
+     and charts that show only one thing have the main one. */
+  --color-chart-main: #7a2a1c;
   --color-chart-0: #8b7b70;
   --color-chart-1: #b4552f;
   --color-chart-2: #1f78b0;
@@ -166,6 +168,7 @@
     --color-link-line: #e5a048;
     --color-ink: #f1e6d2;
     --color-shade: rgb(0 0 0 / 0.6);
+    --color-chart-main: #ecd3a4;
     --color-chart-0: #9b8a7e;
     --color-chart-1: #d9703a;
     --color-chart-2: #3f97c9;

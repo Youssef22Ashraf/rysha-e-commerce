@@ -6,10 +6,10 @@ import { comma, type Locale } from "@/core/locale"
 import { formatMoney, money } from "@/core/money"
 import { isOpen, openAmount, paymentState, spokenNumber } from "@/core/order"
 import { dayOf, type Day } from "@/core/period"
-import { formatCount, formatDay, formatPeriod, formatWhole } from "@/lib/format"
+import { formatDay, formatPeriod, formatWhole } from "@/lib/format"
 import { getLocale } from "@/lib/get-locale"
 import { addressIn } from "@/lib/pages"
-import { placeName } from "@/lib/places"
+import { chosenPlaceName, placeName } from "@/lib/places"
 import { cn } from "@/lib/utils"
 
 import { PageHead } from "../../components/page-head"
@@ -28,7 +28,7 @@ export async function OrderList({ choices }: { choices: Choices }) {
   const locale = await getLocale()
   const text = ordersText[locale]
   const words = dashboardText[locale]
-  const { rows, totals, count, filter, categories, perPage } = await getOrders(choices)
+  const { rows, totals, count, filter, categories, perPage, canDownload } = await getOrders(choices)
   const today = dayOf(new Date())
   const category = categories.find(({ id }) => id === filter.categoryId)
   const shown = {
@@ -42,6 +42,7 @@ export async function OrderList({ choices }: { choices: Choices }) {
     to: filter.period?.to,
   }
   const kept = Object.entries(shown).filter((entry): entry is [string, string] => entry[1] !== undefined)
+  const counted = words.orderCount(count)
   const file = `/dashboard/orders/file?${new URLSearchParams(kept)}` as const
   return (
     <>
@@ -49,10 +50,13 @@ export async function OrderList({ choices }: { choices: Choices }) {
         title={text.title}
         text={
           count > 0 &&
-          text.sums(
-            words.orderCount(count).replace(String(count), formatCount(count, locale)),
-            totals.map(({ currency, total }) => formatWhole(total, currency, locale)).join(comma[locale]),
-          )
+          // Only owners see what all orders together are worth.
+          (totals
+            ? text.sums(
+                counted,
+                totals.map(({ currency, total }) => formatWhole(total, currency, locale)).join(comma[locale]),
+              )
+            : counted)
         }
       >
         <Button asChild>
@@ -61,9 +65,9 @@ export async function OrderList({ choices }: { choices: Choices }) {
             {text.add}
           </Link>
         </Button>
-        {count > 0 && (
+        {canDownload && count > 0 && (
           <Button asChild variant="outline">
-            <a href={addressIn(locale, file)} download>
+            <a href={addressIn(locale, file)}>
               <Download aria-hidden="true" />
               {words.download}
             </a>
@@ -102,10 +106,9 @@ export async function OrderList({ choices }: { choices: Choices }) {
 
 /** Choices that a chart made, and that have no field of their own. */
 function extrasOf({ period, place, currency }: Data["filter"], locale: Locale) {
-  const [country = "", region = null] = place?.split("-") ?? []
   return [
     ...(period ? [{ names: ["from", "to"] as const, text: formatPeriod(period, locale) }] : []),
-    ...(place ? [{ names: ["place"] as const, text: placeName(country, region, locale) }] : []),
+    ...(place ? [{ names: ["place"] as const, text: chosenPlaceName(place, locale) }] : []),
     ...(currency ? [{ names: ["currency"] as const, text: dashboardText[locale].currency[currency] }] : []),
   ]
 }
@@ -141,9 +144,9 @@ function Rows({ rows, today, locale }: { rows: Data["rows"]; today: Day; locale:
 
 function Row({ order, today, locale }: { order: Data["rows"][number]; today: Day; locale: Locale }) {
   const text = ordersText[locale]
-  const { number, step, currency, total, paid, dueOn, pieces } = order
+  const { number, step, currency, total, paid, dueOn, pieces, lines } = order
   const isLate = dueOn !== null && dueOn < today && isOpen(step)
-  const state = paymentState(step, total, paid)
+  const state = paymentState(order)
   const left = openAmount(step, total, paid)
   return (
     <Link href={`/dashboard/orders/${number}`} className={cn("block px-4 py-3.5 hover:bg-accent", columns)}>
@@ -164,6 +167,7 @@ function Row({ order, today, locale }: { order: Data["rows"][number]; today: Day
       <span className="block min-w-0">
         <span className="block truncate">
           <bdi>{locale === "ar" ? order.titleAr : order.titleEn}</bdi>
+          {lines > 1 && ` ${text.andMore(lines - 1)}`}
         </span>
         <span className="block text-sm text-muted-foreground max-md:hidden">
           {dashboardText[locale].pieceCount(pieces)}

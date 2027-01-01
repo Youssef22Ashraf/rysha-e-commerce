@@ -36,7 +36,11 @@ function OtherLanguage({ choices }: { choices?: string }) {
       lang={locale}
       hrefLang={locale}
       // The last choice can be a moment old, and then `choices` does not have it yet.
-      onClick={({ currentTarget }) => (currentTarget.search = latestChoices())}
+      onClick={({ currentTarget }) => {
+        currentTarget.search = latestChoices()
+        // The link of an invitation stands behind the #.
+        currentTarget.hash = window.location.hash
+      }}
       className={cn(
         "px-2 py-2 text-[0.9375rem] font-medium decoration-ochre decoration-2 underline-offset-8 hover:underline",
         // A font of the device, because nobody should download the Arabic letters for one word.

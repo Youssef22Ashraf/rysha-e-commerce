@@ -1,7 +1,6 @@
 import { translated, type Locale } from "@/core/locale"
 import type { Currency } from "@/core/money"
-import type { Day, Period, Unit } from "@/core/period"
-import { timeZone } from "@/core/period"
+import { isWholeMonth, timeZone, type Day, type Period, type Unit } from "@/core/period"
 
 /*
  * Server Components write dates and numbers, and give them to the browser as finished texts. Browsers do not all write
@@ -22,6 +21,7 @@ const dayFormat = (options: Intl.DateTimeFormatOptions) =>
 const shortDay = dayFormat({ day: "numeric", month: "short" })
 const fullDay = dayFormat({ day: "numeric", month: "short", year: "numeric" })
 const month = dayFormat({ month: "short" })
+const shortMonthAndYear = dayFormat({ month: "short", year: "numeric" })
 const monthAndYear = dayFormat({ month: "long", year: "numeric" })
 const weekday = dayFormat({ weekday: "long", day: "numeric", month: "long" })
 
@@ -48,14 +48,19 @@ export const formatMoment = (date: Date, locale: Locale): string => moment[local
 export const formatPeriod = ({ from, to }: Period, locale: Locale): string =>
   from === to ? fullDay[locale].format(atNoon(from)) : fullDay[locale].formatRange(atNoon(from), atNoon(to))
 
-/** Under a column of a chart: 5 Jan for days and weeks, Jan for months. */
-export const formatPart = ({ from }: Period, unit: Unit, locale: Locale): string =>
-  (unit === "month" ? month : shortDay)[locale].format(atNoon(from))
+const under = { day: shortDay, week: shortDay, month, "long-month": shortMonthAndYear } as const
 
-/** In the box over a chart, with everything: Tuesday 5 January, 5 to 11 Jan 2027, January 2027. */
+/** Under a column of a chart: 5 Jan for days and weeks, Jan for months, and Jan 2027 when there are many of them. */
+export const formatPart = ({ from }: Period, unit: Unit | "long-month", locale: Locale): string =>
+  under[unit][locale].format(atNoon(from))
+
+/** In the box over a chart, with everything: Tuesday 5 January, 5 to 11 Jan 2027, January 2027. A month that has only
+ * begun shows its days, so nobody compares it with a whole one. */
 export function formatPartInFull(part: Period, unit: Unit, locale: Locale): string {
   if (unit === "day") return weekday[locale].format(atNoon(part.from))
-  return unit === "month" ? monthAndYear[locale].format(atNoon(part.from)) : formatPeriod(part, locale)
+  return unit === "month" && isWholeMonth(part)
+    ? monthAndYear[locale].format(atNoon(part.from))
+    : formatPeriod(part, locale)
 }
 
 const count = translated({
@@ -93,6 +98,7 @@ const million = translated({ en: "M", ar: "\u00a0مليون" })
 /** Beside the lines of a chart: 500, 12K, 1.5M. */
 export function formatTick(value: number, locale: Locale): string {
   const short = (size: number) => String(Number((value / size).toFixed(2)))
+  if (value < 0) return `\u2066-\u2069${formatTick(-value, locale)}`
   if (value >= 1_000_000) return `${short(1_000_000)}${million[locale]}`
   if (value >= 10_000) return `${short(1000)}${thousand[locale]}`
   return whole[locale].format(value)

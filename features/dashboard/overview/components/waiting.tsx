@@ -13,7 +13,7 @@ import { overviewText } from "../text"
 export async function Waiting({ today }: { today: Overview["today"] }) {
   const locale = await getLocale()
   const text = overviewText[locale]
-  const { steps, late, unpaid, giveBack, soldOut } = today
+  const { steps, late, unpaid, giveBack, runningOut } = today
   const rows: { name: string; count: number; href: PageAddress }[] = [
     {
       name: text.newOrders,
@@ -23,7 +23,7 @@ export async function Waiting({ today }: { today: Overview["today"] }) {
     { name: text.late, count: late, href: ordersPage({ group: "late" }) },
     { name: text.giveBack, count: giveBack, href: ordersPage({ group: "to-give-back" }) },
     { name: text.unpaid, count: unpaid, href: ordersPage({ group: "delivered-unpaid" }) },
-    { name: text.shelf, count: soldOut.length, href: "/dashboard/pieces?shelf=empty" },
+    { name: text.shelf, count: runningOut.length, href: "/dashboard/pieces?shelf=low" },
   ]
   const waiting = rows.filter(({ count }) => count > 0)
   return (

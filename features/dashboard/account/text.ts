@@ -25,7 +25,7 @@ export const accountText = translated({
 
     welcome: "Welcome",
     welcomeText: "Choose how you sign in. The link works once.",
-    newPassword: "Choose a new password",
+    newPassword: "New password",
     yourName: "Your name",
     nameHint: "The others see it beside everything that you change.",
     choosePassword: "Choose a password",
@@ -44,6 +44,7 @@ export const accountText = translated({
     installApp: "Install an app that makes codes, such as Google Authenticator or Microsoft Authenticator.",
     scan: "Scan this picture with the app.",
     scanPicture: "Picture to scan with the app",
+    openApp: "Open it in the app on this phone",
     typeKey: "No camera? Type this key into the app:",
     writeDown:
       "Write these backup codes on paper and keep them in a safe place. Each one lets you in once when you do not have your phone.",
@@ -88,7 +89,7 @@ export const accountText = translated({
 
     welcome: "أهلًا بك",
     welcomeText: "اختر طريقة دخولك. يعمل هذا الرابط مرة واحدة.",
-    newPassword: "اختر كلمة مرور جديدة",
+    newPassword: "كلمة المرور الجديدة",
     yourName: "اسمك",
     nameHint: "يراه الآخرون بجانب كل شيء تغيّره.",
     choosePassword: "اختر كلمة مرور",
@@ -104,8 +105,9 @@ export const accountText = translated({
       "من الآن تسجّل الدخول بكلمة المرور وبرمز من هاتفك. فلو سرق أحد كلمة المرور لن يستطيع الدخول.",
     confirmPassword: "كلمة المرور مرة أخرى",
     installApp: "ثبّت تطبيقًا للرموز، مثل Google Authenticator أو Microsoft Authenticator.",
-    scan: "صوّر هذه الصورة من داخل التطبيق.",
+    scan: "امسح هذا الرمز بكاميرا التطبيق.",
     scanPicture: "صورة للمسح من داخل التطبيق",
+    openApp: "افتحه في التطبيق على هذا الهاتف",
     typeKey: "لا توجد كاميرا؟ اكتب هذا المفتاح في التطبيق:",
     writeDown:
       "اكتب هذه الرموز الاحتياطية على ورقة واحفظها في مكان آمن. كل رمز يدخلك مرة واحدة إن لم يكن هاتفك معك.",

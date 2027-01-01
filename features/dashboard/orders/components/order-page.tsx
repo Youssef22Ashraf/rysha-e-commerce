@@ -24,7 +24,7 @@ import { getOrder, type Order } from "../queries"
 import { newOrderText, ordersText, orderText } from "../text"
 import { AddNote, ChangeDetails } from "./detail-forms"
 import { OrderMoves, OrderWay } from "./order-steps"
-import { PaymentForms } from "./payment-forms"
+import { KeepRest, PaymentForms } from "./payment-forms"
 
 interface PartProps {
   order: Order
@@ -88,7 +88,7 @@ function Lines({ order, locale }: PartProps) {
   const text = orderText[locale]
   const words = newOrderText[locale]
   const write = (amount: number) => formatMoney(money(amount, order.currency), locale)
-  const state = paymentState(order.step, order.total, order.paid)
+  const state = paymentState(order)
   const left = openAmount(order.step, order.total, order.paid)
   const sums = [
     { name: text.subtotal, amount: order.subtotal },
@@ -162,7 +162,7 @@ function Lines({ order, locale }: PartProps) {
 
 function Payments({ order, locale }: PartProps) {
   const text = orderText[locale]
-  const state = paymentState(order.step, order.total, order.paid)
+  const state = paymentState(order)
   return (
     <Panel>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -206,7 +206,12 @@ function Payments({ order, locale }: PartProps) {
                   <span className="text-sm text-muted-foreground">{dashboardText[locale].crossedOut}</span>
                 ) : (
                   order.canUndoPayments && (
-                    <CrossOut door={undoPayment} id={payment.id} question={text.undoQuestion} />
+                    <CrossOut
+                      door={undoPayment}
+                      id={payment.id}
+                      about={written}
+                      question={text.undoQuestion}
+                    />
                   )
                 )}
               </li>
@@ -220,7 +225,11 @@ function Payments({ order, locale }: PartProps) {
         paid={order.paid}
         isLost={isLost(order.step)}
         today={dayOf(new Date())}
-      />
+      >
+        {state === "give-back" && order.canUndoPayments && (
+          <KeepRest id={order.id} rest={order.paid} currency={order.currency} />
+        )}
+      </PaymentForms>
     </Panel>
   )
 }
@@ -293,7 +302,14 @@ function Customer({ order, locale }: PartProps) {
       </dl>
       {contact && (
         <div className="mt-4">
-          <ChangeDetails id={order.id} contact={contact} dueOn={dueOn} />
+          <ChangeDetails
+            // Somebody else changed it, so the form starts again with the new state.
+            key={order.updatedAt.toISOString()}
+            id={order.id}
+            seen={order.updatedAt.toISOString()}
+            contact={contact}
+            dueOn={dueOn}
+          />
         </div>
       )}
     </Panel>
@@ -320,6 +336,8 @@ function WhatHappened({ order, locale }: PartProps) {
         return payment.kind === "back" ? text.events.back(amount) : text.events.payment(amount)
       case "payment-undone":
         return text.events.undone(amount)
+      case "rest-kept":
+        return text.events.kept(formatMoney(money(Number(note ?? 0), order.currency), locale))
       case "details":
         return text.events.details
       case "note":

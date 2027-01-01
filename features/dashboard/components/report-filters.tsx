@@ -82,7 +82,12 @@ export function ReportFilters({ page, values, currencies, categories, written }:
   const router = useRouter()
   const [isPending, start] = useTransition()
   const [shown, show] = useOptimistic(values)
-  const [isOwn, setIsOwn] = useState(values.name === undefined)
+  // Somebody wants to choose the days, but has not done it yet. The wish ends when the page shows another time, and it
+  // does not come back with the "Back" of the browser.
+  const time = `${values.name} ${values.period.from} ${values.period.to}`
+  const [wantsOwn, setWantsOwn] = useState<string>()
+  if (wantsOwn !== undefined && wantsOwn !== time) setWantsOwn(undefined)
+  const isOwn = shown.name === undefined || wantsOwn === time
 
   const choose = (change: Partial<Values>) => {
     const { name, period, currency, category } = { ...shown, ...change }
@@ -104,7 +109,7 @@ export function ReportFilters({ page, values, currencies, categories, written }:
               {...field}
               value={isOwn ? "own" : shown.name}
               onChange={({ currentTarget: { value } }) => {
-                setIsOwn(value === "own")
+                setWantsOwn(value === "own" ? time : undefined)
                 const name = periodNames.find((known) => known === value)
                 if (name) choose({ name })
               }}
@@ -133,7 +138,15 @@ export function ReportFilters({ page, values, currencies, categories, written }:
             {(["from", "to"] as const).map((end) => (
               <Field key={end} label={text[end]} className="grow">
                 {(field) => (
-                  <Input {...field} type="date" name={end} defaultValue={values.period[end]} required />
+                  <Input
+                    {...field}
+                    // Another time brings other days into the fields.
+                    key={values.period[end]}
+                    type="date"
+                    name={end}
+                    defaultValue={values.period[end]}
+                    required
+                  />
                 )}
               </Field>
             ))}

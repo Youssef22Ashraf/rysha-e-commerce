@@ -15,7 +15,7 @@ import { getLocale } from "@/lib/get-locale"
 import { addressIn } from "@/lib/pages"
 import { cn } from "@/lib/utils"
 
-import { categoryColour, compared, moneyTexts, moneyTicks, timeTexts } from "../../charts"
+import { categoryColour, compared, explained, moneyTexts, moneyTicks, timeTexts } from "../../charts"
 import { CrossOut } from "../../components/cross-out"
 import { PageHead } from "../../components/page-head"
 import { ReportFilters } from "../../components/report-filters"
@@ -47,7 +47,7 @@ export async function Money({ choices }: { choices: Choices }) {
     <>
       <PageHead title={text.title}>
         <Button asChild variant="outline">
-          <a href={addressIn(locale, fileAddress(filter))} download>
+          <a href={addressIn(locale, fileAddress(filter))}>
             <Download aria-hidden="true" />
             {dashboardText[locale].download}
           </a>
@@ -77,18 +77,22 @@ function Numbers({ data: { report, filter }, locale }: PartProps) {
   const text = moneyText[locale]
   const { totals, open } = report
   const write = (amount: number) => formatWhole(amount, filter.currency, locale)
+  const isRunning = filter.isOnlyToday
   const before = totals.receivedBefore !== null && totals.spentBefore !== null
   return (
     <Stats>
       <Stat
         name={text.received}
         value={write(totals.received)}
-        {...compared({ now: totals.received, before: totals.receivedBefore, write }, locale)}
+        {...compared({ now: totals.received, before: totals.receivedBefore, write, isRunning }, locale)}
       />
       <Stat
         name={text.spent}
         value={write(totals.spent)}
-        {...compared({ now: totals.spent, before: totals.spentBefore, write, isNeutral: true }, locale)}
+        {...compared(
+          { now: totals.spent, before: totals.spentBefore, write, isNeutral: true, isRunning },
+          locale,
+        )}
       />
       <Stat
         name={text.left}
@@ -128,7 +132,12 @@ function InAndOut({ data: { report, filter }, locale }: PartProps) {
     <ChartPanel
       className="xl:col-span-2"
       title={text.overTime}
-      explanation={text.overTimeText(dashboardText[locale].currency[currency])}
+      explanation={explained(
+        text.overTimeText(dashboardText[locale].currency[currency]),
+        parts,
+        unit,
+        locale,
+      )}
       legend={series.map(({ name, colour }) => ({ name, colour }))}
       table={{
         head: [text.day, ...series.map(({ name }) => name)],
@@ -215,6 +224,7 @@ interface EntryProps {
 function Entry({ entry, currency, locale }: EntryProps) {
   const text = moneyText[locale]
   const { id, day, type, what, amount, note, orderNumber, customer, isUndone } = entry
+  const written = formatMoney(money(amount, currency), locale)
   const details = [formatDay(day, locale), type === "back" ? text.givenBack : null, note].filter(
     (part) => part !== null,
   )
@@ -240,7 +250,7 @@ function Entry({ entry, currency, locale }: EntryProps) {
         </span>
       )}
       {type === "spent" && !isUndone && (
-        <CrossOut door={undoExpense} id={id} question={text.spentUndoQuestion} />
+        <CrossOut door={undoExpense} id={id} about={written} question={text.spentUndoQuestion} />
       )}
       {isUndone && <span className="text-sm text-muted-foreground">{dashboardText[locale].crossedOut}</span>}
       {/* A plus or a minus says it as well, so nobody needs the colour. */}
@@ -251,7 +261,7 @@ function Entry({ entry, currency, locale }: EntryProps) {
           isUndone ? "text-muted-foreground line-through" : type === "in" && "text-good",
         )}
       >
-        {type === "in" ? "+" : "−"} <bdi>{formatMoney(money(amount, currency), locale)}</bdi>
+        {type === "in" ? "+" : "−"} <bdi>{written}</bdi>
       </span>
     </li>
   )

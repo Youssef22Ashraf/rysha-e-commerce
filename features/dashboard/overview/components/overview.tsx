@@ -5,11 +5,21 @@ import { TimeChart } from "@/components/charts/time-chart"
 import { Link } from "@/components/link"
 import { Button } from "@/components/ui/button"
 import type { Locale } from "@/core/locale"
+import { NO_GOVERNORATE } from "@/core/places"
 import { formatCount, formatPeriod, formatWhole } from "@/lib/format"
 import { getLocale } from "@/lib/get-locale"
-import { placeName } from "@/lib/places"
+import { chosenPlaceName } from "@/lib/places"
 
-import { addLists, categoryColour, compared, moneyTexts, moneyTicks, timeTexts } from "../../charts"
+import {
+  addLists,
+  categoryColour,
+  compared,
+  explained,
+  MAIN_COLOUR,
+  moneyTexts,
+  moneyTicks,
+  timeTexts,
+} from "../../charts"
 import { PageHead } from "../../components/page-head"
 import { ReportFilters } from "../../components/report-filters"
 import { ordersPage, type Choices } from "../../filters"
@@ -83,6 +93,7 @@ function Numbers({ data: { report, filter, category }, locale }: PartProps) {
   const { totals, totalsBefore: before, received, open } = report
   const money = (amount: number) => formatWhole(amount, filter.currency, locale)
   const count = (value: number) => formatCount(value, locale)
+  const isRunning = filter.isOnlyToday
   const average = ({ sales, orders }: { sales: number; orders: number }) => (orders > 0 ? sales / orders : 0)
   return (
     <Stats>
@@ -90,29 +101,34 @@ function Numbers({ data: { report, filter, category }, locale }: PartProps) {
         isMain
         name={text.sales}
         value={money(totals.sales)}
-        {...compared({ now: totals.sales, before: before?.sales, write: money }, locale)}
+        {...compared({ now: totals.sales, before: before?.sales, write: money, isRunning }, locale)}
       />
       <Stat
         name={text.orders}
         value={count(totals.orders)}
-        {...compared({ now: totals.orders, before: before?.orders, write: count }, locale)}
+        {...compared({ now: totals.orders, before: before?.orders, write: count, isRunning }, locale)}
       />
       <Stat
         name={text.pieces}
         value={count(totals.pieces)}
-        {...compared({ now: totals.pieces, before: before?.pieces, write: count }, locale)}
+        {...compared({ now: totals.pieces, before: before?.pieces, write: count, isRunning }, locale)}
       />
-      <Stat
-        name={text.average}
-        value={money(average(totals))}
-        {...compared({ now: average(totals), before: before && average(before), write: money }, locale)}
-      />
-      {/* Customers pay whole orders and not categories, so these two only make sense for the whole shop. */}
+      {/* Customers order and pay more than one category at once, so these only make sense for the whole shop. */}
+      {!category && (
+        <Stat
+          name={text.average}
+          value={money(average(totals))}
+          {...compared(
+            { now: average(totals), before: before && average(before), write: money, isRunning },
+            locale,
+          )}
+        />
+      )}
       {!category && (
         <Stat
           name={text.received}
           value={money(received.total)}
-          {...compared({ now: received.total, before: received.before, write: money }, locale)}
+          {...compared({ now: received.total, before: received.before, write: money, isRunning }, locale)}
         />
       )}
       {!category && (
@@ -132,7 +148,7 @@ function SalesOverTime({ data: { report, filter }, locale }: PartProps) {
   const now = {
     key: "now",
     name: text.thisTime,
-    colour: categoryColour(1),
+    colour: MAIN_COLOUR,
     amounts: sales,
     texts: moneyTexts(sales, currency, locale),
   }
@@ -149,8 +165,7 @@ function SalesOverTime({ data: { report, filter }, locale }: PartProps) {
     <ChartPanel
       className="xl:col-span-2"
       title={text.overTime}
-      explanation={text.overTimeText(words.currency[currency])}
-
+      explanation={explained(text.overTimeText(words.currency[currency]), parts, unit, locale)}
       legend={before && [now, before].map(({ name, colour }) => ({ name, colour, isLine }))}
       table={{
         head: before ? [text.day, text.thisTime, text.before] : [text.day, text.thisTime],
@@ -207,7 +222,7 @@ function Categories({ data: { report, filter }, locale }: PartProps) {
               text: formatWhole(one.total, currency, locale),
               more: words.pieceCount(one.pieces),
               colour: categoryColour(one.colour),
-              href: ordersPage({ category: one.slug, currency, period }),
+              href: ordersPage({ group: "sale", category: one.slug, currency, period }),
             }))}
           />
         )}
@@ -215,8 +230,7 @@ function Categories({ data: { report, filter }, locale }: PartProps) {
       <ChartPanel
         className="xl:col-span-2"
         title={text.categoriesOverTime}
-        explanation={text.categoriesOverTimeText}
-
+        explanation={explained(text.categoriesOverTimeText, report.parts, unit, locale)}
         legend={series.length > 0 ? series : undefined}
         table={
           series.length > 0
@@ -286,7 +300,7 @@ function FromWhere({ data: { report, filter, category }, locale }: PartProps) {
             amount,
             text: formatWhole(amount, currency, locale),
             more: words.orderCount(orders),
-            href: ordersPage({ channel, currency, period, category: category?.slug }),
+            href: ordersPage({ group: "sale", channel, currency, period, category: category?.slug }),
           }))}
         />
       )}
@@ -305,14 +319,14 @@ function ToWhere({ data: { report, filter, category }, locale }: PartProps) {
   const shown = report.byPlace.slice(0, isLong ? PLACES - 1 : PLACES)
   const rest = report.byPlace.slice(shown.length)
   const bars = shown.map(({ country, region, amount, orders }) => {
-    const place = region ? `${country}-${region}` : country
+    const place = region ? `${country}-${region}` : country === "EG" ? NO_GOVERNORATE : country
     return {
       key: place,
-      name: placeName(country, region, locale),
+      name: chosenPlaceName(place, locale),
       amount,
       text: formatWhole(amount, currency, locale),
       more: words.orderCount(orders),
-      href: ordersPage({ place, currency, period, category: category?.slug }),
+      href: ordersPage({ group: "sale", place, currency, period, category: category?.slug }),
     }
   })
   const restAmount = rest.reduce((sum, { amount }) => sum + amount, 0)

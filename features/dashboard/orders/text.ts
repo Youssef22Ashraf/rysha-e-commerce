@@ -1,4 +1,4 @@
-import { translated } from "@/core/locale"
+import { countInArabic, translated } from "@/core/locale"
 import type { LostStep, OpenStep, OrderStep } from "@/core/order"
 import type { OrderGroup } from "@/core/order-filter"
 
@@ -11,6 +11,7 @@ export const ordersText = translated({
     state: "Show",
     all: "All orders",
     groups: {
+      sale: "Everything that counts as sold",
       open: "Open orders",
       late: "Past the promised day",
       "to-collect": "Not fully paid",
@@ -33,9 +34,9 @@ export const ordersText = translated({
     placed: "Ordered",
     due: "Promised",
     late: "Late",
-    andMore: (more: string) => `and ${more}`,
-    sums: (orders: string, money: string) => `${orders}, ${money}`,
-    left: (amount: string) => `${amount} open`,
+    andMore: (count: number) => `and ${count} more`,
+    sums: (orders: string, money: string) => `${orders}, ${money} with delivery`,
+    left: (amount: string) => `${amount} still to pay`,
     file: {
       number: "Order",
       day: "Day",
@@ -63,6 +64,7 @@ export const ordersText = translated({
     state: "اعرض",
     all: "كل الطلبات",
     groups: {
+      sale: "كل ما يُحسب في المبيعات",
       open: "الطلبات المفتوحة",
       late: "تجاوزت الموعد",
       "to-collect": "لم يُدفع ثمنها كاملًا",
@@ -79,14 +81,22 @@ export const ordersText = translated({
     nothingYet: "لا توجد طلبات بعد. سجّل أول طلب.",
     order: "الطلب",
     customer: "العميل",
-    what: "المطلوب",
+    what: "القطع المطلوبة",
     stateColumn: "الحالة",
     total: "الإجمالي",
     placed: "تاريخ الطلب",
     due: "الموعد",
     late: "متأخر",
-    andMore: (more: string) => `و${more}`,
-    sums: (orders: string, money: string) => `${orders}، ${money}`,
+    andMore: (count: number) =>
+      countInArabic(count, {
+        none: "",
+        one: "وبند آخر",
+        two: "وبندان آخران",
+        few: (number) => `و${number} بنود أخرى`,
+        many: (number) => `و${number} بندًا آخر`,
+        hundreds: (number) => `و${number} بند آخر`,
+      }),
+    sums: (orders: string, money: string) => `${orders}، ${money} شاملة الشحن`,
     left: (amount: string) => `باقٍ ${amount}`,
     file: {
       number: "الطلب",
@@ -96,7 +106,7 @@ export const ordersText = translated({
       region: "المحافظة",
       channel: "جاء من",
       step: "الحالة",
-      what: "المطلوب",
+      what: "القطع المطلوبة",
       pieces: "عدد القطع",
       subtotal: "سعر القطع",
       delivery: "الشحن",
@@ -133,6 +143,8 @@ export const orderText = translated({
     courier: "Delivery company",
     tracking: "Shipment number",
     shelfNote: "Pieces from the shelf go back to it.",
+    isFinal: "This cannot be undone.",
+    goBack: "Go back",
 
     pieces: "What was ordered",
     each: (amount: string) => `${amount} each`,
@@ -156,6 +168,12 @@ export const orderText = translated({
     referenceHint: "From the message of the bank or InstaPay. Each number can only be used once.",
     savePayment: "Save the payment",
     paymentSaved: "The payment is saved",
+    saveRefund: "Save the refund",
+    refundSaved: "The refund is saved",
+    keep: "The shop keeps it",
+    keepQuestion: (amount: string) =>
+      `The customer does not get ${amount} back, for example because of the delivery fee. The order then leaves the list of money to give back.`,
+    nowKept: "The shop keeps the rest",
     back: "Given back",
     undoQuestion: "Cross out this payment? It stays in the list, and no longer counts.",
 
@@ -183,6 +201,7 @@ export const orderText = translated({
       payment: (amount: string) => `${amount} received`,
       back: (amount: string) => `${amount} given back`,
       undone: (amount: string) => `Payment of ${amount} crossed out`,
+      kept: (amount: string) => `The shop keeps ${amount}`,
       details: "Details changed",
     },
     by: "by",
@@ -207,8 +226,10 @@ export const orderText = translated({
     courier: "شركة الشحن",
     tracking: "رقم الشحنة",
     shelfNote: "القطع المأخوذة من الرف تعود إليه.",
+    isFinal: "لا يمكن التراجع عن ذلك.",
+    goBack: "رجوع",
 
-    pieces: "المطلوب",
+    pieces: "القطع المطلوبة",
     each: (amount: string) => `${amount} للقطعة`,
     nameInside: "الاسم داخل الخرطوش",
     fromShelf: "من الرف",
@@ -230,6 +251,12 @@ export const orderText = translated({
     referenceHint: "من رسالة البنك أو إنستاباي. لا يُستخدم كل رقم إلا مرة واحدة.",
     savePayment: "احفظ الدفعة",
     paymentSaved: "حُفظت الدفعة",
+    saveRefund: "احفظ المبلغ المردود",
+    refundSaved: "حُفظ المبلغ المردود",
+    keep: "يحتفظ به المتجر",
+    keepQuestion: (amount: string) =>
+      `لن يُردّ ${amount} إلى العميل، مثلًا بسبب تكلفة الشحن. بعدها يخرج الطلب من قائمة المبالغ التي يجب ردها.`,
+    nowKept: "يحتفظ المتجر بالباقي",
     back: "مبلغ مردود",
     undoQuestion: "هل تريد شطب هذه الدفعة؟ تبقى في القائمة ولا تُحسب بعد ذلك.",
 
@@ -257,6 +284,7 @@ export const orderText = translated({
       payment: (amount: string) => `استُلم ${amount}`,
       back: (amount: string) => `رُدّ ${amount}`,
       undone: (amount: string) => `شُطبت دفعة ${amount}`,
+      kept: (amount: string) => `احتفظ المتجر بمبلغ ${amount}`,
       details: "تغيّرت البيانات",
     },
     by: "بواسطة",
@@ -308,13 +336,15 @@ export const newOrderText = translated({
     delivery: "Delivery fee",
     takesStock: "Take the pieces from the shelf",
     takesStockHint:
-      "Leave this out when the pieces still have to be made, and for old orders from before you counted the shelf.",
+      "Do not tick this when the pieces still have to be made, or when the order is older than your count of the shelf.",
 
     money: "Was something paid already?",
     amount: "Amount",
     method: "How",
     reference: "Transfer number",
     isPaid: "Yes, write down a payment",
+    paidHint:
+      "It counts on the day of the order. For another day, save the order first and write the payment down there.",
 
     total: "Total",
     save: "Save the order",
@@ -324,7 +354,7 @@ export const newOrderText = translated({
   ar: {
     title: "طلب جديد",
     text: "للطلبات القادمة من إنستجرام أو واتساب أو الورشة أو المعارض. ويمكن تسجيل الطلبات القديمة أيضًا.",
-    what: "المطلوب",
+    what: "القطع المطلوبة",
     piece: "القطعة",
     choosePiece: "اختر قطعة",
     size: "المقاس",
@@ -364,13 +394,14 @@ export const newOrderText = translated({
     step: "أين هو الآن؟",
     delivery: "تكلفة الشحن",
     takesStock: "اخصم القطع من الرف",
-    takesStockHint: "لا تختر هذا إذا كانت القطع ستُصنع من جديد، أو للطلبات القديمة قبل عدّ الرف.",
+    takesStockHint: "لا تضع العلامة إذا كانت القطع لم تُصنع بعد، أو إذا كان الطلب أقدم من عدّ الرف.",
 
     money: "هل دُفع شيء؟",
     amount: "المبلغ",
     method: "طريقة الدفع",
     reference: "رقم التحويل",
     isPaid: "نعم، سجّل دفعة",
+    paidHint: "تُسجَّل الدفعة بتاريخ الطلب. إن كانت في يوم آخر فاحفظ الطلب أولًا ثم سجّل الدفعة في صفحته.",
 
     total: "الإجمالي",
     save: "احفظ الطلب",

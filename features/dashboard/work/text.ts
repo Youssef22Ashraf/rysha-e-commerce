@@ -22,7 +22,7 @@ export const workText = translated({
   },
   ar: {
     title: "للتنفيذ",
-    summary: (pieces: string, orders: string) => `${pieces} لعدد ${orders}، الأقرب موعدًا أولًا`,
+    summary: (pieces: string, orders: string) => `${pieces}، ${orders}، الأقرب موعدًا أولًا`,
     nothing: "لا يوجد عمل متبقٍّ. يظهر العمل الجديد هنا عند تأكيد الطلب.",
     groups: {
       late: "متأخر",

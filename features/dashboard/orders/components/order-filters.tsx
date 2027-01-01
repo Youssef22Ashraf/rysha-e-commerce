@@ -2,7 +2,7 @@
 
 import { Search, X } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useOptimistic, useTransition } from "react"
+import { useOptimistic, useState, useTransition } from "react"
 
 import { Link } from "@/components/link"
 import { Button } from "@/components/ui/button"
@@ -31,6 +31,9 @@ export function OrderFilters({ choices, categories, extras }: OrderFiltersProps)
   const router = useRouter()
   const [isPending, start] = useTransition()
   const [shown, show] = useOptimistic(choices)
+  // Another address brings other words, and the field keeps the focus.
+  const [words, setWords] = useState({ typed: choices.q ?? "", from: choices.q })
+  if (words.from !== choices.q) setWords({ typed: choices.q ?? "", from: choices.q })
 
   const addressOf = (change: OrderChoice): PageAddress => {
     const all = { ...shown, ...change }
@@ -52,8 +55,7 @@ export function OrderFilters({ choices, categories, extras }: OrderFiltersProps)
           className="max-sm:col-span-2"
           onSubmit={(event) => {
             event.preventDefault()
-            const typed = new FormData(event.currentTarget).get("q")
-            choose({ q: typeof typed === "string" ? typed.trim() : "" })
+            choose({ q: words.typed.trim() })
           }}
         >
           <Field label={text.search}>
@@ -61,11 +63,10 @@ export function OrderFilters({ choices, categories, extras }: OrderFiltersProps)
               <div className="relative">
                 <Input
                   {...field}
-                  // Another address brings other words.
-                  key={choices.q}
                   name="q"
                   type="search"
-                  defaultValue={choices.q}
+                  value={words.typed}
+                  onChange={({ currentTarget }) => setWords({ ...words, typed: currentTarget.value })}
                   placeholder={text.searchHint}
                   enterKeyHint="search"
                   className="pe-12"

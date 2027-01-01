@@ -10,9 +10,9 @@ export const piecesText = translated({
     notOffered: "Not offered",
     takesName: "With a name",
 
-    shelfFilter: "Only what is sold out",
+    shelfFilter: "Only what is running out",
     showAll: "Show all pieces",
-    nothingSoldOut: "Nothing is sold out.",
+    nothingRunsOut: "Nothing is running out.",
     nothingYet: "There are no pieces yet.",
 
     size: "Size",
@@ -25,11 +25,13 @@ export const piecesText = translated({
 
     count: "Count",
     countLabel: "Finished pieces on the shelf",
-    countHint: "Leave it empty when this size is only made for an order.",
+    countHint:
+      "Without the pieces that already belong to an order. Leave it empty when this size is only made for an order.",
     countSaved: "The number is saved",
 
     categories: "Categories",
-    categoriesText: "Each category keeps its colour in every chart.",
+    categoriesText:
+      "The first six categories have a colour of their own, which is the same in every chart. Later ones are grey.",
     addCategory: "Add a category",
     nameEn: "Name in English",
     nameAr: "Name in Arabic",
@@ -45,9 +47,9 @@ export const piecesText = translated({
     notOffered: "غير معروضة",
     takesName: "باسم",
 
-    shelfFilter: "ما نفد فقط",
+    shelfFilter: "ما أوشك على النفاد فقط",
     showAll: "اعرض كل القطع",
-    nothingSoldOut: "لم ينفد شيء.",
+    nothingRunsOut: "لا شيء أوشك على النفاد.",
     nothingYet: "لا توجد قطع بعد.",
 
     size: "المقاس",
@@ -60,11 +62,11 @@ export const piecesText = translated({
 
     count: "عدّ",
     countLabel: "القطع الجاهزة على الرف",
-    countHint: "اتركه فارغًا إذا كان هذا المقاس يُصنع عند الطلب فقط.",
+    countHint: "لا تحسب القطع المحجوزة لطلب. واتركه فارغًا إذا كان هذا المقاس يُصنع عند الطلب فقط.",
     countSaved: "حُفظ العدد",
 
     categories: "الفئات",
-    categoriesText: "لكل فئة لون ثابت في كل الرسوم.",
+    categoriesText: "لكل فئة من الفئات الست الأولى لون ثابت في كل الرسوم، وما بعدها باللون الرمادي.",
     addCategory: "أضف فئة",
     nameEn: "الاسم بالإنجليزية",
     nameAr: "الاسم بالعربية",
@@ -80,8 +82,7 @@ export const pieceFormText = translated({
     category: "Category",
     takesName: "The customer can have a name written into it",
     sizes: "Sizes and prices",
-    sizesText:
-      "Leave a price empty until it is decided. A size that was sold once can be switched off, not deleted.",
+    sizesText: "Leave a price empty until it is decided. A saved size can be switched off, not deleted.",
     sizeNumber: (number: number) => `Size ${number}`,
     width: "Width in cm",
     height: "Height in cm",
@@ -99,7 +100,7 @@ export const pieceFormText = translated({
     category: "الفئة",
     takesName: "يمكن كتابة اسم العميل فيها",
     sizes: "المقاسات والأسعار",
-    sizesText: "اترك السعر فارغًا حتى يتقرر. المقاس الذي بيع من قبل يمكن إيقافه ولا يُحذف.",
+    sizesText: "اترك السعر فارغًا حتى يتقرر. المقاس المحفوظ يمكن إيقافه ولا يمكن حذفه.",
     sizeNumber: (number: number) => `المقاس ${number}`,
     width: "العرض بالسنتيمتر",
     height: "الارتفاع بالسنتيمتر",

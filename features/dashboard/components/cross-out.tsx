@@ -12,15 +12,17 @@ import { useDoor } from "./use-door"
 interface CrossOutProps {
   door: (input: { id: string }) => Promise<Result<unknown>>
   id: string
+  /** The amount, for screen readers: every row has the same button. */
+  about: string
   question: string
 }
 
 /** For money that was typed in by mistake. It stays in the list with a line through it, as in a paper book. */
-export function CrossOut({ door, id, question }: CrossOutProps) {
+export function CrossOut({ door, id, about, question }: CrossOutProps) {
   const text = useText(dashboardText)
-  const { send, isBusy, failure } = useDoor(door)
+  const { send, isBusy, failure } = useDoor(door, { success: text.nowCrossedOut })
   return (
-    <Opener label={text.crossOut} variant="ghost" size="sm">
+    <Opener label={text.crossOut} about={about} variant="ghost" size="sm">
       {(close) => (
         <div className="mt-2 flex flex-col gap-3 rounded-md border bg-background p-4">
           <p>{question}</p>

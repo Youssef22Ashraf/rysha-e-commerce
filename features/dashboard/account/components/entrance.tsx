@@ -7,7 +7,7 @@ import { Link } from "@/components/link"
 import { PapyrusSheet } from "@/components/papyrus/papyrus-sheet"
 import { getText } from "@/lib/get-locale"
 import { siteText } from "@/lib/site"
-import emblem from "@/public/images/rysha-emblem.svg"
+import logo from "@/public/images/rysha-logo-on-maroon.svg"
 
 interface EntranceProps {
   title: string
@@ -22,7 +22,7 @@ export async function Entrance({ title, text, children }: EntranceProps) {
     <div className="flex grow flex-col on-maroon dense">
       <header className="flex items-center justify-between gap-4 px-4 py-4 md:px-8">
         <Link href="/" className="flex items-center gap-3">
-          <Image src={emblem} alt="" loading="eager" className="h-14 w-auto" />
+          <Image src={logo} alt="" loading="eager" className="h-14 w-auto" />
           <span className="font-display text-xl">{name}</span>
         </Link>
         <div className="flex items-center">

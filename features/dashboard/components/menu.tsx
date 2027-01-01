@@ -13,15 +13,16 @@ import {
   Store,
   Users,
 } from "lucide-react"
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 
 import { ThemeButton } from "@/components/layout/theme-button"
-import { Link } from "@/components/link"
+import { Link, useLinkStatus } from "@/components/link"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { can, type Permission, type Role } from "@/core/permissions"
 import type { DashboardPage } from "@/lib/pages"
 import { useLocale, usePage, useText } from "@/lib/use-locale"
+import { cn } from "@/lib/utils"
 
 import { leave } from "../account/sign-in-client"
 import { dashboardText } from "../text"
@@ -36,6 +37,12 @@ const items = [
   { name: "history", page: "/dashboard/history", needs: "history.see", Icon: History },
   { name: "account", page: "/dashboard/account", needs: "account.own", Icon: CircleUser },
 ] as const satisfies { name: string; page: DashboardPage; needs: Permission; Icon: typeof Frame }[]
+
+/** The name of a page. It breathes while the page is on its way, so nobody taps twice. */
+function PageName({ children }: { children: ReactNode }) {
+  const { pending } = useLinkStatus()
+  return <span className={cn(pending && "motion-safe:animate-pulse")}>{children}</span>
+}
 
 interface MenuProps {
   role: Role
@@ -63,7 +70,7 @@ export function DashboardMenu({ role, onChoose }: MenuProps) {
                   className="relative flex h-11 items-center gap-3 rounded-full border border-transparent ps-4 pe-5 font-medium text-muted-foreground hover:bg-accent hover:text-foreground aria-[current=page]:border-ochre aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:inset-y-0 aria-[current=page]:after:end-0 aria-[current=page]:after:w-1 aria-[current=page]:after:bg-ochre"
                 >
                   <Icon aria-hidden="true" className="size-5 shrink-0" />
-                  {text[name]}
+                  <PageName>{text[name]}</PageName>
                 </Link>
               </li>
             )

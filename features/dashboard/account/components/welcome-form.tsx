@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react"
 
 import { Field, Input } from "@/components/ui/field"
 import { Button } from "@/components/ui/button"
+import { RESET_LINK } from "@/core/permissions"
 import { addressIn } from "@/lib/pages"
 import { useHydrated } from "@/lib/use-hydrated"
 import { useLocale } from "@/lib/use-locale"
@@ -25,12 +26,16 @@ const useToken = () =>
     () => "",
   )
 
-/** Opens with the link of an invitation. The person chooses a name and a password, and is inside. */
+/**
+ * Opens with the link of an invitation. The person chooses a name and a password, and is inside. Somebody who lost the
+ * password or the phone only chooses a new password.
+ */
 export function WelcomeForm() {
   const locale = useLocale()
   const text = accountText[locale]
   const token = useToken()
   const isReady = useHydrated()
+  const isNew = !token.startsWith(RESET_LINK)
   const [password, setPassword] = useState("")
   const [isSignedOut, setIsSignedOut] = useState(false)
 
@@ -57,19 +62,25 @@ export function WelcomeForm() {
   return (
     <DoorForm
       door={acceptInvitation}
-      read={(typed) => ({ token, name: typed.text("name"), password: typed.text("password") })}
-      submit={text.createAccount}
+      read={(typed) => ({
+        token,
+        name: isNew ? typed.text("name") : null,
+        password: typed.text("password"),
+      })}
+      submit={isNew ? text.createAccount : text.savePassword}
       onDone={enter}
     >
       {(isWrong) => (
         <>
-          <Field label={text.yourName} hint={text.nameHint} isWrong={isWrong("name")}>
-            {(field) => (
-              <Input {...field} name="name" autoComplete="name" required maxLength={80} autoFocus />
-            )}
-          </Field>
+          {isNew && (
+            <Field label={text.yourName} hint={text.nameHint} isWrong={isWrong("name")}>
+              {(field) => (
+                <Input {...field} name="name" autoComplete="name" required maxLength={80} autoFocus />
+              )}
+            </Field>
+          )}
           <PasswordField
-            label={text.choosePassword}
+            label={isNew ? text.choosePassword : text.newPassword}
             hint={text.passwordHint}
             isWrong={isWrong("password")}
             name="password"

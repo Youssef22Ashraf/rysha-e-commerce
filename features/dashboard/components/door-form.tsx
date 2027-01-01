@@ -21,6 +21,8 @@ interface DoorFormProps<Input, Answer> {
   onDone?: (answer: Answer) => void
   /** Shows a second button that closes the form. */
   onCancel?: () => void
+  /** What the second button says when "Cancel" could mean something else. */
+  cancel?: string
   className?: string
   children: (isWrong: (field: string) => boolean) => ReactNode
 }
@@ -33,6 +35,7 @@ export function DoorForm<Input, Answer>({
   success,
   onDone,
   onCancel,
+  cancel,
   className,
   children,
 }: DoorFormProps<Input, Answer>) {
@@ -75,7 +78,7 @@ export function DoorForm<Input, Answer>({
         </Button>
         {onCancel && (
           <Button type="button" variant="ghost" onClick={onCancel}>
-            {text.cancel}
+            {cancel ?? text.cancel}
           </Button>
         )}
       </div>

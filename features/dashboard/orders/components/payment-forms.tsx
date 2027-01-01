@@ -1,6 +1,10 @@
 "use client"
 
+import type { ReactNode } from "react"
+
+import { Button } from "@/components/ui/button"
 import { Field, Input, Select } from "@/components/ui/field"
+import { formatMoney, money } from "@/core/money"
 import { paymentMethods, type PaymentMethod } from "@/core/order"
 import type { Day } from "@/core/period"
 import { priceForField } from "@/core/typed-number"
@@ -8,8 +12,11 @@ import { useLocale } from "@/lib/use-locale"
 
 import { DoorForm } from "../../components/door-form"
 import { Opener } from "../../components/opener"
+import { ProblemMessage } from "../../components/problem-message"
+import { useDoor } from "../../components/use-door"
+import type { ShopCurrency } from "../../filters"
 import { dashboardText, methodNames } from "../../text"
-import { addPayment } from "../actions"
+import { addPayment, keepRest } from "../actions"
 import { orderText } from "../text"
 
 interface PaymentFormsProps {
@@ -19,10 +26,12 @@ interface PaymentFormsProps {
   paid: number
   isLost: boolean
   today: Day
+  /** More buttons beside these. */
+  children?: ReactNode
 }
 
 /** Money in and money back. The fields already hold the amount that is usual. */
-export function PaymentForms({ orderId, open, paid, isLost, today }: PaymentFormsProps) {
+export function PaymentForms({ orderId, open, paid, isLost, today, children }: PaymentFormsProps) {
   const locale = useLocale()
   const text = orderText[locale]
   const kinds = [
@@ -50,8 +59,8 @@ export function PaymentForms({ orderId, open, paid, isLost, today }: PaymentForm
                 paidOn: typed.text("paidOn"),
                 reference: typed.text("reference"),
               })}
-              submit={text.savePayment}
-              success={text.paymentSaved}
+              submit={kind === "in" ? text.savePayment : text.saveRefund}
+              success={kind === "in" ? text.paymentSaved : text.refundSaved}
               onDone={close}
               onCancel={close}
               className="rounded-md border bg-background p-4"
@@ -88,7 +97,14 @@ export function PaymentForms({ orderId, open, paid, isLost, today }: PaymentForm
                     </Field>
                     <Field label={text.day} isWrong={isWrong("paidOn")}>
                       {(field) => (
-                        <Input {...field} name="paidOn" type="date" required defaultValue={today} />
+                        <Input
+                          {...field}
+                          name="paidOn"
+                          type="date"
+                          max={today}
+                          required
+                          defaultValue={today}
+                        />
                       )}
                     </Field>
                   </div>
@@ -115,6 +131,32 @@ export function PaymentForms({ orderId, open, paid, isLost, today }: PaymentForm
           )}
         </Opener>
       ))}
+      {children}
     </div>
+  )
+}
+
+/** For a lost order: an owner decides that the customer does not get the rest back. */
+export function KeepRest({ id, rest, currency }: { id: string; rest: number; currency: ShopCurrency }) {
+  const locale = useLocale()
+  const text = orderText[locale]
+  const { send, isBusy, failure } = useDoor(keepRest, { success: text.nowKept })
+  return (
+    <Opener label={text.keep} variant="ghost">
+      {(close) => (
+        <div className="flex flex-col gap-3 rounded-md border bg-background p-4">
+          <p className="max-w-prose">{text.keepQuestion(formatMoney(money(rest, currency), locale))}</p>
+          <ProblemMessage failure={failure} />
+          <div className="flex flex-wrap gap-3">
+            <Button type="button" aria-disabled={isBusy} onClick={() => !isBusy && send({ id, rest })}>
+              {text.keep}
+            </Button>
+            <Button type="button" variant="ghost" onClick={close}>
+              {dashboardText[locale].cancel}
+            </Button>
+          </div>
+        </div>
+      )}
+    </Opener>
   )
 }

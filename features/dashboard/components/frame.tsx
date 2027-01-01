@@ -7,7 +7,7 @@ import { sharedText } from "@/components/text"
 import type { Role } from "@/core/permissions"
 import { getLocale } from "@/lib/get-locale"
 import { siteText } from "@/lib/site"
-import emblem from "@/public/images/rysha-emblem.svg"
+import logo from "@/public/images/rysha-logo-on-maroon.svg"
 
 import { dashboardText, roleNames } from "../text"
 import { DashboardMenu, DashboardTools, MobileDashboardMenu } from "./menu"
@@ -36,7 +36,7 @@ export async function DashboardFrame({ person, isExample, children }: FrameProps
         <div className="flex h-16 items-center gap-2 px-4">
           <MobileDashboardMenu role={person.role} />
           <span className="flex items-center gap-2.5 font-display text-lg">
-            <Image src={emblem} alt="" className="h-10 w-auto" />
+            <Image src={logo} alt="" className="h-10 w-auto" />
             {text.dashboard}
           </span>
           <div className="ms-auto">
@@ -48,7 +48,7 @@ export async function DashboardFrame({ person, isExample, children }: FrameProps
       <header className="on-maroon max-lg:hidden">
         <div className="sticky top-0 flex h-dvh flex-col gap-6 overflow-y-auto px-3 py-5">
           <div className="flex items-center gap-3 px-3">
-            <Image src={emblem} alt="" loading="eager" className="h-14 w-auto" />
+            <Image src={logo} alt="" loading="eager" className="h-14 w-auto" />
             <span className="font-display text-xl">{siteText[locale].name}</span>
             <span className="ms-auto -me-2">
               <LanguageLink />

@@ -1,4 +1,4 @@
-import { countInArabic, translated } from "@/core/locale"
+import { countInArabic, translated, withCommas } from "@/core/locale"
 import type { Channel, ExpenseKind, OrderStep, PaymentMethod, PaymentState } from "@/core/order"
 import type { Role } from "@/core/permissions"
 import type { Problem } from "@/core/problems"
@@ -37,18 +37,23 @@ export const dashboardText = translated({
     notFoundText: "The address may be wrong, or your account may not open this page.",
     toStart: "To the first page",
     errorTitle: "Something went wrong",
-    errorText: "Nothing was saved or lost. Try again in a moment.",
+    errorText: "This page could not be shown. Try again in a moment.",
     tryAgain: "Try again",
     crossOut: "Cross out",
     crossedOut: "crossed out",
+    nowCrossedOut: "It is crossed out, and no longer counts",
     signInAgain: "Sign in again",
     reference: "Number of this error",
     was: (amount: string) => `was ${amount}`,
     more: "more",
     less: "less",
     same: "the same as before",
-    orderCount: (count: number) => (count === 1 ? "1 order" : `${count} orders`),
-    pieceCount: (count: number) => (count === 1 ? "1 piece" : `${count} pieces`),
+    shorterThan: {
+      week: (days: string) => `Shorter than a week: ${days}.`,
+      month: (days: string) => `Shorter than a month: ${days}.`,
+    },
+    orderCount: (count: number) => (count === 1 ? "1 order" : `${withCommas(count)} orders`),
+    pieceCount: (count: number) => (count === 1 ? "1 piece" : `${withCommas(count)} pieces`),
     currency: { EGP: "Egyptian pounds", USD: "US dollars" },
   },
   ar: {
@@ -83,16 +88,21 @@ export const dashboardText = translated({
     notFoundText: "ربما كان العنوان غير صحيح، أو لا يسمح حسابك بفتح هذه الصفحة.",
     toStart: "إلى الصفحة الأولى",
     errorTitle: "حدث خطأ ما",
-    errorText: "لم يُحفظ شيء ولم يضع شيء. حاول مرة أخرى بعد لحظات.",
+    errorText: "تعذّر عرض هذه الصفحة. حاول مرة أخرى بعد لحظات.",
     tryAgain: "حاول مرة أخرى",
     crossOut: "اشطب",
     crossedOut: "مشطوب",
+    nowCrossedOut: "تم الشطب، ولن يُحسب بعد الآن",
     signInAgain: "سجّل الدخول من جديد",
     reference: "رقم هذا الخطأ",
     was: (amount: string) => `كان ${amount}`,
     more: "زيادة",
     less: "نقصان",
     same: "كما كان من قبل",
+    shorterThan: {
+      week: (days: string) => `أقصر من أسبوع: ${days}.`,
+      month: (days: string) => `أقصر من شهر: ${days}.`,
+    },
     orderCount: (count: number) =>
       countInArabic(count, {
         none: "لا طلبات",
@@ -100,6 +110,7 @@ export const dashboardText = translated({
         two: "طلبان",
         few: (number) => `${number} طلبات`,
         many: (number) => `${number} طلبًا`,
+        hundreds: (number) => `${number} طلب`,
       }),
     pieceCount: (count: number) =>
       countInArabic(count, {
@@ -108,6 +119,7 @@ export const dashboardText = translated({
         two: "قطعتان",
         few: (number) => `${number} قطع`,
         many: (number) => `${number} قطعة`,
+        hundreds: (number) => `${number} قطعة`,
       }),
     currency: { EGP: "الجنيه المصري", USD: "الدولار الأمريكي" },
   },
@@ -124,19 +136,22 @@ export const problemText = translated<Record<Problem | "no-connection", string>>
     unexpected: "Something went wrong, and nothing was saved. Try again.",
     "too-busy": "Somebody else is changing the same thing. Nothing was saved. Try again.",
     "changed-meanwhile": "Somebody else has just changed this. Look at the new state, then decide.",
+    "already-saved":
+      "This was already saved, before your last changes. Look at it on its page and correct it there.",
     "not-found": "This no longer exists.",
     "last-owner": "The shop needs at least one owner.",
     "not-yourself": "You cannot change your own role. Another owner can.",
     "email-taken": "Somebody with this email address is already here.",
-    "link-invalid": "This link was used already or is older than two days. Ask an owner for a new one.",
+    "link-invalid": "This link no longer works. Ask an owner for a new one.",
     "password-short": "The password needs at least 12 characters. Three or four words are easy to remember.",
     "password-leaked": "This password was stolen from another website before. Choose a different one.",
     "not-enough-stock": "There are not enough finished pieces on the shelf.",
     "step-not-possible": "This order cannot go to that step.",
+    "no-price": "The order needs a price.",
     "payment-too-high": "This is more than the customer still has to pay.",
     "refund-too-high": "This is more than the customer has paid.",
     "reference-used": "This transfer number was written down before.",
-    "name-taken": "This name is already used. Names need a few English letters as well.",
+    "name-taken": "This name is already used, or the English name has no English letters.",
     "size-taken": "This size is there twice.",
   },
   ar: {
@@ -148,19 +163,21 @@ export const problemText = translated<Record<Problem | "no-connection", string>>
     unexpected: "حدث خطأ ولم يُحفظ شيء. حاول مرة أخرى.",
     "too-busy": "هناك شخص آخر يغيّر الشيء نفسه. لم يُحفظ شيء. حاول مرة أخرى.",
     "changed-meanwhile": "غيّر شخص آخر هذا الآن. راجع الوضع الجديد ثم قرر.",
+    "already-saved": "حُفظ هذا بالفعل قبل تعديلاتك الأخيرة. افتحه من القائمة وصحّحه هناك.",
     "not-found": "هذا لم يعد موجودًا.",
     "last-owner": "يحتاج المتجر إلى مالك واحد على الأقل.",
     "not-yourself": "لا يمكنك تغيير دورك بنفسك. يمكن لمالك آخر أن يفعل ذلك.",
     "email-taken": "يوجد شخص بهذا البريد الإلكتروني بالفعل.",
-    "link-invalid": "استُخدم هذا الرابط من قبل أو مر عليه أكثر من يومين. اطلب رابطًا جديدًا من أحد المالكين.",
+    "link-invalid": "لم يعد هذا الرابط يعمل. اطلب رابطًا جديدًا من أحد المالكين.",
     "password-short": "تحتاج كلمة المرور إلى 12 حرفًا على الأقل. ثلاث أو أربع كلمات يسهل تذكرها.",
     "password-leaked": "سُرقت كلمة المرور هذه من موقع آخر من قبل. اختر غيرها.",
     "not-enough-stock": "لا توجد قطع جاهزة كافية على الرف.",
     "step-not-possible": "لا يمكن نقل الطلب إلى هذه الخطوة.",
+    "no-price": "يحتاج الطلب إلى سعر.",
     "payment-too-high": "هذا أكثر من المبلغ المتبقي على العميل.",
     "refund-too-high": "هذا أكثر مما دفعه العميل.",
     "reference-used": "سُجل رقم التحويل هذا من قبل.",
-    "name-taken": "هذا الاسم مستخدم بالفعل. ويحتاج الاسم الإنجليزي إلى حروف إنجليزية.",
+    "name-taken": "هذا الاسم مستخدم بالفعل، أو أن الاسم الإنجليزي بلا حروف إنجليزية.",
     "size-taken": "هذا المقاس مكرر.",
   },
 })
@@ -255,6 +272,7 @@ export const paymentStateNames = translated<Record<PaymentState, string>>({
     part: "Partly paid",
     paid: "Paid",
     "give-back": "Money to give back",
+    kept: "The shop keeps it",
     nothing: "Nothing to pay",
   },
   ar: {
@@ -262,6 +280,7 @@ export const paymentStateNames = translated<Record<PaymentState, string>>({
     part: "مدفوع جزئيًا",
     paid: "مدفوع",
     "give-back": "مبلغ يجب رده",
+    kept: "يحتفظ به المتجر",
     nothing: "لا يوجد مبلغ",
   },
 })
@@ -271,7 +290,7 @@ export const roleNames = translated<Record<Role, { name: string; rights: string 
     owner: { name: "Owner", rights: "Sees and changes everything, including money and people." },
     staff: {
       name: "Staff",
-      rights: "Orders, payments and stock. No totals, no prices to change, no people.",
+      rights: "Orders, payments and stock. Cannot see totals, and cannot change prices or people.",
     },
     artist: {
       name: "Artist",

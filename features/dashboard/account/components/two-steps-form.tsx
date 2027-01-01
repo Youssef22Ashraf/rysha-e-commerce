@@ -116,6 +116,10 @@ export function TwoStepsForm({ canWait }: { canWait: boolean }) {
         <Step number={2}>
           {text.scan}
           <QrCode value={totpURI} label={text.scanPicture} />
+          {/* Nobody can take a picture of a phone with the same phone. */}
+          <a href={totpURI} className="inline-block py-2 text-link md:hidden">
+            {text.openApp}
+          </a>
           <p className="text-sm text-muted-foreground">
             {text.typeKey}{" "}
             <bdi dir="ltr" className="font-medium break-all text-foreground">

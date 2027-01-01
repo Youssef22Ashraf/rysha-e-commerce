@@ -102,13 +102,17 @@ export function OrderMoves({ order: { id, step, hasShelfPieces } }: OrderMovesPr
                     success={text.stepSaved}
                     onDone={close}
                     onCancel={close}
+                    // Two buttons with the word "cancel" would be a riddle.
+                    cancel={isLost(to) ? text.goBack : undefined}
                     className="max-w-xl rounded-md border bg-background p-4"
                   >
                     {(isWrong) =>
                       isLost(to) ? (
                         <Field
                           label={text.reason}
-                          hint={hasShelfPieces ? `${text.reasonHint} ${text.shelfNote}` : text.reasonHint}
+                          hint={[text.reasonHint, hasShelfPieces && text.shelfNote, text.isFinal]
+                            .filter(Boolean)
+                            .join(" ")}
                           isWrong={isWrong("reason")}
                         >
                           {(field) => <Input {...field} name="reason" required maxLength={200} autoFocus />}

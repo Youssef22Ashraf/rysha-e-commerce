@@ -5,6 +5,9 @@ import { useState, useTransition } from "react"
 import { toast } from "sonner"
 
 import type { Problem, Result } from "@/core/problems"
+import { useText } from "@/lib/use-locale"
+
+import { problemText } from "../text"
 
 export interface Failure {
   readonly problem: Problem | "no-connection"
@@ -23,6 +26,7 @@ interface Options<Answer> {
 /** Sends something through a door of the server, and knows what to show while it waits and when it fails. */
 export function useDoor<Input, Answer>(door: Door<Input, Answer>, { success, onDone }: Options<Answer> = {}) {
   const router = useRouter()
+  const problems = useText(problemText)
   const [isBusy, start] = useTransition()
   const [failure, setFailure] = useState<Failure>()
 
@@ -38,8 +42,12 @@ export function useDoor<Input, Answer>(door: Door<Input, Answer>, { success, onD
           return
         }
         setFailure(result)
-        // The page shows something old, so it asks for the new state.
-        if (result.problem === "changed-meanwhile" || result.problem === "not-found") router.refresh()
+        // The page shows something old, so it asks for the new state. The form can disappear with it, and its message
+        // as well, so this one stands at the bottom of the page too.
+        if (result.problem === "changed-meanwhile" || result.problem === "not-found") {
+          toast.error(problems[result.problem])
+          router.refresh()
+        }
       })
     })
 

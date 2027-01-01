@@ -8,7 +8,7 @@ export const overviewText = translated({
     newOrders: "New orders to confirm",
     late: "Orders past the promised day",
     unpaid: "Delivered, but not fully paid",
-    giveBack: "Lost orders with money to give back",
+    giveBack: "Cancelled or returned orders with money to give back",
     shelf: "Sizes with one finished piece or none",
 
     sales: "Sales",
@@ -21,9 +21,9 @@ export const overviewText = translated({
 
     overTime: "Sales over time",
     overTimeText: (currency: string) =>
-      `The price of the pieces without delivery, on the day of the order, in ${currency}.`,
-    thisTime: "This time",
-    before: "The time before",
+      `The price of the pieces without delivery, on the day of the order, in ${currency}. Cancelled and returned orders do not count.`,
+    thisTime: "These days",
+    before: "The days before",
     day: "Day",
     ordersNow: "Orders right now",
     ordersNowText: "Every open order, in all currencies. The dates above do not change it.",
@@ -64,7 +64,8 @@ export const overviewText = translated({
     openNote: (orders: string) => `${orders} حتى الآن`,
 
     overTime: "المبيعات مع الوقت",
-    overTimeText: (currency: string) => `ثمن القطع دون الشحن، في يوم الطلب، والعملة ${currency}.`,
+    overTimeText: (currency: string) =>
+      `ثمن القطع دون الشحن، في يوم الطلب، والعملة ${currency}. لا تُحسب الطلبات الملغاة والمرتجعة.`,
     thisTime: "هذه الفترة",
     before: "الفترة السابقة",
     day: "اليوم",

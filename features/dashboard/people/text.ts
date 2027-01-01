@@ -3,7 +3,7 @@ import { translated } from "@/core/locale"
 export const peopleText = translated({
   en: {
     title: "People",
-    text: "Everybody who can open this dashboard, and what they may do.",
+    text: "Everybody who can open this dashboard, and what they may do. Changes here need a sign-in from the last 10 minutes.",
     invite: "Invite somebody",
     inviteText: "You get a link to send. It works once, within two days.",
     email: "Email address",
@@ -22,7 +22,7 @@ export const peopleText = translated({
     twoSteps: "Two-step sign-in is on",
     noTwoSteps: "Two-step sign-in is off",
     lastSignIn: (moment: string) => `Last sign-in: ${moment}`,
-    neverSignedIn: "No open sign-in",
+    notSignedIn: "Not signed in now",
 
     changeRole: "Change the role",
     roleSaved: "The role is changed",
@@ -33,14 +33,17 @@ export const peopleText = translated({
     switchOffText: (name: string) =>
       `${name} is signed out everywhere at once, and cannot get in. Everything they did stays in the history.`,
     switchOn: "Switch on again",
+    switchedOff: "The account is switched off",
+    switchedOn: "The account is switched on again",
 
     waiting: "Invited, not here yet",
     until: (moment: string) => `The link works until ${moment}`,
     newLink: "Make a new link",
+    oldLink: "The old link stops working.",
   },
   ar: {
     title: "الأشخاص",
-    text: "كل من يستطيع فتح لوحة التحكم، وما يُسمح له به.",
+    text: "كل من يستطيع فتح لوحة التحكم، وما يُسمح له به. يحتاج التغيير هنا إلى تسجيل دخول خلال آخر 10 دقائق.",
     invite: "ادعُ شخصًا",
     inviteText: "ستحصل على رابط ترسله إليه. يعمل مرة واحدة خلال يومين.",
     email: "البريد الإلكتروني",
@@ -59,7 +62,7 @@ export const peopleText = translated({
     twoSteps: "الدخول بخطوتين مفعّل",
     noTwoSteps: "الدخول بخطوتين غير مفعّل",
     lastSignIn: (moment: string) => `آخر دخول: ${moment}`,
-    neverSignedIn: "لا يوجد دخول مفتوح",
+    notSignedIn: "غير مسجّل الدخول الآن",
 
     changeRole: "غيّر الدور",
     roleSaved: "تم تغيير الدور",
@@ -70,9 +73,12 @@ export const peopleText = translated({
     switchOffText: (name: string) =>
       `يخرج ${name} من كل الأجهزة فورًا ولا يستطيع الدخول. يبقى كل ما فعله في سجل التغييرات.`,
     switchOn: "فعّل الحساب من جديد",
+    switchedOff: "تم إيقاف الحساب",
+    switchedOn: "تم تفعيل الحساب من جديد",
 
     waiting: "دعوات لم تُستخدم بعد",
     until: (moment: string) => `يعمل الرابط حتى ${moment}`,
     newLink: "أنشئ رابطًا جديدًا",
+    oldLink: "ويتوقف الرابط القديم عن العمل.",
   },
 })

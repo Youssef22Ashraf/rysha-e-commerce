@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { toast } from "sonner"
 
+import { PapyrusSheet } from "@/components/papyrus/papyrus-sheet"
 import { Button } from "@/components/ui/button"
 import { formatMoney } from "@/core/money"
 import type { Papyrus, Product, ProductSize } from "@/core/product"
@@ -18,8 +19,6 @@ import { cart } from "../cart-store"
 import { cartText, orderFormText } from "../text"
 import { OptionGroup } from "./option-group"
 import { QuantityStepper } from "./quantity-stepper"
-
-const papyrusColor: Record<Papyrus, string> = { natural: "#e5d6ad", aged: "#d4ba76" }
 
 export interface AddToCartFormProps {
   product: Pick<Product, "slug" | "name" | "sizes" | "papyrus" | "hasCartouche">
@@ -98,10 +97,10 @@ export function AddToCartForm({
           value: option,
           label: (
             <span className="flex items-center gap-3">
-              <span
-                className="size-6 rounded-full border"
-                style={{ backgroundColor: papyrusColor[option] }}
-              />
+              {/* A piece cut out of a sheet, so its own ends do not show. */}
+              <span className="relative size-10 shrink-0 overflow-clip rounded-md">
+                <PapyrusSheet papyrus={option} strips={[2, 2]} className="absolute -inset-2" />
+              </span>
               {text[option]}
             </span>
           ),

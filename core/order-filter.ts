@@ -2,7 +2,7 @@ import type { Channel, OrderStep } from "./order"
 import type { Period } from "./period"
 
 /** A step, or orders that need something: work, money from the customer, or money for the customer. */
-export type OrderGroup = OrderStep | "open" | "late" | "to-collect" | "to-give-back"
+export type OrderGroup = OrderStep | "open" | "late" | "to-collect" | "delivered-unpaid" | "to-give-back"
 
 /** What the list of orders shows. Every chart leads to the list with the same choices. */
 export interface OrderFilter {

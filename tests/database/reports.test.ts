@@ -206,9 +206,11 @@ describe("the numbers of the overview", () => {
         )
         expect(report.received.total).toBe(sum(counted.filter(({ paid_on }) => isIn(paid_on)).map(signed)))
         const { before } = filter
-        if (!before) throw new Error("Nothing to compare with")
+        // The first period has nothing to be compared with, because the shop was not open before it.
+        expect(before === undefined).toBe(from === "2026-06-01")
         expect(report.received.before).toBe(
-          sum(counted.filter(({ paid_on }) => paid_on >= before.from && paid_on <= before.to).map(signed)),
+          before &&
+            sum(counted.filter(({ paid_on }) => paid_on >= before.from && paid_on <= before.to).map(signed)),
         )
 
         const open = raw.orders

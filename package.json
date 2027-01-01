@@ -22,6 +22,8 @@
     "db:stop": "tsx scripts/local-database.ts stop",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
+    "db:owner": "tsx --conditions=react-server --env-file=.env.local scripts/first-owner.ts",
+    "db:example": "tsx --conditions=react-server --env-file=.env.local scripts/example-shop.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test:coverage"
   },
   "dependencies": {

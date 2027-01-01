@@ -43,6 +43,8 @@ function groupIs(group: OrderGroup): SQL | undefined {
       return and(inArray(orders.step, [...openSteps]), sql`${orders.dueOn} < ${dayOf(new Date())}::date`)
     case "to-collect":
       return and(sql`${orders.step} not in ('cancelled', 'returned')`, sql`${paidFor} < ${orders.total}`)
+    case "delivered-unpaid":
+      return and(eq(orders.step, "delivered"), sql`${paidFor} < ${orders.total}`)
     case "to-give-back":
       return and(inArray(orders.step, ["cancelled", "returned"]), sql`${paidFor} > 0`)
     default:

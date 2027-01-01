@@ -30,8 +30,10 @@ export type Visitor =
 
 /** Who is looking at this page. Asked once for each request, and always from the database. */
 export const currentVisitor = cache(async (): Promise<Visitor> => {
+  // First, so Next.js never makes a page of the dashboard in advance, also when it is built without a database.
+  const sent = await headers()
   if (!hasDashboard()) return { state: "stranger" }
-  const found = await auth().api.getSession({ headers: await headers() })
+  const found = await auth().api.getSession({ headers: sent })
   if (!found?.user.active) return { state: "stranger" }
   const { user, session } = found
   const person: Person = {

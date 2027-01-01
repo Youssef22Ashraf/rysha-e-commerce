@@ -84,6 +84,9 @@ export async function openMoney({ tx }: Pick<Reader, "tx">, currency: Currency) 
 
 const sum = (numbers: readonly number[]) => numbers.reduce((total, one) => total + one, 0)
 
+/** The page shows these, and the file has all of them. */
+export const NEWEST_ENTRIES = 30
+
 export interface MoneyQuestion {
   readonly currency: Currency
   readonly period: Period
@@ -132,7 +135,7 @@ export async function moneyReport(reader: Reader, { currency, period, before, un
     open: await openMoney(reader, currency),
     byMethod,
     byKind,
-    entries: await listEntries(reader, currency, period, 100),
+    entries: await listEntries(reader, currency, period, NEWEST_ENTRIES),
   }
 }
 

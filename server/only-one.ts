@@ -13,6 +13,14 @@ export function onlyOne<Row>(rows: readonly Row[]): Row {
   return row
 }
 
+/**
+ * The same button, pressed twice, is fine. But when the first answer was lost and the person corrected something before
+ * the second try, the first version is what counts, and the person has to know it.
+ */
+export function onlySame<Row extends Readonly<Record<string, unknown>>>(saved: Row, sent: Row): void {
+  if (Object.entries(saved).some(([name, value]) => value !== sent[name])) throw new Refusal("already-saved")
+}
+
 /** A row that the page asked for by its id or its number. */
 export function found<Row>(rows: readonly Row[]): Row {
   const [row] = rows

@@ -13,7 +13,7 @@ export const addExpense = change({
   needs: "money.spend",
   input: z.strictObject({
     requestKey: shared.requestKey,
-    spentOn: shared.day,
+    spentOn: shared.pastDay,
     kind: z.enum(expenseKinds),
     amount: shared.amount,
     currency: shared.currency,

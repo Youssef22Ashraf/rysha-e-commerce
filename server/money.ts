@@ -7,8 +7,8 @@ import { partsOf, sumParts, type Day, type Period, type Unit } from "@/core/peri
 
 import { expense, orderContact, orders, payment } from "./db/schema"
 import type { Reader, Work } from "./gate"
-import { onlyOne } from "./only-one"
-import { isPaidIn, moneyIn, paidFor, sumOf } from "./sql"
+import { onlyOne, onlySame } from "./only-one"
+import { isPaidIn, isSale, moneyIn, paidFor, sumOf } from "./sql"
 
 type Currency = "EGP" | "USD"
 
@@ -28,6 +28,17 @@ export async function addExpense({ tx, person: me, record, nothingNew }: Work, i
     .onConflictDoNothing({ target: expense.requestKey })
     .returning({ id: expense.id })
   if (!made) {
+    const saved = await tx
+      .select({
+        spentOn: expense.spentOn,
+        kind: expense.kind,
+        amount: expense.amount,
+        currency: expense.currency,
+        note: expense.note,
+      })
+      .from(expense)
+      .where(eq(expense.requestKey, input.requestKey))
+    onlySame(onlyOne(saved), input)
     nothingNew()
     return
   }
@@ -73,7 +84,7 @@ export async function openMoney({ tx }: Pick<Reader, "tx">, currency: Currency) 
   const open = tx
     .select({ amount: sql`${orders.total} - ${paidFor}`.mapWith(Number).as("amount") })
     .from(orders)
-    .where(and(eq(orders.currency, currency), sql`${orders.step} not in ('cancelled', 'returned')`))
+    .where(and(eq(orders.currency, currency), isSale))
     .as("open")
   const [row] = await tx
     .select({ amount: sumOf(sql`${open.amount}`), orders: sql`count(*)::int`.mapWith(Number) })

@@ -25,5 +25,8 @@ export const permissions = Object.keys(table) as readonly Permission[]
 
 export const can = (role: Role, permission: Permission): boolean => table[permission][role]
 
+/** A link for a new password starts with it, and an invitation does not. */
+export const RESET_LINK = "reset."
+
 /** These changes can lock people out, so they need a sign-in from the last minutes. */
 export const needsFreshSignIn = (permission: Permission): boolean => permission === "people.manage"

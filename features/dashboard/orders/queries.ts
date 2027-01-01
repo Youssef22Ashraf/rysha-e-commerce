@@ -7,7 +7,13 @@ import { listCategories } from "@/server/pieces"
 export const getOrders = read("orders.see", async (reader, choices: Choices) => {
   const categories = await listCategories(reader)
   const filter = orderFilter(choices, categories)
-  return { ...(await orders.listOrders(reader, filter)), filter, categories, perPage: orders.ORDERS_PER_PAGE }
+  return {
+    ...(await orders.listOrders(reader, filter)),
+    filter,
+    categories,
+    perPage: orders.ORDERS_PER_PAGE,
+    canDownload: can(reader.person.role, "reports.see"),
+  }
 })
 
 export const getOrder = read("orders.see", async (reader, number: string) => {
@@ -20,7 +26,8 @@ export type Order = NonNullable<Awaited<ReturnType<typeof getOrder>>>
 export const getOrderChoices = read("orders.change", orders.orderChoices)
 export type OrderChoices = Awaited<ReturnType<typeof getOrderChoices>>
 
-export const getOrdersFile = readFile("orders.see", async (reader, choices: Choices) => {
+/** With the file somebody could add up everything that the shop sells, and take all customers along. */
+export const getOrdersFile = readFile("reports.see", async (reader, choices: Choices) => {
   const categories = await listCategories(reader)
   return await orders.exportOrders(reader, orderFilter(choices, categories))
 })

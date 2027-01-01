@@ -1,5 +1,5 @@
 import { translated, type Locale } from "@/core/locale"
-import { governorates, type Governorate } from "@/core/places"
+import { governorates, NO_GOVERNORATE, type Governorate } from "@/core/places"
 
 import { countryName } from "./format"
 
@@ -65,6 +65,18 @@ export const governorateNames = translated<Record<Governorate, string>>({
 })
 
 const isGovernorate = (code: string): code is Governorate => governorates.some((known) => known === code)
+
+const noGovernorate = translated({
+  en: "Egypt, governorate not written down",
+  ar: "مصر، المحافظة غير مسجلة",
+})
+
+/** The name of a place as it stands in an address: DE, EG-GZ or EG-none. */
+export function chosenPlaceName(place: string, locale: Locale): string {
+  if (place === NO_GOVERNORATE) return noGovernorate[locale]
+  const [country = "", region = null] = place.split("-")
+  return placeName(country, region, locale)
+}
 
 /** Giza for an order from Egypt, and Germany for an order from there. */
 export const placeName = (countryCode: string, region: string | null, locale: Locale): string =>

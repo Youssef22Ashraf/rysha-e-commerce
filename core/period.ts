@@ -24,6 +24,9 @@ export const isDay = (value: string): value is Day =>
   !Number.isNaN(atNoon(value).getTime()) &&
   toDay(atNoon(value)) === value
 
+/** No order is older, and a mistyped year such as 0026 would put years of empty months into every chart. */
+export const FIRST_DAY: Day = "2000-01-01"
+
 export function addDays(day: Day, days: number): Day {
   const date = atNoon(day)
   date.setUTCDate(date.getUTCDate() + days)
@@ -110,6 +113,13 @@ export function unitFor(period: Period): Unit {
   if (length <= 31) return "day"
   return length <= 7 * 27 ? "week" : "month"
 }
+
+export const isWholeMonth = ({ from, to }: Period): boolean =>
+  from === startOfMonth(from) && to === addDays(addMonths(from, 1), -1)
+
+/** The first and the last part of a chart can have fewer days than the others, and then they look too small. */
+export const isWholePart = (part: Period, unit: Unit): boolean =>
+  unit === "day" || (unit === "week" ? daysBetween(part.from, part.to) === 6 : isWholeMonth(part))
 
 /** The parts of a period, one for each column of a chart. The first and the last can be shorter than the others. */
 export function partsOf({ from, to }: Period, unit: Unit): readonly Period[] {

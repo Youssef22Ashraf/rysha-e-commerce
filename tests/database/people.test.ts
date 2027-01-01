@@ -46,6 +46,7 @@ describe("an invitation", () => {
     const answers = await Promise.all(
       [1, 2, 3].map(() => acceptInvitation({ token, name: "Mona", password })),
     )
+    expect(await acceptInvitation({ token, name: null, password })).toMatchObject({ fields: ["name"] })
     expect(answers.filter(({ ok }) => ok)).toEqual([{ ok: true, answer: { email: "mona@example.com" } }])
     expect(answers.filter(({ ok }) => !ok)).toMatchObject([
       { problem: "link-invalid" },
@@ -81,6 +82,12 @@ describe("an invitation", () => {
     await enterAs(client, "owner", "third")
     await setActive({ id: second.id, active: false })
     expect(await accept(last)).toMatchObject({ problem: "link-invalid" })
+  })
+
+  it("is checked before the password, so strangers cannot keep the server busy", async () => {
+    const answer = await acceptInvitation({ token: "made-up", name: "Nobody", password })
+    expect(answer).toMatchObject({ problem: "link-invalid" })
+    expect(list).not.toHaveBeenCalled()
   })
 
   it("refuses short and stolen passwords, and keeps the link for another try", async () => {
@@ -172,7 +179,9 @@ it("gives a new password through a link, and ends all sessions", async () => {
     [mona.id],
   )
   const token = tokenOf(await makeResetLink({ id: mona.id }))
-  expect(await acceptInvitation({ token, name: "x", password: `${password}!` })).toMatchObject({ ok: true })
+  // The page behind this link does not ask for the name again.
+  expect(token).toMatch(/^reset\./)
+  expect(await acceptInvitation({ token, name: null, password: `${password}!` })).toMatchObject({ ok: true })
   const after = await client.query<{ password: string; sessions: number }>(
     "SELECT password, (SELECT count(*)::int FROM session) AS sessions FROM account WHERE user_id = $1",
     [mona.id],

@@ -68,21 +68,20 @@ export function change<Input extends z.ZodType, Answer>({
   run,
 }: ChangeDoor<Input, Answer>) {
   // The type helps our own forms. Somebody else can send anything, so nothing is used before it is checked.
-  const door = async (typed: z.input<Input>): Promise<Result<Answer>> => {
-    const visitor = await currentVisitor()
-    if (visitor.state !== "inside") return no("signed-out")
-    const { person, since } = visitor
-    if (!can(person.role, needs)) {
-      logRefusal(name, person.id)
-      return no("forbidden")
-    }
-    if (needsFreshSignIn(needs) && Date.now() - since.getTime() > FRESH) return no("ask-again")
-    const checked = input.safeParse(typed)
-    if (!checked.success) return { ...no("invalid"), fields: wrongFields(checked.error) }
-
-    let answer: Answer
+  const attempt = async (typed: z.input<Input>): Promise<Result<Answer>> => {
     try {
-      answer = await runStrict(database(), async (tx) => {
+      const visitor = await currentVisitor()
+      if (visitor.state !== "inside") return no("signed-out")
+      const { person, since } = visitor
+      if (!can(person.role, needs)) {
+        logRefusal(name, person.id)
+        return no("forbidden")
+      }
+      if (needsFreshSignIn(needs) && Date.now() - since.getTime() > FRESH) return no("ask-again")
+      const checked = input.safeParse(typed)
+      if (!checked.success) return { ...no("invalid"), fields: wrongFields(checked.error) }
+
+      const answer = await runStrict(database(), async (tx) => {
         let lines = 0
         const work: Work = {
           tx,
@@ -103,11 +102,15 @@ export function change<Input extends z.ZodType, Answer>({
         if (lines === 0) throw new Error(`${name} changed something without a line in the history`)
         return result
       })
+      return { ok: true, answer }
     } catch (error) {
       return answerTo(error, name)
     }
-    refresh()
-    return { ok: true, answer }
+  }
+  const door = async (typed: z.input<Input>): Promise<Result<Answer>> => {
+    const result = await attempt(typed)
+    if (result.ok) refresh()
+    return result
   }
   permissions.set(door, needs)
   return door
@@ -126,6 +129,19 @@ const readAtOnce = <Answer>(person: Person, read: (reader: Reader) => Promise<An
   })
 
 /**
+ * The message of an error can hold names of customers, so the browser and the log only get a reference. Next.js itself
+ * leaves a page by throwing, and that goes on as it is.
+ */
+async function carefully<Answer>(name: string, work: () => Promise<Answer>): Promise<Answer> {
+  try {
+    return await work()
+  } catch (error) {
+    unstable_rethrow(error)
+    throw Object.assign(new Error("This could not be read"), { digest: logFailure(name, error) })
+  }
+}
+
+/**
  * The only way for a page of the dashboard to read something. Strangers go to the sign-in, and for a person without the
  * permission the page does not exist.
  */
@@ -133,22 +149,15 @@ export function read<Arguments extends readonly unknown[], Answer>(
   needs: Permission,
   run: Read<Arguments, Answer>,
 ) {
-  const door = async (...args: Arguments): Promise<Answer> => {
-    const visitor = await currentVisitor()
-    if (visitor.state === "stranger") redirect(addressIn(await getLocale(), "/dashboard/sign-in"))
-    if (visitor.state === "half") redirect(addressIn(await getLocale(), "/dashboard/two-steps"))
-    const { person } = visitor
-    if (!can(person.role, needs)) notFound()
-    try {
+  const door = (...args: Arguments): Promise<Answer> =>
+    carefully(`read ${needs}`, async () => {
+      const visitor = await currentVisitor()
+      if (visitor.state === "stranger") redirect(addressIn(await getLocale(), "/dashboard/sign-in"))
+      if (visitor.state === "half") redirect(addressIn(await getLocale(), "/dashboard/two-steps"))
+      const { person } = visitor
+      if (!can(person.role, needs)) notFound()
       return await readAtOnce(person, (reader) => run(reader, ...args))
-    } catch (error) {
-      unstable_rethrow(error)
-      // The message of the error can hold names of customers, so the browser and the log only get the reference.
-      throw Object.assign(new Error("The page could not be read"), {
-        digest: logFailure(`read ${needs}`, error),
-      })
-    }
-  }
+    })
   permissions.set(door, needs)
   return door
 }
@@ -158,11 +167,12 @@ export function readFile<Arguments extends readonly unknown[], Answer>(
   needs: Permission,
   run: Read<Arguments, Answer>,
 ) {
-  const door = async (...args: Arguments): Promise<Answer | undefined> => {
-    const visitor = await currentVisitor()
-    if (visitor.state !== "inside" || !can(visitor.person.role, needs)) return undefined
-    return await readAtOnce(visitor.person, (reader) => run(reader, ...args))
-  }
+  const door = (...args: Arguments): Promise<Answer | undefined> =>
+    carefully(`file ${needs}`, async () => {
+      const visitor = await currentVisitor()
+      if (visitor.state !== "inside" || !can(visitor.person.role, needs)) return undefined
+      return await readAtOnce(visitor.person, (reader) => run(reader, ...args))
+    })
   permissions.set(door, needs)
   return door
 }
@@ -170,7 +180,9 @@ export function readFile<Arguments extends readonly unknown[], Answer>(
 interface OpenDoor<Input extends z.ZodType, Ready, Answer> {
   readonly name: string
   readonly input: Input
-  /** Everything that needs time or the network. It happens before the database is asked, and only once. */
+  /** Stops strangers without a right to be here, before anything slow happens for them. */
+  readonly check: (tx: Transaction, input: z.output<Input>) => Promise<void>
+  /** Everything that needs time or the network. It happens outside the change, and only once. */
   readonly prepare: (input: z.output<Input>) => Promise<Ready>
   readonly run: (tx: Transaction, ready: Ready) => Promise<Answer>
 }
@@ -179,6 +191,7 @@ interface OpenDoor<Input extends z.ZodType, Ready, Answer> {
 export function openChange<Input extends z.ZodType, Ready, Answer>({
   name,
   input,
+  check,
   prepare,
   run,
 }: OpenDoor<Input, Ready, Answer>) {
@@ -186,6 +199,7 @@ export function openChange<Input extends z.ZodType, Ready, Answer>({
     const checked = input.safeParse(typed)
     if (!checked.success) return { ...no("invalid"), fields: wrongFields(checked.error) }
     try {
+      await database().transaction((tx) => check(tx, checked.data), { accessMode: "read only" })
       const ready = await prepare(checked.data)
       return { ok: true, answer: await runStrict(database(), (tx) => run(tx, ready)) }
     } catch (error) {

@@ -2,7 +2,7 @@
 
 import { z } from "zod"
 
-import { roles } from "@/core/permissions"
+import { RESET_LINK, roles } from "@/core/permissions"
 import { lineOfText } from "@/core/plain-text"
 import * as shared from "@/features/dashboard/inputs"
 import { change, openChange } from "@/server/gate"
@@ -45,7 +45,15 @@ export const setActive = change({
 /** The only door for people without an account. */
 export const acceptInvitation = openChange({
   name: "person.accept",
-  input: z.strictObject({ token: z.string().max(100), name: lineOfText(80), password: z.string().max(128) }),
+  input: z
+    .strictObject({
+      token: z.string().max(100),
+      name: lineOfText(80).nullable(),
+      password: z.string().max(128),
+    })
+    // Somebody who only needs a new password already has a name.
+    .refine(({ token, name }) => name !== null || token.startsWith(RESET_LINK), { path: ["name"] }),
+  check: people.checkLink,
   prepare: people.prepareAcceptance,
   run: people.accept,
 })

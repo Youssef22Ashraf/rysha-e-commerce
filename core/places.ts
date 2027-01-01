@@ -36,4 +36,7 @@ export const countries =
     " ",
   )
 
+/** In addresses, for orders from Egypt when nobody wrote the governorate down. */
+export const NO_GOVERNORATE = "EG-none"
+
 export const isCountry = (code: string): boolean => countries.includes(code)

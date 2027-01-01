@@ -2,7 +2,7 @@
 
 import { z } from "zod"
 
-import { channels, openSteps, orderSteps, paymentMethods } from "@/core/order"
+import { channels, openSteps, orderSteps, paymentMethods, subtotalOf } from "@/core/order"
 import { readPhone } from "@/core/phone"
 import { governorates, isCountry } from "@/core/places"
 import { lineOfText, optionalLine, optionalText } from "@/core/plain-text"
@@ -41,7 +41,7 @@ export const placeOrder = change({
       currency: shared.currency,
       country: z.string().refine(isCountry),
       region: z.enum(governorates).nullable(),
-      placedOn: shared.day,
+      placedOn: shared.pastDay,
       dueOn: shared.day.nullable(),
       step: z.enum([...openSteps, "delivered"]),
       contact: z.strictObject(contact),
@@ -72,9 +72,7 @@ export const placeOrder = change({
       paid: z.strictObject(paymentDetails).nullable(),
     })
     // The sum still has to fit into the database.
-    .refine(({ lines }) => lines.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0) < 2e9, {
-      path: ["lines"],
-    }),
+    .refine(({ lines, deliveryFee }) => subtotalOf(lines) + deliveryFee < 2e9, { path: ["lines"] }),
   run: orders.placeOrder,
 })
 
@@ -95,7 +93,12 @@ export const moveOrder = change({
 export const changeDetails = change({
   name: "order.details",
   needs: "orders.change",
-  input: z.strictObject({ id: shared.id, dueOn: shared.day.nullable(), ...contact }),
+  input: z.strictObject({
+    id: shared.id,
+    seen: z.iso.datetime().transform((text) => new Date(text)),
+    dueOn: shared.day.nullable(),
+    ...contact,
+  }),
   run: orders.changeDetails,
 })
 
@@ -113,10 +116,18 @@ export const addPayment = change({
     requestKey: shared.requestKey,
     orderId: shared.id,
     kind: z.enum(["in", "back"]),
-    paidOn: shared.day,
+    paidOn: shared.pastDay,
     ...paymentDetails,
   }),
   run: orders.addPayment,
+})
+
+/** The customer does not get the rest back, for example the delivery fee of an order that came back. */
+export const keepRest = change({
+  name: "order.keep-rest",
+  needs: "payments.undo",
+  input: z.strictObject({ id: shared.id, rest: shared.amount }),
+  run: orders.keepRest,
 })
 
 export const undoPayment = change({

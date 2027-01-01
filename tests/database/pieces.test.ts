@@ -69,6 +69,16 @@ describe("pieces", () => {
       "SELECT before, after FROM audit_log WHERE action = 'size.change' ORDER BY id",
     )
     expect(rows).toMatchObject([{ before: { priceEgp: 900_00 }, after: { priceEgp: 950_00 } }])
+
+    // Only a real change of the piece itself is written into the history.
+    const changes = async () =>
+      (await client.query("SELECT before, after FROM audit_log WHERE action = 'piece.change'")).rows
+    expect(await changes()).toEqual([])
+    const renamed = { ...change, version: change.version + 1, nameEn: "Throne Verse" }
+    expect(await savePiece(renamed)).toMatchObject({ ok: true })
+    expect(await changes()).toMatchObject([
+      { before: { nameEn: "Ayat al-Kursi" }, after: { nameEn: "Throne Verse", category: "Islamic art" } },
+    ])
     expect((await getPieceForm("not-an-id")).piece).toBeUndefined()
   })
 

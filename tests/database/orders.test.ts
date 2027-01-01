@@ -2,8 +2,18 @@ import { randomUUID } from "node:crypto"
 import type { Client } from "pg"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 
-import { addNote, addPayment, moveOrder, placeOrder, undoPayment } from "@/features/dashboard/orders/actions"
-import { getOrder, getOrders } from "@/features/dashboard/orders/queries"
+import { addDays, dayOf } from "@/core/period"
+import {
+  addNote,
+  addPayment,
+  changeDetails,
+  keepRest,
+  moveOrder,
+  placeOrder,
+  undoPayment,
+} from "@/features/dashboard/orders/actions"
+import { getOrder, getOrderChoices, getOrders, getOrdersFile } from "@/features/dashboard/orders/queries"
+import { getOverview } from "@/features/dashboard/overview/queries"
 
 import { addPiece, connect, enterAs, newOrder, signedIn } from "./helpers"
 
@@ -104,6 +114,67 @@ describe("a new order", () => {
   })
 })
 
+describe("an order that was saved already", () => {
+  it("is not saved again with other numbers, and the person gets to know it", async () => {
+    await enterAs(client, "owner")
+    const { sizeId } = await addPiece(client)
+    const order = newOrder(sizeId)
+    const number = numberOf(await placeOrder(order))
+    expect(numberOf(await placeOrder(order))).toBe(number)
+    expect(await placeOrder({ ...order, deliveryFee: 90_00 })).toMatchObject({ problem: "already-saved" })
+
+    const id = (await getOrder(number))?.id ?? ""
+    const requestKey = randomUUID()
+    await pay(id, 100_00, { requestKey })
+    expect(await pay(id, 150_00, { requestKey })).toMatchObject({ problem: "already-saved" })
+    expect((await getOrder(number))?.paid).toBe(100_00)
+  })
+})
+
+it("refuses days that cannot be right, such as the year 26 or tomorrow", async () => {
+  await enterAs(client, "owner")
+  const { sizeId } = await addPiece(client)
+  const number = numberOf(await placeOrder(newOrder(sizeId)))
+  const id = (await getOrder(number))?.id ?? ""
+  for (const day of ["0026-12-20", "1999-12-31", addDays(dayOf(new Date()), 1)]) {
+    expect(await placeOrder(newOrder(sizeId, { placedOn: day })), day).toMatchObject({ fields: ["placedOn"] })
+    expect(await pay(id, 10_00, { paidOn: day }), day).toMatchObject({ fields: ["paidOn"] })
+  }
+})
+
+it("needs a price, because an order for nothing is a mistake", async () => {
+  await enterAs(client, "owner")
+  const { sizeId } = await addPiece(client)
+  const lines = [{ ...newOrder(sizeId).lines[0], unitPrice: 0 }]
+  expect(await placeOrder(newOrder(sizeId, { lines, deliveryFee: 0 }))).toMatchObject({ problem: "no-price" })
+})
+
+it("offers no pieces of a category that is switched off", async () => {
+  await enterAs(client, "owner")
+  await addPiece(client)
+  const other = await addPiece(client, { slug: "basmala", category: "islamic" })
+  await client.query("UPDATE category SET active = false WHERE slug = 'pharaonic'")
+  const { pieces, categories } = await getOrderChoices()
+  expect([pieces.map(({ id }) => id), categories.map(({ id }) => id)]).toEqual([
+    [other.pieceId],
+    [other.categoryId],
+  ])
+})
+
+it("never lets two people overwrite the details of each other", async () => {
+  await enterAs(client, "staff")
+  const { sizeId } = await addPiece(client)
+  const number = numberOf(await placeOrder(newOrder(sizeId)))
+  const order = await getOrder(number)
+  const change = (name: string, seen = order?.updatedAt.toISOString() ?? "") =>
+    changeDetails({ id: order?.id ?? "", seen, name, phone: "", address: "", note: "", dueOn: null })
+  expect(await change("Sara Adel")).toMatchObject({ ok: true })
+  expect(await change("Sarah")).toMatchObject({ problem: "changed-meanwhile" })
+  const newer = await getOrder(number)
+  expect(newer?.contact?.name).toBe("Sara Adel")
+  expect(await change("Sarah", newer?.updatedAt.toISOString())).toMatchObject({ ok: true })
+})
+
 describe("the shelf", () => {
   it("sells the last pieces only once, also when many people buy at the same moment", async () => {
     await enterAs(client, "owner")
@@ -180,7 +251,11 @@ describe("the steps", () => {
     // Somebody else looked at an old page.
     expect(await move("new", "confirmed")).toMatchObject({ problem: "changed-meanwhile" })
     await move("ready", "sent", { courier: "Bosta", trackingNumber: "B-77" })
-    expect(await getOrder(number)).toMatchObject({ step: "sent", courier: "Bosta", trackingNumber: "B-77" })
+    const sent = { step: "sent", courier: "Bosta", trackingNumber: "B-77" }
+    expect(await getOrder(number)).toMatchObject(sent)
+    await move("sent", "delivered")
+    await move("delivered", "sent")
+    expect(await getOrder(number)).toMatchObject(sent)
   })
 })
 
@@ -236,6 +311,39 @@ describe("payments", () => {
   })
 })
 
+describe("a returned order", () => {
+  it("leaves the list of money to give back when an owner keeps the rest", async () => {
+    await enterAs(client, "owner")
+    const { sizeId } = await addPiece(client)
+    const number = numberOf(await placeOrder(newOrder(sizeId, { step: "delivered" })))
+    const id = (await getOrder(number))?.id ?? ""
+    await pay(id, 560_00)
+    const keep = (rest: number) => keepRest({ id, rest })
+    expect(await keep(560_00)).toMatchObject({ problem: "changed-meanwhile" })
+    await moveOrder({
+      id,
+      from: "delivered",
+      to: "returned",
+      reason: "Damaged",
+      courier: "",
+      trackingNumber: "",
+    })
+    await pay(id, 500_00, { kind: "back" })
+    const waiting = async () => (await getOverview({})).today.giveBack
+    expect([await waiting(), (await getOrders({ group: "to-give-back" })).count]).toEqual([1, 1])
+
+    await enterAs(client, "staff")
+    expect(await keep(60_00)).toMatchObject({ problem: "forbidden" })
+    await enterAs(client, "owner", "second")
+    expect(await keep(50_00)).toMatchObject({ problem: "changed-meanwhile" })
+    expect(await keep(60_00)).toMatchObject({ ok: true })
+    expect([await waiting(), (await getOrders({ group: "to-give-back" })).count]).toEqual([0, 0])
+    const order = await getOrder(number)
+    expect(order).toMatchObject({ keepsRest: true, paid: 60_00 })
+    expect(order?.events[0]).toMatchObject({ kind: "rest-kept", note: "6000" })
+  })
+})
+
 describe("the list", () => {
   it("finds orders by name, number, phone, state and place", async () => {
     await enterAs(client, "owner")
@@ -257,6 +365,9 @@ describe("the list", () => {
     expect(await found({ group: "late" })).toEqual([first])
     expect(await found({ group: "open" })).toEqual([first])
     expect(await found({ group: "to-collect" })).toHaveLength(2)
+    expect(await found({ group: "sale" })).toHaveLength(2)
+    expect(await found({ q: "٠١٠٠ ١٢٣" })).toEqual([first])
+    expect(await found({ place: "EG-none" })).toEqual([])
     expect(await found({ place: "DE" })).toEqual([second])
     expect(await found({ place: "EG-GZ" })).toEqual([first])
     expect(await found({ category: "pharaonic", from: "2026-12-20", to: "2026-12-20" })).toHaveLength(2)
@@ -265,6 +376,26 @@ describe("the list", () => {
       { currency: "EGP", count: 1, total: 560_00 },
       { currency: "USD", count: 1, total: 560_00 },
     ])
+  })
+
+  it("leads from a place without a governorate to its orders", async () => {
+    await enterAs(client, "owner")
+    const { sizeId } = await addPiece(client)
+    await placeOrder(newOrder(sizeId))
+    const number = numberOf(await placeOrder(newOrder(sizeId, { region: null })))
+    expect((await getOrders({ place: "EG-none" })).rows).toMatchObject([{ number, lines: 1 }])
+  })
+
+  it("says what all orders together are worth only to owners", async () => {
+    await enterAs(client, "owner")
+    const { sizeId } = await addPiece(client)
+    await placeOrder(newOrder(sizeId))
+    expect(await getOrdersFile({})).toHaveLength(1)
+    await enterAs(client, "staff")
+    const list = await getOrders({})
+    expect([list.count, list.canDownload]).toEqual([1, false])
+    expect(list.totals).toBeUndefined()
+    expect(await getOrdersFile({})).toBeUndefined()
   })
 })
 

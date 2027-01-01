@@ -64,11 +64,20 @@ export const expenseKinds = [
 ] as const
 export type ExpenseKind = (typeof expenseKinds)[number]
 
-export type PaymentState = "unpaid" | "part" | "paid" | "give-back" | "nothing"
+export type PaymentState = "unpaid" | "part" | "paid" | "give-back" | "kept" | "nothing"
 
-/** What is still open between the shop and the customer. `paid` is the money in, less the money back. */
-export function paymentState(step: OrderStep, total: number, paid: number): PaymentState {
-  if (isLost(step)) return paid > 0 ? "give-back" : "nothing"
+interface OrderMoney {
+  readonly step: OrderStep
+  readonly total: number
+  /** The money in, less the money back. */
+  readonly paid: number
+  /** The order was lost, and an owner decided that the customer does not get the rest back. */
+  readonly keepsRest: boolean
+}
+
+/** What is still open between the shop and the customer. */
+export function paymentState({ step, total, paid, keepsRest }: OrderMoney): PaymentState {
+  if (isLost(step)) return paid <= 0 ? "nothing" : keepsRest ? "kept" : "give-back"
   if (paid >= total) return "paid"
   return paid > 0 ? "part" : "unpaid"
 }

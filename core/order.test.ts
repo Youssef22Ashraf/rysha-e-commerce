@@ -58,11 +58,13 @@ describe("the money of an order", () => {
   })
 
   it("says what is still open", () => {
-    expect(paymentState("new", 100, 0)).toBe("unpaid")
-    expect(paymentState("new", 100, 40)).toBe("part")
-    expect(paymentState("delivered", 100, 100)).toBe("paid")
-    expect(paymentState("cancelled", 100, 40)).toBe("give-back")
-    expect(paymentState("returned", 100, 0)).toBe("nothing")
+    const order = { step: "new", total: 100, paid: 0, keepsRest: false } as const
+    expect(paymentState(order)).toBe("unpaid")
+    expect(paymentState({ ...order, paid: 40 })).toBe("part")
+    expect(paymentState({ ...order, step: "delivered", paid: 100 })).toBe("paid")
+    expect(paymentState({ ...order, step: "cancelled", paid: 40 })).toBe("give-back")
+    expect(paymentState({ ...order, step: "returned", paid: 40, keepsRest: true })).toBe("kept")
+    expect(paymentState({ ...order, step: "returned" })).toBe("nothing")
     expect([
       openAmount("new", 100, 40),
       openAmount("new", 100, 120),

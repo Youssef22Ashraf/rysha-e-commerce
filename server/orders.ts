@@ -1,11 +1,12 @@
 import "server-only"
 
-import { randomInt } from "node:crypto"
+import { createHash, randomInt } from "node:crypto"
 import { and, asc, desc, eq, exists, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm"
 
 import {
   canMove,
   isLost,
+  lostSteps,
   openSteps,
   subtotalOf,
   type Channel,
@@ -14,6 +15,7 @@ import {
 } from "@/core/order"
 import type { OrderFilter, OrderGroup } from "@/core/order-filter"
 import { dayOf, type Day } from "@/core/period"
+import { can } from "@/core/permissions"
 import { Refusal } from "@/core/problems"
 import type { Papyrus } from "@/core/product"
 
@@ -29,24 +31,26 @@ import {
   pieceSize,
 } from "./db/schema"
 import type { Reader, Transaction, Work } from "./gate"
-import { found, onlyOne } from "./only-one"
+import { found, onlyOne, onlySame } from "./only-one"
 import { listCategories, listPieces } from "./pieces"
-import { countAll, isOrder, isPlacedIn, moneyIn, paidFor, sumOf } from "./sql"
+import { countAll, isOrder, isPlacedIn, isSale, moneyIn, paidFor, sumOf } from "./sql"
 
 export const ORDERS_PER_PAGE = 50
 
 function groupIs(group: OrderGroup): SQL | undefined {
   switch (group) {
+    case "sale":
+      return isSale
     case "open":
       return inArray(orders.step, [...openSteps])
     case "late":
       return and(inArray(orders.step, [...openSteps]), sql`${orders.dueOn} < ${dayOf(new Date())}::date`)
     case "to-collect":
-      return and(sql`${orders.step} not in ('cancelled', 'returned')`, sql`${paidFor} < ${orders.total}`)
+      return and(isSale, sql`${paidFor} < ${orders.total}`)
     case "delivered-unpaid":
       return and(eq(orders.step, "delivered"), sql`${paidFor} < ${orders.total}`)
     case "to-give-back":
-      return and(inArray(orders.step, ["cancelled", "returned"]), sql`${paidFor} > 0`)
+      return and(inArray(orders.step, [...lostSteps]), eq(orders.keepsRest, false), sql`${paidFor} > 0`)
     default:
       return eq(orders.step, group)
   }
@@ -65,7 +69,10 @@ function hasWords(words: string): SQL | undefined {
 
 function placeIs(place: string): SQL | undefined {
   const [country = "", region] = place.split("-")
-  return and(eq(orders.country, country), region ? eq(orders.region, region) : undefined)
+  return and(
+    eq(orders.country, country),
+    region === "none" ? isNull(orders.region) : region ? eq(orders.region, region) : undefined,
+  )
 }
 
 const matches = (tx: Transaction, filter: OrderFilter) =>
@@ -95,6 +102,7 @@ const listColumns = {
   id: orders.id,
   number: orders.number,
   step: orders.step,
+  keepsRest: orders.keepsRest,
   channel: orders.channel,
   placedAt: orders.placedAt,
   dueOn: orders.dueOn,
@@ -108,6 +116,7 @@ const listColumns = {
   customer: orderContact.name,
   titleEn: firstLine("title_en"),
   titleAr: firstLine("title_ar"),
+  lines: sql`(select count(*) from order_line l where l.order_id = ${orders}.id)::int`.mapWith(Number),
   pieces: sql`(select sum(quantity) from order_line l where l.order_id = ${orders}.id)::int`.mapWith(Number),
 }
 
@@ -119,7 +128,7 @@ const selectOrders = (tx: Transaction, filter: OrderFilter) =>
     .where(matches(tx, filter))
     .orderBy(desc(orders.placedAt), desc(orders.createdAt))
 
-export async function listOrders({ tx }: Reader, filter: OrderFilter) {
+export async function listOrders({ tx, person: me }: Reader, filter: OrderFilter) {
   const rows = await selectOrders(tx, filter)
     .limit(ORDERS_PER_PAGE)
     .offset((filter.page - 1) * ORDERS_PER_PAGE)
@@ -130,7 +139,12 @@ export async function listOrders({ tx }: Reader, filter: OrderFilter) {
     .where(matches(tx, filter))
     .groupBy(orders.currency)
     .orderBy(asc(orders.currency))
-  return { rows, totals, count: totals.reduce((sum, { count }) => sum + count, 0) }
+  return {
+    rows,
+    count: totals.reduce((sum, { count }) => sum + count, 0),
+    // With these sums and the choices above the list, anybody could read how much the shop sells.
+    totals: can(me.role, "reports.see") ? totals : undefined,
+  }
 }
 
 /** The whole list for a file. */
@@ -157,6 +171,8 @@ export async function findOrder({ tx }: Reader, number: string) {
       dueOn: orders.dueOn,
       courier: orders.courier,
       trackingNumber: orders.trackingNumber,
+      keepsRest: orders.keepsRest,
+      updatedAt: orders.updatedAt,
     })
     .from(orders)
     .where(eq(orders.number, number))
@@ -223,12 +239,12 @@ export async function findOrder({ tx }: Reader, number: string) {
 
 /** What the form for a new order offers. */
 export async function orderChoices(reader: Reader) {
-  const categories = await listCategories(reader)
+  const categories = (await listCategories(reader)).filter(({ active }) => active)
   const pieces = await listPieces(reader)
   return {
-    categories: categories.filter(({ active }) => active),
+    categories,
     pieces: pieces
-      .filter(({ active }) => active)
+      .filter(({ active, categoryId }) => active && categories.some(({ id }) => id === categoryId))
       .map((one) => ({ ...one, sizes: one.sizes.filter(({ active }) => active) }))
       .filter(({ sizes }) => sizes.length > 0),
   }
@@ -286,6 +302,9 @@ function momentOf(day: Day): Date {
   return day === dayOf(now) ? now : new Date(`${day}T10:00:00Z`)
 }
 
+/** The same request always has the same print, and with the smallest correction another one. */
+const printOf = (order: NewOrder) => createHash("sha256").update(JSON.stringify(order)).digest("hex")
+
 /** The same button, pressed twice, gives the order that is already there. */
 async function insertOrder(tx: Transaction, values: Omit<typeof orders.$inferInsert, "number">) {
   for (let tries = 0; tries < 5; tries++) {
@@ -296,9 +315,11 @@ async function insertOrder(tx: Transaction, values: Omit<typeof orders.$inferIns
       .returning({ id: orders.id, number: orders.number })
     if (made) return { ...made, isNew: true }
     const [known] = await tx
-      .select({ id: orders.id, number: orders.number })
+      .select({ id: orders.id, number: orders.number, requestPrint: orders.requestPrint })
       .from(orders)
       .where(eq(orders.requestKey, values.requestKey))
+    // The first answer was lost, and the person corrected something before the second try.
+    if (known && known.requestPrint !== values.requestPrint) throw new Refusal("already-saved")
     if (known) return { ...known, isNew: false }
   }
   throw new Error("No free order number")
@@ -335,9 +356,10 @@ export async function placeOrder(work: Work, order: NewOrder) {
   const { tx, person: me, recordOrder } = work
   const { requestKey, channel, currency, country, region, dueOn, step, deliveryFee, lines } = order
   const subtotal = subtotalOf(lines)
-  if (subtotal <= 0) throw new Refusal("invalid")
+  if (subtotal <= 0) throw new Refusal("no-price")
   const { id, number, isNew } = await insertOrder(tx, {
     requestKey,
+    requestPrint: printOf(order),
     channel,
     currency,
     country,
@@ -429,7 +451,8 @@ export async function moveOrder({ tx, recordOrder }: Work, move: Move) {
     .set({
       step: to,
       endReason: isLost(to) ? reason : null,
-      ...(to === "sent" && { courier, trackingNumber }),
+      // One step back from "delivered" keeps what was written down.
+      ...(from === "ready" && to === "sent" && { courier, trackingNumber }),
       updatedAt: new Date(),
     })
     .where(and(isOrder(id), eq(orders.step, from)))
@@ -459,6 +482,8 @@ async function backToShelf(tx: Transaction, orderId: string) {
 
 export interface OrderDetails {
   readonly id: string
+  /** When the order on the screen was changed last, so two people never overwrite each other. */
+  readonly seen: Date
   readonly dueOn: Day | null
   readonly name: string
   readonly phone: string | null
@@ -466,13 +491,17 @@ export interface OrderDetails {
   readonly note: string | null
 }
 
-export async function changeDetails({ tx, recordOrder }: Work, { id, dueOn, ...contact }: OrderDetails) {
+export async function changeDetails(
+  { tx, recordOrder }: Work,
+  { id, seen, dueOn, ...contact }: OrderDetails,
+) {
   const [before] = await tx.select({ dueOn: orders.dueOn }).from(orders).where(isOrder(id))
   onlyOne(
     await tx
       .update(orders)
       .set({ dueOn, updatedAt: new Date() })
-      .where(isOrder(id))
+      // JavaScript only knows milliseconds, and PostgreSQL counts finer.
+      .where(and(isOrder(id), sql`date_trunc('milliseconds', ${orders.updatedAt}) = ${seen}`))
       .returning({ id: orders.id }),
   )
   onlyOne(
@@ -510,10 +539,18 @@ async function paidUntilNow(tx: Transaction, orderId: string) {
 export async function addPayment({ tx, person: me, recordOrder, nothingNew }: Work, input: NewPayment) {
   const { orderId, kind, method, amount, reference } = input
   const [known] = await tx
-    .select({ id: payment.id })
+    .select({
+      orderId: payment.orderId,
+      kind: payment.kind,
+      method: payment.method,
+      amount: payment.amount,
+      paidOn: payment.paidOn,
+      reference: payment.reference,
+    })
     .from(payment)
     .where(eq(payment.requestKey, input.requestKey))
   if (known) {
+    onlySame(known, input)
     nothingNew()
     return
   }
@@ -541,6 +578,23 @@ export async function addPayment({ tx, person: me, recordOrder, nothingNew }: Wo
   }
   await tx.insert(payment).values({ ...input, createdBy: me.id })
   await recordOrder({ orderId, kind: "payment", note: `${kind}:${method}:${amount}` })
+}
+
+/**
+ * A lost order does not always give everything back: the delivery was paid, or the customer left the money for the next
+ * order. An owner says so, and then the order no longer waits. `rest` is what stood on the screen.
+ */
+export async function keepRest({ tx, recordOrder }: Work, { id, rest }: { id: string; rest: number }) {
+  const paid = await paidUntilNow(tx, id)
+  if (paid !== rest) throw new Refusal("changed-meanwhile")
+  onlyOne(
+    await tx
+      .update(orders)
+      .set({ keepsRest: true, updatedAt: new Date() })
+      .where(and(isOrder(id), inArray(orders.step, [...lostSteps]), eq(orders.keepsRest, false)))
+      .returning({ id: orders.id }),
+  )
+  await recordOrder({ orderId: id, kind: "rest-kept", note: String(rest) })
 }
 
 /** Crosses out a payment that was typed by mistake. It stays visible. */

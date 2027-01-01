@@ -114,6 +114,20 @@ function addressFor(admin: string, role: string, password: string, database: str
   return address.href
 }
 
+/** A second time would give the roles new passwords, and lock out the shop that uses the old ones. */
+async function mustBeNew(admin: string): Promise<void> {
+  const client = new Client(admin)
+  await client.connect()
+  try {
+    const { rowCount } = await client.query(
+      "SELECT FROM pg_roles WHERE rolname IN ('shop_owner', 'shop_app')",
+    )
+    if (rowCount) throw new Error("This PostgreSQL was prepared before. Its addresses are in .env.local.")
+  } finally {
+    await client.end()
+  }
+}
+
 /** Makes the roles, the databases and their tables. What is already there stays. */
 async function prepare(admin: string, { owner, app }: Passwords): Promise<void> {
   const client = new Client(admin)
@@ -166,6 +180,7 @@ if (command === "start") {
 } else if (command === "prepare") {
   const admin = process.env.DATABASE_ADMIN_URL
   if (!admin) throw new Error("DATABASE_ADMIN_URL is missing")
+  await mustBeNew(admin)
   const passwords = newPasswords()
   await prepare(admin, passwords)
   writeSettings(admin, passwords)

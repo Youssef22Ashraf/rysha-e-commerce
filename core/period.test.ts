@@ -8,12 +8,14 @@ import {
   daysBetween,
   isDay,
   isPeriodName,
+  isWholePart,
   partsOf,
   periodBefore,
   periodNames,
   periodOf,
   sumParts,
   unitFor,
+  type Unit,
 } from "./period"
 
 const today = "2027-03-31"
@@ -100,6 +102,15 @@ describe("the columns of a chart", () => {
       { from: "2027-01-01", to: "2027-01-31" },
       { from: "2027-02-01", to: "2027-02-10" },
     ])
+  })
+
+  it("know when they have fewer days than the others", () => {
+    const short = (from: string, to: string, unit: Unit) =>
+      partsOf({ from, to }, unit).map((part) => isWholePart(part, unit))
+    expect(short("2026-12-20", "2027-02-10", "month")).toEqual([false, true, false])
+    expect(short("2027-01-01", "2027-01-14", "week")).toEqual([true, true])
+    expect(short("2027-01-01", "2027-01-15", "week")).toEqual([true, true, false])
+    expect(short("2027-01-01", "2027-01-02", "day")).toEqual([true, true])
   })
 
   it("add up their days", () => {

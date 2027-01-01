@@ -2,8 +2,9 @@ import "server-only"
 
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm"
 
-import { openSteps } from "@/core/order"
+import { lostSteps, openSteps } from "@/core/order"
 import { dayOf, partsOf, sumParts, type Day, type Period, type Unit } from "@/core/period"
+import { RUNNING_OUT } from "@/core/stock"
 
 import { expense, orderLine, orders, payment, piece, pieceSize, shopState } from "./db/schema"
 import type { Reader } from "./gate"
@@ -179,12 +180,12 @@ export async function today({ tx }: Reader) {
   const [giveBack] = await tx
     .select({ count: countAll })
     .from(orders)
-    .where(and(inArray(orders.step, ["cancelled", "returned"]), sql`${paidFor} > 0`))
+    .where(and(inArray(orders.step, [...lostSteps]), eq(orders.keepsRest, false), sql`${paidFor} > 0`))
   const [unpaid] = await tx
     .select({ count: countAll })
     .from(orders)
     .where(and(eq(orders.step, "delivered"), sql`${paidFor} < ${orders.total}`))
-  const soldOut = await tx
+  const runningOut = await tx
     .select({
       pieceId: piece.id,
       nameEn: piece.nameEn,
@@ -196,7 +197,12 @@ export async function today({ tx }: Reader) {
     .from(pieceSize)
     .innerJoin(piece, eq(piece.id, pieceSize.pieceId))
     .where(
-      and(piece.active, pieceSize.active, isNotNull(pieceSize.available), sql`${pieceSize.available} <= 1`),
+      and(
+        piece.active,
+        pieceSize.active,
+        isNotNull(pieceSize.available),
+        sql`${pieceSize.available} <= ${RUNNING_OUT}`,
+      ),
     )
     .orderBy(asc(pieceSize.available), asc(piece.nameEn))
   return {
@@ -204,6 +210,6 @@ export async function today({ tx }: Reader) {
     late: late?.count ?? 0,
     giveBack: giveBack?.count ?? 0,
     unpaid: unpaid?.count ?? 0,
-    soldOut,
+    runningOut,
   }
 }

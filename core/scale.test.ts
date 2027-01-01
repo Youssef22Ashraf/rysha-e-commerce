@@ -15,6 +15,12 @@ it("chooses round numbers that reach over the largest value", () => {
   }
 })
 
+it("goes below zero when more money was given back than received", () => {
+  expect(roundTicks(1_000, -300)).toEqual([-500, 0, 500, 1000])
+  expect(roundTicks(0, -40)).toEqual([-40, -30, -20, -10, 0])
+  expect(roundTicks(-5, -5)).toEqual([-6, -4, -2, 0])
+})
+
 it("leaves labels out before they touch", () => {
   expect([labelEvery(7, 8), labelEvery(31, 8), labelEvery(0, 8)]).toEqual([1, 4, 1])
 })

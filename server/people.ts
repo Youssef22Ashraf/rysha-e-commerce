@@ -4,7 +4,7 @@ import { createHash, randomBytes } from "node:crypto"
 import { hashPassword } from "better-auth/crypto"
 import { and, asc, eq, gt, isNull, ne, or, sql } from "drizzle-orm"
 
-import type { Role } from "@/core/permissions"
+import { RESET_LINK, type Role } from "@/core/permissions"
 import { Refusal } from "@/core/problems"
 
 import { MIN_PASSWORD } from "./auth/auth"
@@ -64,7 +64,8 @@ async function makeLink(
     .delete(invitation)
     .where(and(isSame, isNull(invitation.usedAt)))
     .returning({ id: invitation.id })
-  const token = randomBytes(32).toString("base64url")
+  // The page behind the link only asks new people for their name, so it has to know what the link is for.
+  const token = `${details.purpose === "reset" ? RESET_LINK : ""}${randomBytes(32).toString("base64url")}`
   const [made] = await tx
     .insert(invitation)
     .values({
@@ -178,11 +179,25 @@ async function wasStolen(password: string): Promise<boolean> {
 
 export interface Acceptance {
   readonly token: string
-  readonly name: string
+  /** Null for somebody who only needs a new password. */
+  readonly name: string | null
   readonly password: string
 }
 
-/** Everything slow happens before the database is asked. */
+/** The link still works. The update below decides it again. */
+const isOpenLink = (tokenHash: string) =>
+  and(eq(invitation.tokenHash, tokenHash), isNull(invitation.usedAt), gt(invitation.expiresAt, sql`now()`))
+
+/** Without a link, nobody can make the server calculate or ask the list of stolen passwords. */
+export async function checkLink(tx: Transaction, { token }: Acceptance): Promise<void> {
+  const [link] = await tx
+    .select({ id: invitation.id })
+    .from(invitation)
+    .where(isOpenLink(hashOf(token)))
+  if (!link) throw new Refusal("link-invalid")
+}
+
+/** Everything slow happens before the change begins. */
 export async function prepareAcceptance({ token, name, password }: Acceptance) {
   if (password.length < MIN_PASSWORD) throw new Refusal("password-short")
   if (await wasStolen(password)) throw new Refusal("password-leaked")
@@ -197,13 +212,7 @@ export async function accept(
   const [link] = await tx
     .update(invitation)
     .set({ usedAt: sql`now()` })
-    .where(
-      and(
-        eq(invitation.tokenHash, tokenHash),
-        isNull(invitation.usedAt),
-        gt(invitation.expiresAt, sql`now()`),
-      ),
-    )
+    .where(isOpenLink(tokenHash))
     .returning({
       purpose: invitation.purpose,
       email: invitation.email,
@@ -213,6 +222,7 @@ export async function accept(
   if (!link) throw new Refusal("link-invalid")
 
   if (link.purpose === "join") {
+    if (name === null) throw new Refusal("link-invalid")
     if (link.email === null || link.role === null) throw new Error("The invitation is incomplete")
     const [joined] = await tx
       .insert(person)

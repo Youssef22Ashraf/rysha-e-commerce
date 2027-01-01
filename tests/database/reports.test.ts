@@ -246,11 +246,34 @@ describe("the numbers of the overview", () => {
     expect(report.totals.orders).toBe(1)
   })
 
+  it("go below zero on a day with more money given back than received", async () => {
+    await enterAs(client, "owner")
+    const { sizeId } = await addPiece(client)
+    const result = await placeOrder(newOrder(sizeId))
+    const order = await getOrder(result.ok ? result.answer.number : "")
+    for (const [kind, amount, paidOn] of [
+      ["in", 500_00, "2026-12-21"],
+      ["back", 200_00, "2026-12-22"],
+    ] as const) {
+      await addPayment({
+        requestKey: randomUUID(),
+        orderId: order?.id ?? "",
+        kind,
+        amount,
+        method: "cash",
+        paidOn,
+        reference: "",
+      })
+    }
+    const { report } = await getMoney({ from: "2026-12-20", to: "2026-12-23" })
+    expect(report.received).toEqual([0, 500_00, -200_00, 0])
+  })
+
   it("show an empty shop without an error", async () => {
     await enterAs(client, "owner")
     const { report, today, filter } = await getOverview({})
     expect(report.totals).toEqual({ sales: 0, pieces: 0, orders: 0 })
-    expect(today).toMatchObject({ late: 0, giveBack: 0, unpaid: 0, soldOut: [] })
+    expect(today).toMatchObject({ late: 0, giveBack: 0, unpaid: 0, runningOut: [] })
     expect(filter.currency).toBe("EGP")
   })
 })

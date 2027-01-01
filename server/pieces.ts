@@ -6,7 +6,7 @@ import { Refusal } from "@/core/problems"
 
 import { category, piece, pieceSize } from "./db/schema"
 import type { Reader, Transaction, Work } from "./gate"
-import { onlyOne } from "./only-one"
+import { found, onlyOne } from "./only-one"
 
 export async function listCategories({ tx }: Pick<Reader, "tx">) {
   return await tx
@@ -148,12 +148,14 @@ const sizeName = ({ widthCm, heightCm }: Pick<SizeInput, "widthCm" | "heightCm">
 
 /** Saves a piece with all its sizes and prices at once. Sizes are switched off and never deleted. */
 export async function savePiece(work: Work, { id, version, sizes, ...details }: PieceInput) {
-  const { tx, record } = work
+  const { tx, record, nothingNew } = work
   if (new Set(sizes.map(sizeName)).size < sizes.length) throw new Refusal("size-taken")
   const pieceId = id === null ? await createPiece(tx, details) : id
   if (id === null) {
     await record({ action: "piece.new", id: pieceId, subject: details.nameEn })
   } else {
+    const before = found(await tx.select(pieceColumns).from(piece).where(eq(piece.id, id)))
+    const categories = await listCategories({ tx })
     onlyOne(
       await tx
         .update(piece)
@@ -161,7 +163,17 @@ export async function savePiece(work: Work, { id, version, sizes, ...details }: 
         .where(and(eq(piece.id, id), eq(piece.version, version)))
         .returning({ id: piece.id }),
     )
-    await record({ action: "piece.change", id, subject: details.nameEn, after: { active: details.active } })
+    const written = ({ nameEn, nameAr, categoryId, takesName, active }: typeof details) => ({
+      nameEn,
+      nameAr,
+      category: categories.find((one) => one.id === categoryId)?.nameEn ?? "",
+      takesName,
+      active,
+    })
+    const [was, is] = [written(before), written(details)]
+    // Most of the time only a price changed, and that has a line of its own.
+    if (JSON.stringify(was) === JSON.stringify(is)) nothingNew()
+    else await record({ action: "piece.change", id, subject: details.nameEn, before: was, after: is })
   }
   for (const size of sizes) await saveSize(work, pieceId, details.nameEn, size)
   return { id: pieceId }

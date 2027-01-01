@@ -399,8 +399,9 @@ try {
   const [state] = rows
   if (!state?.isExample && state?.orders !== 0)
     throw new Error("There are orders that this script did not make")
-  await example.query("UPDATE shop_state SET is_example = true")
+  // This looks at the name of the database once more, so it comes before every change.
   await emptyEverything(example)
+  await example.query("UPDATE shop_state SET is_example = true")
   await copyCatalog(example, { withExamplePrices: true })
   console.log(`The example shop has ${await fill(example, dayOf(new Date()))} invented orders.`)
 

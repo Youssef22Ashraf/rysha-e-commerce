@@ -32,6 +32,8 @@ export const orders = pgTable(
     number: text().notNull().unique(),
     /** Made by the browser, so a double tap never makes two orders. */
     requestKey: uuid().notNull().unique(),
+    /** What the browser sent with this key, as a fingerprint. */
+    requestPrint: text().notNull().default(""),
     channel: text({ enum: channels }).notNull(),
     currency: text({ enum: currencies }).notNull(),
     country: char({ length: 2 }).notNull(),
@@ -44,6 +46,8 @@ export const orders = pgTable(
       .generatedAlwaysAs(sql`subtotal + delivery_fee`),
     step: text({ enum: orderSteps }).notNull(),
     endReason: text(),
+    /** A lost order that was paid, and the customer does not get the rest back. */
+    keepsRest: boolean().notNull().default(false),
     /** When the customer ordered, which can be before somebody typed it in. */
     placedAt: moment().notNull(),
     dueOn: date(),
@@ -67,6 +71,12 @@ export const orders = pgTable(
     check(
       "orders_end_reason",
       sql`(${table.step} in ('cancelled', 'returned')) = (${table.endReason} is not null)`,
+    ),
+    check("orders_keeps_rest", sql`not ${table.keepsRest} or ${table.step} in ('cancelled', 'returned')`),
+    // A mistyped year would make every report wrong. One day more, because two clocks are never the same.
+    check(
+      "orders_placed_at",
+      sql`${table.placedAt} between '2000-01-01' and ${table.createdAt} + interval '1 day'`,
     ),
     index("orders_by_time").on(table.placedAt),
     index("orders_by_step").on(table.step),
@@ -137,7 +147,15 @@ export const orderLine = pgTable(
   ],
 )
 
-export const eventKinds = ["placed", "step", "note", "payment", "payment-undone", "details"] as const
+export const eventKinds = [
+  "placed",
+  "step",
+  "note",
+  "payment",
+  "payment-undone",
+  "rest-kept",
+  "details",
+] as const
 
 /** What happened to an order, in the order in which it happened. */
 export const orderEvent = pgTable(
@@ -190,6 +208,10 @@ export const payment = pgTable(
     check("payment_kind", oneOf(table.kind, ["in", "back"])),
     check("payment_method", oneOf(table.method, paymentMethods)),
     check("payment_amount", sql`${table.amount} > 0`),
+    check(
+      "payment_paid_on",
+      sql`${table.paidOn} between '2000-01-01' and ${table.createdAt} + interval '1 day'`,
+    ),
     check("payment_undone", sql`(${table.undoneAt} is null) = (${table.undoneBy} is null)`),
     // The same transfer can only pay once.
     uniqueIndex("payment_reference_once")
@@ -222,6 +244,10 @@ export const expense = pgTable(
     check("expense_kind", oneOf(table.kind, expenseKinds)),
     check("expense_amount", sql`${table.amount} > 0`),
     check("expense_currency", oneOf(table.currency, currencies)),
+    check(
+      "expense_spent_on",
+      sql`${table.spentOn} between '2000-01-01' and ${table.createdAt} + interval '1 day'`,
+    ),
     check("expense_undone", sql`(${table.undoneAt} is null) = (${table.undoneBy} is null)`),
     index("expense_by_day").on(table.spentOn),
   ],

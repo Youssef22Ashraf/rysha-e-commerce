@@ -9,8 +9,12 @@ import { useText } from "@/lib/use-locale"
 
 import { photoText } from "../text"
 
-/** A short film without sound. It waits for the visitor, so nobody loads it or sees it move without wanting to. */
-export function SilentFilm({ photo: { src, film, alt, caption, width, height } }: { photo: MorePhoto }) {
+/**
+ * A short film without sound. It waits for the visitor, so nobody loads it or sees it move without wanting to.
+ * It gets its address with the first press on play: Safari may load a film with an address, whatever `preload` says.
+ */
+export function SilentFilm({ photo }: { photo: MorePhoto }) {
+  const { src, alt, caption, width, height } = photo
   const text = useText(photoText)
   const isReady = useHydrated()
   const filmRef = useRef<HTMLVideoElement>(null)
@@ -18,7 +22,8 @@ export function SilentFilm({ photo: { src, film, alt, caption, width, height } }
 
   function toggle() {
     const film = filmRef.current
-    if (!film) return
+    if (!film || !photo.film) return
+    if (!film.src) film.src = photo.film
     // A browser may refuse to play, for example to save power. Then the picture simply stays.
     if (film.paused) film.play().catch(() => {})
     else film.pause()
@@ -28,7 +33,6 @@ export function SilentFilm({ photo: { src, film, alt, caption, width, height } }
     <div className="relative size-full">
       <video
         ref={filmRef}
-        src={film}
         poster={src}
         width={width}
         height={height}
@@ -36,7 +40,6 @@ export function SilentFilm({ photo: { src, film, alt, caption, width, height } }
         muted
         loop
         playsInline
-        preload="none"
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         className="size-full object-cover"

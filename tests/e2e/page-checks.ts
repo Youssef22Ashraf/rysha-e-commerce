@@ -32,13 +32,13 @@ const wordsInAnotherLanguage = (page: Page) =>
     return found
   })
 
-async function problems(axe: AxeBuilder) {
+export async function problems(axe: AxeBuilder) {
   const { violations } = await axe.analyze()
   return violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])
 }
 
 /** Buttons fade from one colour to the next, and half of the way is not a colour of the page. */
-const coloursAreStill = (page: Page) =>
+export const coloursAreStill = (page: Page) =>
   page.waitForFunction(() =>
     document.getAnimations().every((animation) => !(animation instanceof CSSTransition)),
   )

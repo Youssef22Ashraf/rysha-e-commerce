@@ -130,6 +130,26 @@
   }
 }
 
+/* A dark room in which a shining piece hangs. */
+@utility on-night {
+  --color-background: #050d0a;
+  --color-foreground: #ecf7ef;
+  --color-card: #0d1c15;
+  --color-primary: #a8f5bf;
+  --color-primary-hover: #c6fbd5;
+  --color-primary-foreground: #06130c;
+  --color-muted-foreground: #acd0ba;
+  --color-accent: #12261c;
+  --color-border: #35604a;
+  --color-ring: #a8f5bf;
+  --color-link-line: #5fdc91;
+  --color-ink: #06130c;
+
+  color-scheme: dark;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
 /* A drawn sheet. It has the same colours by day and by night. Lines in ochre would get lost on it. */
 @utility on-papyrus {
   --color-background: #eef2e4;

@@ -3,12 +3,12 @@ import Image from "next/image"
 
 import { SignPicture } from "@/components/hieroglyphs/sign"
 import { Link } from "@/components/link"
+import { Signature } from "@/components/signature/signature"
 import { sharedText } from "@/components/text"
 import { Button } from "@/components/ui/button"
-import { getCartouchePiece } from "@/features/catalog/queries"
+import { getProduct } from "@/features/catalog/queries"
 import { getLocale, getText } from "@/lib/get-locale"
 import { pageMetadata } from "@/lib/metadata"
-import cartouche from "@/public/products/pharaonic-cartouche-lotus.jpg"
 
 import { aboutText } from "./text"
 
@@ -20,7 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AboutPage() {
   const locale = await getLocale()
   const text = aboutText[locale]
-  const piece = await getCartouchePiece()
+  const piece = await getProduct("arch-of-the-99-names")
+  const photo = piece?.morePhotos?.[0]
   return (
     <div className="page-width grid gap-12 py-14 md:grid-cols-[1.1fr_1fr] md:gap-16 md:py-20 lg:gap-24">
       <div>
@@ -34,6 +35,7 @@ export default async function AboutPage() {
           <p>{text.making}</p>
           <p>{text.today}</p>
         </div>
+        <Signature className="mt-10 max-w-sm" />
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
           <Button asChild size="lg">
             <Link href="/shop">{sharedText[locale].seeAllPieces}</Link>
@@ -43,13 +45,15 @@ export default async function AboutPage() {
           </Link>
         </div>
       </div>
-      {piece ? (
+      {piece && photo ? (
         <figure>
           <Image
-            src={cartouche}
-            alt={piece.photo?.alt ?? ""}
+            src={photo.src}
+            alt={photo.alt}
+            width={photo.width}
+            height={photo.height}
             sizes="(min-width: 80rem) 33rem, (min-width: 48rem) 43vw, 92vw"
-            className="w-full"
+            className="w-full drop-shadow-sheet"
           />
           <figcaption className="mt-3 text-sm text-muted-foreground">
             <Link href={`/product/${piece.slug}`} className="text-link">

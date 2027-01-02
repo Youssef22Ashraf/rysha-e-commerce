@@ -1,5 +1,6 @@
 import type { ComponentProps, CSSProperties } from "react"
 
+import type { Papyrus } from "@/core/product"
 import { cn } from "@/lib/utils"
 
 import styles from "./papyrus-sheet.module.css"
@@ -7,15 +8,18 @@ import styles from "./papyrus-sheet.module.css"
 interface PapyrusSheetProps extends ComponentProps<"div"> {
   /** The number of strips that run down and across. A larger sheet needs more. */
   strips?: readonly [down: number, across: number]
+  /** Aged papyrus is brown. Dark words can still be read on it. */
+  papyrus?: Papyrus
   /** Sheets with another number have other fibres. */
   seed?: number
   /** Lays the strips one by one when the page opens. */
   isLaid?: boolean
 }
 
-/** A drawn papyrus sheet. Give it a size, and put anything on it. */
+/** A papyrus sheet, laid from the fibres of two real ones. Give it a size, and put anything on it. */
 export function PapyrusSheet({
   strips: [down, across] = [6, 6],
+  papyrus = "natural",
   seed = 1,
   isLaid = false,
   className,
@@ -24,7 +28,13 @@ export function PapyrusSheet({
 }: PapyrusSheetProps) {
   return (
     <div
-      className={cn("relative isolate on-papyrus", styles.sheet, isLaid && styles.laid, className)}
+      className={cn(
+        "relative isolate on-papyrus",
+        styles.sheet,
+        styles[papyrus],
+        isLaid && styles.laid,
+        className,
+      )}
       {...props}
     >
       <Layer direction="down" count={down} seed={seed} />

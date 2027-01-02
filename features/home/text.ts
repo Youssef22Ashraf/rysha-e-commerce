@@ -7,6 +7,12 @@ export const homeText = translated({
     orderCustom: "Order something custom",
     featured: "Featured pieces",
     collections: "Two arts, one workshop",
+    artist: "Look for the signature",
+    artistIntro:
+      "Under the picture you find one name, written twice: Ashraf in English letters, and the same name in Arabic. It is the signature of Ashraf Youssef, the artist of our workshop.",
+    corner:
+      "The edge of a papyrus sheet in the light. Its strips show, beside circles with the Names of Allah",
+    ourStory: "Our story",
     custom: "Made for your occasion",
     customIntro:
       "We have made certificates for Japanese schools in Egypt and for sports federations, and invitations for weddings and events. Tell us what you need, and we design it for you.",
@@ -19,6 +25,11 @@ export const homeText = translated({
     orderCustom: "اطلب قطعة خاصة",
     featured: "قطع مختارة",
     collections: "نوعان من الفن، وورشة واحدة",
+    artist: "ابحث عن التوقيع",
+    artistIntro:
+      "تحت الرسم تجد اسمًا واحدًا مكتوبًا مرتين: أشرف بالعربية، والاسم نفسه بالحروف الإنجليزية. إنه توقيع أشرف يوسف، فنان ورشتنا.",
+    corner: "حافة ورقة بردي في الضوء، تظهر شرائحها بجانب دوائر فيها أسماء الله الحسنى",
+    ourStory: "قصتنا",
     custom: "قطع تُصنع لمناسبتك",
     customIntro:
       "صنعنا شهادات للمدارس اليابانية في مصر ولاتحادات رياضية، ودعوات لحفلات الزفاف والمناسبات. أخبرنا بما تحتاج إليه، ونحن نصممه لك.",

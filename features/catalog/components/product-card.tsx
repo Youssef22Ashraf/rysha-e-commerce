@@ -28,15 +28,15 @@ export async function ProductCard({ product, loading }: ProductCardProps) {
   return (
     <article className="group relative">
       <ViewTransition name={`piece-${slug}`} share="piece" default="none">
-        <div className="relative aspect-square transition-transform duration-300 group-hover:-translate-y-1.5 motion-reduce:transform-none">
+        <div className="relative h-(--sheet-height) transition-transform duration-300 group-hover:-translate-y-1.5 motion-reduce:transform-none">
           <ArtworkPhoto
             product={{ slug, photo }}
             loading={loading}
-            sizes="(min-width: 80rem) 19rem, (min-width: 40rem) 45vw, 92vw"
+            className="object-left drop-shadow-sheet rtl:object-right"
+            sizes="(min-width: 80rem) 24rem, (min-width: 40rem) 45vw, 92vw"
           />
         </div>
       </ViewTransition>
-      {isNew ? <Badge className="absolute start-3 top-3 bg-leaf text-white">{text.isNew}</Badge> : null}
       <h3 className="mt-5 text-lg">
         <Link
           href={size.id === sizes[0].id ? page : `${page}?size=${size.id}`}
@@ -45,12 +45,13 @@ export async function ProductCard({ product, loading }: ProductCardProps) {
           {name}
         </Link>
       </h3>
-      <p className="mt-1.5 flex flex-wrap gap-x-3 text-muted-foreground">
+      <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
         <span className="font-medium text-foreground">
           {matchingSizes.length > 1 ? `${text.from} ` : null}
           {formatMoney(size.price, locale)}
         </span>
         <span>{matchingSizes.length > 1 ? text.sizes(matchingSizes.length) : text.size(size)}</span>
+        {isNew ? <Badge className="bg-leaf text-white">{text.isNew}</Badge> : null}
       </p>
     </article>
   )

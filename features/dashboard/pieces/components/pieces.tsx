@@ -90,9 +90,7 @@ function PiecePanel({ piece, category, canChange, locale }: PiecePanelProps) {
   return (
     <Panel>
       <div className="flex items-start gap-4">
-        {photo && (
-          <Image src={photo} alt="" width={60} height={80} className="h-20 w-15 rounded-md object-cover" />
-        )}
+        {photo && <Image src={photo} alt="" width={60} height={80} className="h-20 w-15 object-contain" />}
         <div className="min-w-0 grow">
           <h2>
             <bdi>{name}</bdi>

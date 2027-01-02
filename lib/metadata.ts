@@ -20,8 +20,8 @@ interface PageDetails extends Pick<Metadata, "title" | "description"> {
   photo?: Photo
 }
 
-/** Chat apps show no picture when the file is larger than a few hundred kilobytes. This copy is 1,200 pixels wide. */
-const smallCopyOf = (src: string) => getImageProps({ src, alt: "", width: 600, height: 600 }).props.src
+/** Chat apps show no picture when the file is larger than a few hundred kilobytes. This copy is 750 pixels wide. */
+const smallCopyOf = (src: string) => getImageProps({ src, alt: "", width: 375, height: 375 }).props.src
 
 /** Everything that search engines and shared links show for a page. */
 export async function pageMetadata(page: Page, { photo, ...texts }: PageDetails): Promise<Metadata> {

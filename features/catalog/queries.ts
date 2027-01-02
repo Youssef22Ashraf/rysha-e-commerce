@@ -1,4 +1,4 @@
-import type { CollectionSlug, Product } from "@/core/product"
+import { placesOf, type CollectionSlug, type Product } from "@/core/product"
 import type { SearchResult } from "@/core/search"
 import { getLocale } from "@/lib/get-locale"
 
@@ -42,9 +42,16 @@ export async function getCartouchePiece(): Promise<Product | undefined> {
   return (await getProducts()).find(({ hasCartouche }) => hasCartouche)
 }
 
-export async function getRelatedProducts(product: Product, limit = 4): Promise<readonly Product[]> {
-  const sameCollection = await getProducts({ collection: product.collection })
-  return sameCollection.filter(({ slug }) => slug !== product.slug).slice(0, limit)
+/** Other pieces of the same art, as many as one row has places for. */
+export async function getRelatedProducts(product: Product, places = 4): Promise<readonly Product[]> {
+  const related: Product[] = []
+  let free = places
+  for (const other of await getProducts({ collection: product.collection })) {
+    if (other.slug === product.slug || placesOf(other) > free) continue
+    related.push(other)
+    free -= placesOf(other)
+  }
+  return related
 }
 
 export async function getCollections(): Promise<readonly Collection[]> {

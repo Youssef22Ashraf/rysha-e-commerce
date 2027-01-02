@@ -6,30 +6,29 @@ const pieces = (page: Page) => page.getByRole("article")
 
 test("choices narrow the pieces and stay in the address", async ({ page, isMobile }) => {
   await page.goto("/shop")
-  await expect(pieces(page)).toHaveCount(6)
+  await expect(pieces(page)).toHaveCount(14)
 
   if (isMobile) await page.getByRole("button", { name: "Filters" }).click()
-  await page.getByRole("checkbox", { name: "Pharaonic art" }).check()
-  await expect(page).toHaveURL("/shop?collection=pharaonic")
-  await page.getByRole("checkbox", { name: "70 × 100 cm" }).check()
-  if (isMobile) await page.getByRole("button", { name: "Show 2 pieces" }).click()
+  await page.getByRole("checkbox", { name: "Islamic art" }).check()
+  await expect(page).toHaveURL("/shop?collection=islamic")
+  await page.getByRole("checkbox", { name: "100 × 200 cm" }).check()
+  if (isMobile) await page.getByRole("button", { name: "Show 1 piece" }).click()
 
-  await expect(page).toHaveURL("/shop?collection=pharaonic&size=70x100")
-  await expect(page.getByRole("status")).toHaveText("2 pieces")
-  await expect(pieces(page)).toHaveCount(2)
+  await expect(page).toHaveURL("/shop?collection=islamic&size=100x200")
+  await expect(page.getByRole("status")).toHaveText("1 piece")
   // The card shows the price of the chosen size, not the lowest price of the piece.
-  await expect(pieces(page).first()).toContainText("$129.99")
+  await expect(pieces(page)).toHaveText([/Arch of the 99 Names.*\$299\.99/])
 
   await page.reload()
-  await expect(pieces(page)).toHaveCount(2)
+  await expect(pieces(page)).toHaveCount(1)
 
   await page.goBack()
-  await expect(page).toHaveURL("/shop?collection=pharaonic")
-  await expect(pieces(page)).toHaveCount(4)
+  await expect(page).toHaveURL("/shop?collection=islamic")
+  await expect(pieces(page)).toHaveCount(8)
 
   await page.getByRole("button", { name: "Clear filters" }).click()
   await expect(page).toHaveURL("/shop")
-  await expect(pieces(page)).toHaveCount(6)
+  await expect(pieces(page)).toHaveCount(14)
 })
 
 test("a filter that looks chosen is always applied", async ({ page, isMobile }) => {
@@ -47,7 +46,7 @@ test("a filter that looks chosen is always applied", async ({ page, isMobile }) 
   // This click waits until the page is ready.
   await option.click()
   await expect(option.locator("input")).toBeChecked()
-  await expect(pieces(page)).toHaveCount(2)
+  await expect(pieces(page)).toHaveCount(8)
 })
 
 test("pieces can be sorted by price", async ({ page }) => {
@@ -68,7 +67,7 @@ test("a link without results offers a way back", async ({ page }) => {
   await page.goto("/shop?collection=islamic&price=under-50")
   await expect(page.getByText("No piece fits all of these choices.")).toBeVisible()
   await page.getByRole("link", { name: "Show all pieces" }).click()
-  await expect(pieces(page)).toHaveCount(6)
+  await expect(pieces(page)).toHaveCount(14)
 })
 
 test("the size chosen in the shop follows the piece into the cart", async ({ page }) => {
@@ -99,11 +98,11 @@ test("the wall shows and changes the chosen size", async ({ page }) => {
 
 test("a link to a piece keeps the size that was chosen", async ({ page }) => {
   await page.goto("/product/the-zodiac")
-  await page.getByText("40 × 60 cm").click()
-  await expect(page).toHaveURL("/product/the-zodiac?size=40x60")
+  await page.getByText("60 × 70 cm").click()
+  await expect(page).toHaveURL("/product/the-zodiac?size=60x70")
 
   await page.reload()
-  await expect(page.getByRole("radio", { name: /40 × 60 cm/ })).toBeChecked()
+  await expect(page.getByRole("radio", { name: /60 × 70 cm/ })).toBeChecked()
 
   await page.goto("/product/the-zodiac?size=1x1")
   await expect(page.getByRole("radio", { name: /20 × 30 cm/ })).toBeChecked()

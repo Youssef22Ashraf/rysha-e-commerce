@@ -9,6 +9,8 @@ const pages = [
   "/collections/islamic",
   "/product/pharaonic-cartouche-lotus",
   "/product/ankh-key-of-life",
+  "/product/arch-of-the-99-names",
+  "/product/scarab-and-two-names",
   "/how-papyrus-is-made",
   "/custom",
   "/about",
@@ -21,12 +23,12 @@ const pages = [
 const pagesInBothLanguages = [
   ...pages,
   "/shop?q=golden+lotus",
-  "/shop?q=scarab",
+  "/shop?q=necklace",
   "/product/pharaonic-cartouche-lotus?name=Abdelrahman",
   "/name-in-hieroglyphs?name=Elizabeth",
   ...pages.map((path) => `/ar${path}`.replace(/\/$/, "")),
   "/ar/shop?q=لوتس+ذهبي",
-  "/ar/shop?q=هرم",
+  "/ar/shop?q=قلادة",
   "/ar/product/pharaonic-cartouche-lotus?name=عبدالرحمن",
   "/ar/name-in-hieroglyphs?name=إليزابيث",
 ]

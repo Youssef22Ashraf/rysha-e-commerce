@@ -31,7 +31,7 @@
 /* A roll shows the back of the sheet, where the fibres run along the roll. */
 .back {
   position: absolute;
-  background-color: #cfb67a;
+  background-color: #dccba0;
 }
 
 /* A roll is round, and the light comes from above or from the left. */
@@ -143,7 +143,7 @@
   position: absolute;
   z-index: -1;
   inset: 24% -0.25rem;
-  background-color: #8d6d38;
+  background-color: #a08553;
   content: "";
 }
 

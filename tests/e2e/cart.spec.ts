@@ -35,12 +35,12 @@ test("a customer can fill the cart, change it and come back later", async ({ pag
 })
 
 test("the cart opens over the page, and the page stays as it was", async ({ page }) => {
-  const piece = "/product/the-zodiac?size=40x60"
+  const piece = "/product/the-zodiac?size=60x70"
   await page.goto(piece)
   await page.getByRole("button", { name: "Add to cart" }).click()
   await expect(cartDrawer(page)).toBeVisible()
   await expect(page).toHaveURL("/cart")
-  await expect(page.locator("input[name=size]:checked")).toHaveValue("40x60")
+  await expect(page.locator("input[name=size]:checked")).toHaveValue("60x70")
 
   await page.goBack()
   await expect(cartDrawer(page)).toBeHidden()
@@ -50,11 +50,11 @@ test("the cart opens over the page, and the page stays as it was", async ({ page
   await cartDrawer(page).getByRole("button", { name: "Close" }).click()
   await expect(cartDrawer(page)).toBeHidden()
   await expect(page).toHaveURL(piece)
-  await expect(page.getByRole("radio", { name: /40 × 60 cm/ })).toBeChecked()
+  await expect(page.getByRole("radio", { name: /60 × 70 cm/ })).toBeChecked()
 })
 
 test("every link in the open cart leads somewhere", async ({ page }) => {
-  await page.goto("/product/the-zodiac?size=40x60")
+  await page.goto("/product/the-zodiac?size=60x70")
   await page.getByRole("button", { name: "Add to cart" }).click()
   await cartDrawer(page).getByRole("link", { name: "The Zodiac" }).click()
   await expect(cartDrawer(page)).toBeHidden()
@@ -93,7 +93,7 @@ test("tapping before the page is ready never orders something else", async ({ pa
     await route.continue()
   })
   await page.goto("/product/the-zodiac", { waitUntil: "commit" })
-  await page.getByText("40 × 60 cm").click({ force: true })
+  await page.getByText("60 × 70 cm").click({ force: true })
 
   await page.getByRole("button", { name: "Add to cart" }).click()
   const size = await page.locator("input[name=size]:checked").inputValue()

@@ -108,9 +108,12 @@ const withoutArticle = (word: string) => word.replace(/^و?(?:[بك]?ال|لل)(
 const withoutParticle = (word: string) => word.replace(/^و?(?:[بك]?ال|لل|[بكل])?(?=[ء-ي]{3})/, "")
 const withAndWithoutParticle = (word: string) => [word, withoutArticle(word), withoutParticle(word)]
 
-/** One cartouche or many, a Pharaonic piece or a Pharaonic painting: the ending does not matter. */
+/**
+ * One cartouche or many, a Pharaonic piece or a Pharaonic painting: the ending does not matter. It does in "gods", so
+ * that whoever looks for the gods of Egypt does not find the words about God.
+ */
 const withoutEnding = (word: string) =>
-  word.replace(/(?<=[a-z]{3})s$/, "").replace(/(?<=[ء-ي]{3})(?<!^الل)(?:ه|ات)$/, "")
+  word.replace(/(?<=[a-z]{3})(?<!^god)s$/, "").replace(/(?<=[ء-ي]{3})(?<!^الل)(?:ه|ات)$/, "")
 
 /**
  * How many spelling mistakes a word may have. Arabic words get one earlier, because they have fewer letters: short

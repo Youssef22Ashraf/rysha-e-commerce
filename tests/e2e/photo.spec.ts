@@ -205,7 +205,40 @@ test("the photo is only a link when there is a photo, and it leads to the file",
   const response = await request.get(file ?? "")
   expect(response.headers()["content-type"]).toBe("image/jpeg")
 
-  await page.goto("/product/the-zodiac")
+  await page.goto("/product/ankh-key-of-life")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await expect(linkOn(page)).toHaveCount(0)
+})
+
+test("the further photos of a piece open too, each with its own words", async ({ page }) => {
+  await page.goto("/product/arch-of-the-99-names")
+  const more = page.getByRole("list", { name: "More photos" })
+  await expect(more.getByRole("listitem")).toHaveCount(3)
+  const photo = more.getByRole("link").first()
+  const name = await photo.getByRole("img").getAttribute("alt")
+  await expect(async () => {
+    await photo.click()
+    await expect(viewerOf(page)).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await expect(photoIn(page)).toHaveAttribute("alt", name ?? "")
+  await page.keyboard.press("Escape")
+  await expect(photo).toBeFocused()
+})
+
+test("a film only loads and plays when a visitor asks for it", async ({ page }) => {
+  const films: string[] = []
+  page.on("request", (request) => {
+    if (request.url().endsWith(".mp4")) films.push(request.url())
+  })
+  await page.goto("/product/arch-of-the-99-names", { waitUntil: "networkidle" })
+  const film = page.locator("video")
+  await film.scrollIntoViewIfNeeded()
+  expect(films).toEqual([])
+  expect(await film.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true)
+
+  await page.getByRole("button", { name: /^Play/ }).click()
+  await expect.poll(() => film.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0)
+  expect(films.length).toBeGreaterThan(0)
+  await page.getByRole("button", { name: /^Stop/ }).click()
+  expect(await film.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true)
 })

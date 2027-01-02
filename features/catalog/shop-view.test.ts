@@ -26,15 +26,20 @@ describe("the shop page", () => {
 
   it("reads the choices from the address", () => {
     expect(slugs("/shop?collection=islamic&price=under-50")).toEqual([])
-    expect(slugs("/shop?subject=symbols&subject=sky&size=70x100")).toEqual(["the-zodiac"])
-    expect(slugs("/shop?collection=islamic&sort=price-high")).toEqual([
-      "quranic-verse-ayatul-kursi",
+    expect(slugs("/shop?size=100x200")).toEqual(["arch-of-the-99-names"])
+    expect(slugs("/shop?subject=symbols&subject=sky&size=70x100")).toEqual([
+      "the-zodiac",
+      "ankh-key-of-life",
+      "eye-of-horus",
+    ])
+    expect(slugs("/shop?subject=faith&sort=price-high")).toEqual([
+      "99-names-of-allah",
       "islamic-calligraphy-shahada",
     ])
   })
 
   it("writes the same choices back into the address", () => {
-    const address = "/shop?q=eye+of+horus&collection=pharaonic&size=30x40&size=40x60&sort=price-low"
+    const address = "/shop?q=eye+of+horus&collection=pharaonic&size=30x40&size=60x70&sort=price-low"
     expect(shopAddress(open(address).choice)).toBe(address)
     expect(shopAddress(open("/shop").choice)).toBe("/shop")
   })
@@ -44,14 +49,17 @@ describe("the shop page", () => {
   })
 
   it("searches among the pieces that fit the filters", () => {
-    expect(slugs("/shop?q=symbol")).toHaveLength(4)
-    expect(slugs("/shop?q=symbol&size=70x100")).toEqual(["pharaonic-cartouche-lotus", "the-zodiac"])
-    expect(slugs("/shop?q=symbol&size=70x100&collection=islamic")).toEqual([])
+    expect(slugs("/shop?q=names").length).toBeGreaterThan(2)
+    expect(slugs("/shop?q=names&size=100x200")).toEqual(["arch-of-the-99-names"])
+    expect(slugs("/shop?q=names&size=100x200&collection=pharaonic")).toEqual([])
   })
 
   it("shows the best match first, until the visitor chooses another order", () => {
-    expect(slugs("/shop?q=the")[0]).toBe("the-zodiac")
-    expect(slugs("/shop?q=the&sort=price-low")[0]).toBe("ankh-key-of-life")
+    expect(slugs("/shop?q=lotus")).toEqual(["pharaonic-cartouche-lotus", "scarab-and-two-names"])
+    expect(slugs("/shop?q=lotus&sort=price-high")).toEqual([
+      "scarab-and-two-names",
+      "pharaonic-cartouche-lotus",
+    ])
   })
 
   it("keeps every option while it searches, and counts only what was found", () => {
@@ -60,7 +68,7 @@ describe("the shop page", () => {
       ["pharaonic", 1],
       ["islamic", 0],
     ])
-    expect(subject?.options).toHaveLength(5)
+    expect(subject?.options).toHaveLength(6)
   })
 
   it("only reads the first and the beginning of very long words", () => {
@@ -69,11 +77,23 @@ describe("the shop page", () => {
   })
 
   it("counts what each option would show", () => {
-    const [collection] = open("/shop?size=70x100").groups
+    const [collection] = open("/shop?size=100x200").groups
     expect(collection?.options.map(({ value, count }) => [value, count])).toEqual([
-      ["pharaonic", 2],
-      ["islamic", 2],
+      ["pharaonic", 0],
+      ["islamic", 1],
     ])
+  })
+
+  it("offers each size once, also when some pieces hang across", () => {
+    const size = open("/shop").groups.find(({ name }) => name === "size")
+    expect(size?.options.map(({ label }) => label)).toEqual([
+      "20 × 30 cm",
+      "30 × 40 cm",
+      "60 × 70 cm",
+      "70 × 100 cm",
+      "100 × 200 cm",
+    ])
+    expect(slugs("/shop?size=20x30")).toContain("surah-al-fatiha")
   })
 
   it("can find every piece through every filter", () => {

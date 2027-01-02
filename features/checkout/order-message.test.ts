@@ -13,7 +13,7 @@ const message = (locale: Locale) =>
         { slug: "ankh-key-of-life", size: "20x30", papyrus: "natural", quantity: 2 },
         {
           slug: "pharaonic-cartouche-lotus",
-          size: "40x60",
+          size: "60x70",
           papyrus: "aged",
           cartoucheName: "Sara",
           quantity: 1,
@@ -32,13 +32,13 @@ it("lists every piece with its choices, quantity and the total", () => {
    Quantity 2: $89.98
 
 2. Pharaonic Cartouche & Lotus
-   40 × 60 cm, aged papyrus
+   60 × 70 cm, aged papyrus
    Name in the cartouche: Sara
-   Quantity 1: $89.99
+   Quantity 1: $109.99
 
-Subtotal: $179.97
+Subtotal: $199.97
 Delivery: $15.00
-Total: $194.97`)
+Total: $214.97`)
 })
 
 it("says the same in Arabic", () => {
@@ -49,11 +49,11 @@ it("says the same in Arabic", () => {
    الكمية 2: 89.98 دولار
 
 2. خرطوش فرعوني وزهور اللوتس
-   40 × 60 سم، بردي معتّق
+   60 × 70 سم، بردي معتّق
    الاسم داخل الخرطوش: Sara
-   الكمية 1: 89.99 دولار
+   الكمية 1: 109.99 دولار
 
-المجموع الفرعي: 179.97 دولار
+المجموع الفرعي: 199.97 دولار
 التوصيل: 15.00 دولار
-الإجمالي: 194.97 دولار`)
+الإجمالي: 214.97 دولار`)
 })

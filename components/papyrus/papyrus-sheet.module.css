@@ -43,7 +43,7 @@
   width: calc(var(--step) + var(--overlap));
   background: var(--color-papyrus) url("./strips-down.avif") calc(var(--i) * -137px + var(--seed) * -59px)
     calc(var(--i) * 211px);
-  box-shadow: 1.5px 0 2px rgb(107 74 26 / 0.33);
+  box-shadow: 1.5px 0 2px rgb(107 74 26 / 0.28);
 }
 
 .across .strip {
@@ -52,7 +52,16 @@
   left: var(--start);
   height: calc(var(--step) + var(--overlap));
   background: url("./strips-across.avif") calc(var(--i) * 173px) calc(var(--i) * -113px + var(--seed) * -71px);
-  box-shadow: 0 1px 1.5px rgb(91 60 18 / 0.22);
+  box-shadow: 0 1px 1.5px rgb(91 60 18 / 0.2);
+}
+
+.aged .down .strip {
+  background-color: #a88a76;
+  background-image: url("./aged-strips-down.avif");
+}
+
+.aged .across .strip {
+  background-image: url("./aged-strips-across.avif");
 }
 
 /* When the page opens, the strips are laid one by one. What lies on the sheet waits for the last one. */

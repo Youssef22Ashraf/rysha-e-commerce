@@ -1,0 +1,26 @@
+/* The wings open from the sun to both sides. */
+@media (prefers-reduced-motion: no-preference) {
+  .opens {
+    animation: open 1.4s 0.15s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+  }
+
+  /* Further down a page they open while the visitor scrolls to them, where the browser can do that. */
+  @supports (animation-timeline: view()) {
+    .opens-in-view {
+      animation: open linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+
+@keyframes open {
+  from {
+    clip-path: inset(0 45%);
+  }
+
+  /* Without this end, the wings would jump open: there is nothing between a cut shape and none. */
+  to {
+    clip-path: inset(0);
+  }
+}

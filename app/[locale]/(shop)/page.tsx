@@ -5,6 +5,7 @@ import { Link } from "@/components/link"
 import { sharedText } from "@/components/text"
 import { ProductGrid } from "@/features/catalog/components/product-grid"
 import { getCartouchePiece, getProducts } from "@/features/catalog/queries"
+import { GlowingPiece } from "@/features/glow/components/glowing-piece"
 import { Artist } from "@/features/home/components/artist"
 import { CollectionDoors } from "@/features/home/components/collection-doors"
 import { CustomWork } from "@/features/home/components/custom-work"
@@ -49,6 +50,7 @@ export default async function HomePage() {
           </div>
           <ProductGrid products={await getProducts({ featured: true })} />
         </section>
+        <GlowingPiece />
         <CollectionDoors />
         <Artist />
         <StoryTeaser />

@@ -3,7 +3,7 @@ import { cartDrawer, expect, test } from "./fixtures"
 test("a name travels from the home page into the order", async ({ page }) => {
   await page.goto("/")
   await page.getByLabel("Write your name in English or Arabic").fill("Khadija")
-  await expect(page.getByRole("status")).toHaveText(
+  await expect(page.getByRole("status").filter({ hasText: "hieroglyphs" })).toHaveText(
     "Khadija in hieroglyphs: sieve, vulture, hand, reed, cobra, vulture",
   )
 

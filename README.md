@@ -139,6 +139,9 @@ colours.
 - `components/hieroglyphs` holds the signs. Their outlines come from an open font, and its licence is next to them.
 - `features/papyrus-story` shows how papyrus is made while the visitor scrolls. `tell-story.ts` keeps all scenes on
   one [GSAP](https://gsap.com) timeline, where one unit of time is one step.
+- `features/glow` shows a piece that holds light and shines when the lamp goes out. `relief.webp` keeps how bright and
+  how high each place is, and `relief.ts` draws it from the side where the visitor stands. Without a graphics chip, or
+  with less motion, `still.webp` shows the same light. A section in the dark uses the colours of `on-night`.
 - A drawing never stands in for a product. A piece without a photo shows an empty sheet and says so.
 - A piece is always shown whole, because a cut photo could cut a verse. In a list all sheets are equally high, and a
   piece that hangs across gets two places. `features/catalog/pieces` has one file for each of the two arts.
